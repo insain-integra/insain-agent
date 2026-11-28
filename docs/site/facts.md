@@ -90,7 +90,7 @@
 
 - ВК: https://vk.com/insain_ru
 - Telegram: https://t.me/insainbot
-- WhatsApp и Instagram убрать полностью: не ставить в `sameAs`, подвал и блоки «Мы в сети». Сейчас на сайте они есть (`wa.me/79226105767`, `instagram.com/insain_ru`, в JSON-LD `sameAs` — Instagram); снятие — отдельная задача.
+- WhatsApp и Instagram убрать полностью: не ставить в `sameAs`, подвал и блоки «Мы в сети». Сейчас на сайте они есть (`wa.me/79226105767`, `instagram.com/insain_ru`, в JSON-LD `sameAs` — Instagram); снимает задача `ai-seo-org-schema`.
 
 С сайта, не подтверждено: кнопки «поделиться» (LinkedIn, Google+, mailto, vk.com/share.php) — это не профили. Ссылок 2ГИС, Яндекс Бизнеса, YouTube, ОК, Дзена, Max в HTML нет — снаружи не подставлять.
 
