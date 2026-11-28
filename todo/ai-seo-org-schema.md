@@ -1,6 +1,6 @@
 # ai-seo-org-schema
 
-Статус: черновик
+Статус: ревью
 Сложность: высокая
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -63,16 +63,16 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_mu_org_schema.py -q` — `passed`; с удалённым ИНН или с телефоном, вписанным в PHP, — `failed`.
-- [ ] `python scripts/check_org_schema.py` — 6 строк `ok`, код возврата 0.
+- [x] `python -m pytest calc_service/tests/test_mu_org_schema.py -q` — `passed`; с удалённым ИНН `6671350438` или со строкой `+7 (343) 383-02-73` в PHP — `failed` (проверено на копии текста, файл не менялся).
+- [ ] `python scripts/check_org_schema.py` — 6 строк `ok`, код возврата 0. Сейчас код 1: на проде ещё старые sameAs, имя Organization и нет LocalBusiness. Закрывает Site ops после шагов 2–8.
 - [ ] validator.schema.org для `/` и `/contacts/ekaterinburg/` — 0 ошибок (скриншот или текст результата в отчёте Site ops).
 - [ ] `curl -s -o NUL -w "%{http_code}" https://insain.ru/` и 5 городских страниц — `200`; одна страница калькулятора — `200`, форма ezFC на месте.
 - [ ] `wp post meta get 2994 address` (через `sudo -u www-data … --path=…`) — «ул. Транспортная, д. 22, этаж 1, офис 103».
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md); в PHP нет контактов городов, только карта slug → запись WT и юрлицо.
+- [x] `make check` (или `python scripts/dev.py check`) — зелёный вывод
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md); в PHP нет контактов городов, только карта slug → запись WT и юрлицо.
 
 ## Риски
 
@@ -94,6 +94,7 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 2026-11-29 — Analyst, Opus 5.5 — задача по `docs/site/facts.md` и решениям владельца от 29.11.2026 — дальше Implementer.
 2026-11-29 — Analyst, Opus 5.5 — по решению человека в scope добавлено снятие Instagram и WhatsApp из шапки, подвала, «Мы в сети» и кнопок «поделиться» (источники на проде: `wpseo_social`, `porto_settings`, `widget_follow-us-widget`) — дальше Implementer.
 2026-11-29 — Analyst, Opus 5.5 — по решению человека контакты городов в mu-plugin читаются из записей `region` WT по городу страницы; добавлен шаг выравнивания WT по `docs/site/facts.md` (Снежинск: офис 103, подтверждено человеком) — дальше Implementer.
+2026-11-29 — Implementer, Grok 4.7 — git: mu-plugin, `scripts/check_org_schema.py` и тест; `make check` зелёный; прод не трогал — дальше Reviewer.
 
 ## Найдено вне scope
 
@@ -101,12 +102,31 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период: 2026-11-29 —
-- Часы человека: <оценка 1 ч — 1 ч на коммит задачи | N ч факт>
-- Работа агентов:
-- Было / стало:
-- Сделано:
-- Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+- Ветка, PR или коммит: `task/ai-seo-org-schema`, коммиты `c23fadd` (mu-plugin и тест), `d84c24e` (скрипт проверки). Push не делался.
+- Период: 2026-11-29 — 2026-11-29
+- Часы человека: оценка 1 ч — 1 ч на коммит задачи | факт человека в этой сессии не копился
+- Работа агентов: Implementer, Grok 4.7, 1 сессия
+- Было / стало: в git не было разметки Organization/LocalBusiness / mu-plugin дописывает граф Yoast из записей `region` WT, скрипт сверяет 6 страниц с `docs/site/facts.md`
+- Сделано: `wp-mu-plugins/insain-org-schema.php` (карта 5 slug → запись WT и юрлицо; `wpseo_schema_organization` — `foundingDate` 2008, `areaServed`, `contactPoint` региона `by_default`; `wpseo_schema_graph` приоритет 20 — `LocalBusiness` только на `/contacts/<город>/`). Телефон, почта, адрес и индекс читаются из меты, пустое поле не выводится, нет записи — узел пропускается. Индекс: сначала `address_postal_code` («Почтовый индекс» на вкладке «Контакты»), иначе `postal_code` («Почтовый индекс региона»). `scripts/check_org_schema.py`. `calc_service/tests/test_mu_org_schema.py`.
+- Чем проверено: `python -m pytest calc_service/tests/test_mu_org_schema.py -q` — `1 passed`. На копии текста PHP без ИНН `6671350438` и со строкой `+7 (343) 383-02-73` те же проверки дают провал. Разбор `docs/site/facts.md` и синтетические JSON-LD на 6 страниц — `check_page` молчит; имя не «Инсайн», `{region_`, `instagram.com/insain_ru` и `whatsapp://` дают причину. `python scripts/check_org_schema.py` по живому сайту — код 1, 6 строк с причинами (имя «Рекламно-производственная компания "Инсайн"», в sameAs нет ВК и Telegram, есть Instagram, в HTML Instagram/WhatsApp, нет LocalBusiness). `python scripts/dev.py check` — зелёный, хвост:
+
+```text
+951 passed in 57.77s
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 1.80s
+```
+
+- Не сделано и почему: шаги прода 1–8 не делались — это Site ops после слияния. `php -l` локально не запускался: в PATH нет `php`, линт в шаге 6 Site ops. `check_org_schema.py` не даёт 6 `ok`, пока на проде не выровнен WT, Yoast, Porto, виджет и не выложен mu-plugin. validator.schema.org, curl и `wp post meta get 2994 address` — критерии Site ops.
+- Требуется решение: нет. Site ops при шаге 2 может заполнить любой из двух индексов: «Почтовый индекс» (`address_postal_code`) или «Почтовый индекс региона» (`postal_code`); скрипт ждёт 620144 у Екатеринбурга и 456776 у Снежинска.
+- Дописка в общие файлы при закрытии, не в этой ветке: `docs/site/access-tools.md` — канал выкладки `insain-org-schema.php` в `wp-content/mu-plugins/` тот же, что у `insain-geo-yoast-fix.php`; `docs/site/content-inventory.md` — строка про mu-plugin и CPT `region` как источник контактов schema; `STATUS.md` — строка про `insain-org-schema.php`.
+
+```text
+Reviewer. todo/ai-seo-org-schema.md, ветка task/ai-seo-org-schema
+
+Рабочая папка: D:\Projects\insain-agent-ai-seo-org-schema; в Shell передавай working_directory на эту папку, в Read/Write/StrReplace используй только абсолютные пути внутри неё; основную папку D:\Projects\insain-agent на main не трогай.
+Ты субагент Orchestrator: подтверждений у человека не спрашивай; шаг с подтверждением или развилкой — блокер `заблокировано: человек` с 2–4 готовыми вариантами решения.
+Общие файлы (docs/site/forms.md, todo/EPIC-*.md, todo/forms-batch-switch.md, docs/js-runner-cases.md, STATUS.md, BACKLOG.md, а также docs/site/access-tools.md и docs/site/content-inventory.md) не правь — дописку пиши в «Результат» задачи.
+
+Ревью diff ветки task/ai-seo-org-schema (git-часть: wp-mu-plugins/insain-org-schema.php, scripts/check_org_schema.py, calc_service/tests/test_mu_org_schema.py). Прод-шаги не выполняй — они для Site ops после слияния. Критерии validator, curl, wp post meta и «6 ok» у check_org_schema.py на живом сайте этой сессией не закрываются.
+```
