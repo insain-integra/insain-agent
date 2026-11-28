@@ -5,15 +5,18 @@
 Implementer: Grok 4.7
 Reviewer: Auto
 Site ops: Opus 5.5
-Почему: JSON-LD `Organization` на всех страницах и `LocalBusiness` на 5 городских — впервые, без skill; mu-plugin из git на прод выкладывается впервые.
+Почему: JSON-LD `Organization` на всех страницах и `LocalBusiness` на 5 городских — впервые, без skill; mu-plugin из git на прод выкладывается впервые; контакты для schema читаются из записей WT Geotargeting.
 
 ## Цель
 
-Yoast-граф JSON-LD на https://insain.ru описывает бренд «Инсайн» как `Organization`, а 5 страниц `/contacts/<город>/` — как `LocalBusiness` со своим юрлицом, адресом, телефоном, почтой и графиком. Все значения — только подтверждённые из `docs/site/facts.md`. Instagram и WhatsApp нет ни в `sameAs`, ни в HTML сайта (шапка, подвал, «Мы в сети», кнопки «поделиться»). Аудит `T08`.
+Yoast-граф JSON-LD на https://insain.ru описывает бренд «Инсайн» как `Organization`, а 5 страниц `/contacts/<город>/` — как `LocalBusiness` со своим юрлицом, адресом, телефоном, почтой и графиком. Контакты городов берутся из записей `region` плагина WT Geotargeting по городу страницы (не по геолокации посетителя); записи WT совпадают с `docs/site/facts.md`. Instagram и WhatsApp нет ни в `sameAs`, ни в HTML сайта (шапка, подвал, «Мы в сети», кнопки «поделиться»). Аудит `T08`.
 
 ## Контекст и ссылки
 
-- `docs/site/facts.md` — разделы «Города», «Реквизиты», «Профили (sameAs)», «Решения для schema и страниц». Единственный источник значений.
+- `docs/site/facts.md` — разделы «Города», «Реквизиты», «Профили (sameAs)», «Решения для schema и страниц». Эталон значений; скрипт проверки сверяет с ним.
+- Записи WT на проде (чтение 29.11.2026): тип `region`, ID 2995 Екатеринбург (`by_default=true`), 2994 Снежинск, 2996 Челябинск, 2997 Пермь, 2998 Тюмень. Мета: `address`, `phone`, `email`, `working_hours_time`, `working_hours_days`, почтовый индекс (ключ — по `wp-content/plugins/wt_geotargeting_pro/modules/wt_contacts/wt_contacts_admin.php`, сейчас пусто). Телефоны хранятся с ведущим апострофом (`'+7 (343) 383-02-73`).
+- Расхождения WT с `docs/site/facts.md` на 29.11.2026: Снежинск — `оф. 104` вместо «этаж 1, офис 103» (владелец подтвердил 103), телефон `+7 9226105767` без форматирования; `working_hours_days` заполнено только у Екатеринбурга; индексов нет ни у кого.
+- WT JSON-LD не выводит. Его опция поддержки плагина «Markup (JSON-LD) structured in schema.org» не нужна: тот плагин закрыт на wordpress.org 21.07.2023 (security issue) и не ставится.
 - `todo/EPIC-ai-seo.md` — Волна 1.
 - `docs/site/access-tools.md` — Yoast (`wpseo_titles`, `wp yoast index`, сброс кэша), правила правки контента.
 - `docs/site/content-inventory.md` — строка 14 (Yoast 27.5, Local SEO нет) и строка 109 (`insain-geo-yoast-fix.php` — уже фильтрует `wpseo_schema_graph`; не ломать).
@@ -25,27 +28,33 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 Смешанная задача.
 
 - В git (Implementer, ветка `task/ai-seo-org-schema`):
-  - `wp-mu-plugins/insain-org-schema.php` — новый mu-plugin. Фильтр `wpseo_schema_organization` дописывает в `Organization` `foundingDate` 2008, `contactPoint` (телефон и почта Екатеринбурга), `areaServed` (5 городов). Фильтр `wpseo_schema_graph` на страницах `/contacts/ekaterinburg/`, `/contacts/snezhinsk/`, `/contacts/chelyabinsk/`, `/contacts/perm/`, `/contacts/tyumen/` добавляет узел `LocalBusiness`: `@id` `<url>#localbusiness`, `name`, `legalName`, `taxID`, `address` (`PostalAddress`), `telephone`, `email`, `openingHoursSpecification` пн–пт 09:00–18:00, `url`, `parentOrganization` → `@id` Organization Yoast. Юрлицо: Екатеринбург — ООО «ИНСАЙН-ПРИНТ», остальные 4 — ООО «ИНСАЙН». Адрес Екатеринбурга — фактический (офис 1), у Челябинска, Перми и Тюмени — без `streetAddress`. Страницы определять по slug, не по id. Значения — массив в начале файла с комментарием-ссылкой на `docs/site/facts.md`.
-  - `scripts/check_org_schema.py` — читает JSON-LD с `/` и 5 городских страниц и печатает по строке `ok <url>` или причину; код возврата 0, только если все 6 ok. Проверяет: имя `Organization` — «Инсайн», в `sameAs` есть `vk.com/insain_ru` и `t.me/insainbot`, нет `instagram` и `wa.me`; у каждого `LocalBusiness` `taxID`, телефон, почта и город совпадают с `docs/site/facts.md`; нигде нет `{region_`. Во всём HTML 6 страниц нет `instagram.com/insain_ru`, `wa.me/79226105767` и `whatsapp://`.
-  - `calc_service/tests/test_mu_org_schema.py` — по тексту PHP: оба ИНН, телефоны и почты 5 городов есть; `ПОМЕЩ 8`, `instagram`, `wa.me` нет. Падает, если значение пропало из PHP.
+  - `wp-mu-plugins/insain-org-schema.php` — новый mu-plugin.
+    - Карта в начале файла: slug страницы → название записи `region` WT и юрлицо (`legalName`, `taxID`). Екатеринбург — ООО «ИНСАЙН-ПРИНТ» (6671350438), Снежинск, Челябинск, Пермь, Тюмень — ООО «ИНСАЙН» (7423023065). Комментарий-ссылка на `docs/site/facts.md`. Телефонов, почт и адресов в PHP нет.
+    - Фильтр `wpseo_schema_graph` на `/contacts/ekaterinburg/`, `/contacts/snezhinsk/`, `/contacts/chelyabinsk/`, `/contacts/perm/`, `/contacts/tyumen/` добавляет `LocalBusiness`: `@id` `<url>#localbusiness`, `name`, `legalName`, `taxID`, `address` (`PostalAddress`: `streetAddress` из `address`, `postalCode`, `addressLocality`, `addressCountry` RU), `telephone` (без апострофа; несколько номеров через запятую — массив), `email`, `openingHoursSpecification` из `working_hours_days` и `working_hours_time`, `url`, `parentOrganization` → `@id` Organization Yoast. Запись WT ищется по городу страницы, геолокация посетителя не участвует.
+    - Фильтр `wpseo_schema_organization` дописывает `foundingDate` 2008, `areaServed` (5 городов), `contactPoint` из записи WT с `by_default=true`.
+    - Пустое поле WT — свойство не выводится. Нет WT, записи или поля — узел пропускается без PHP-ошибки.
+  - `scripts/check_org_schema.py` — читает JSON-LD и HTML с `/` и 5 городских страниц, печатает по строке `ok <url>` или причину; код возврата 0, только если все 6 ok. Проверяет: имя `Organization` — «Инсайн», в `sameAs` есть `vk.com/insain_ru` и `t.me/insainbot`, нет `instagram` и `wa.me`; у каждого `LocalBusiness` `taxID`, адрес, телефон, почта и город совпадают с `docs/site/facts.md`; нигде нет `{region_`; во всём HTML нет `instagram.com/insain_ru`, `wa.me/79226105767` и `whatsapp://`.
+  - `calc_service/tests/test_mu_org_schema.py` — по тексту PHP: оба ИНН и 5 slug есть; телефонов и почт городов, `ПОМЕЩ 8`, `instagram`, `wa.me` нет. Падает, если пропал ИНН или контакт захардкожен в PHP.
 - На проде (Site ops, после слияния в `main`, `lock acquire prod ai-seo-org-schema`):
-  1. Снимок до: `wpseo_titles`, `wpseo_social`, `porto_settings`, `widget_follow-us-widget` в JSON (`wp option get … --format=json`) в `/tmp/ai-seo-org-schema-<дата>/`; JSON-LD и HTML 6 страниц там же; вывод `python scripts/check_org_schema.py` (ожидаемо красный).
-  2. Yoast, «Представление сайта» (админка через Browser MCP): организация, название «Инсайн», логотип — текущий; «Другие профили» — только https://vk.com/insain_ru и https://t.me/insainbot, Instagram удалить.
-  3. Porto, «Theme Options» (админка через Browser MCP; `porto_settings` — сериализованная опция 55 КБ, через `wp option update` и SQL не править): в ссылках соцсетей шапки и подвала (`share-links`) и в кнопках «поделиться» убрать Instagram и WhatsApp (в т. ч. `whatsapp://send?text=https://wa.me/79226105767`). ВК и Telegram оставить.
-  4. «Внешний вид → Виджеты», виджет Porto «Follow Us» (`widget_follow-us-widget`, блок «Мы в сети»): убрать Instagram и WhatsApp, ВК и Telegram оставить.
-  5. `php -l` файла, выкладка `wp-mu-plugins/insain-org-schema.php` с `main` в `wp-content/mu-plugins/` тем же каналом, что `insain-geo-yoast-fix.php` (канал записать в `docs/site/access-tools.md`).
-  6. `wp yoast index`, `wp cache flush`, `wp litespeed-purge all`.
-  7. `python scripts/check_org_schema.py` — 6 ok; https://validator.schema.org/ для `/` и `/contacts/ekaterinburg/` — 0 ошибок; 200 и форма на одной странице калькулятора (smoke, что mu-plugin ничего не уронил).
+  1. Снимок до в `/tmp/ai-seo-org-schema-<дата>/`: `wpseo_titles`, `wpseo_social`, `porto_settings`, `widget_follow-us-widget` (`wp option get … --format=json`); мета 5 записей `region` (`wp post meta list <id> --format=json`); JSON-LD и HTML 6 страниц; вывод `python scripts/check_org_schema.py` (ожидаемо красный).
+  2. WT, «Регионы» (админка через Browser MCP): выровнять по `docs/site/facts.md`. Снежинск — адрес «ул. Транспортная, д. 22, этаж 1, офис 103», телефон «+7 (35146) 49998, +7 (922) 610-57-67». У всех 5 — дни «пн-пт». Индексы: Екатеринбург 620144, Снежинск 456776. Прочие поля не трогать. Эти значения видны и в масках `{region_*}` на сайте.
+  3. Yoast, «Представление сайта» (админка через Browser MCP): организация, название «Инсайн», логотип — текущий; «Другие профили» — только https://vk.com/insain_ru и https://t.me/insainbot, Instagram удалить.
+  4. Porto, «Theme Options» (админка через Browser MCP; `porto_settings` — сериализованная опция 55 КБ, через `wp option update` и SQL не править): в ссылках соцсетей шапки и подвала (`share-links`) и в кнопках «поделиться» убрать Instagram и WhatsApp (в т. ч. `whatsapp://send?text=https://wa.me/79226105767`). ВК и Telegram оставить.
+  5. «Внешний вид → Виджеты», виджет Porto «Follow Us» (`widget_follow-us-widget`, блок «Мы в сети»): убрать Instagram и WhatsApp, ВК и Telegram оставить.
+  6. `php -l` файла, выкладка `wp-mu-plugins/insain-org-schema.php` с `main` в `wp-content/mu-plugins/` тем же каналом, что `insain-geo-yoast-fix.php` (канал записать в `docs/site/access-tools.md`).
+  7. `wp yoast index`, `wp cache flush`, `wp litespeed-purge all`.
+  8. `python scripts/check_org_schema.py` — 6 ok; https://validator.schema.org/ для `/` и `/contacts/ekaterinburg/` — 0 ошибок; 200 и форма на одной странице калькулятора (smoke, что mu-plugin ничего не уронил).
 
 ## Файлы
 
 - `wp-mu-plugins/insain-org-schema.php`, `scripts/check_org_schema.py`, `calc_service/tests/test_mu_org_schema.py`, `todo/ai-seo-org-schema.md`.
-- Общие, только в `main` при закрытии (Site ops): `docs/site/access-tools.md` (канал выкладки mu-plugin), `docs/site/content-inventory.md` (строка про `insain-org-schema.php`), `STATUS.md` (строка mu-plugins). Пересечений с активными `todo/` по файлам ветки нет.
+- Общие, только в `main` при закрытии (Site ops): `docs/site/access-tools.md` (канал выкладки mu-plugin), `docs/site/content-inventory.md` (строка про `insain-org-schema.php` и WT как источник контактов schema), `STATUS.md` (строка mu-plugins). Пересечений с активными `todo/` по файлам ветки нет.
 
 ## Не-scope
 
 - Рубрика календарей 2020–2021 — отдельная задача.
 - Прочие кнопки «поделиться» (LinkedIn, Google+, mailto, vk.com/share.php) — владелец их не подтверждал, не трогать.
+- Поля WT вне шага 2 (соцсети, координаты, падежи, «Email администратора»), подключение плагина «Markup (JSON-LD)».
 - Правка `/contacts/all/` (телефон, почта, фраза про онлайн-офис) — `ai-seo-faq-and-facts`; в schema эту страницу не размечать.
 - `FAQPage`, `/faq/`, тексты страниц, счётчики — `ai-seo-faq-and-facts`.
 - Перенос `insain-geo-yoast-fix.php` в git — строка в «Найдено вне scope».
@@ -54,19 +63,22 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_mu_org_schema.py -q` — `passed`; с удалённым ИНН в PHP — `failed`.
+- [ ] `python -m pytest calc_service/tests/test_mu_org_schema.py -q` — `passed`; с удалённым ИНН или с телефоном, вписанным в PHP, — `failed`.
 - [ ] `python scripts/check_org_schema.py` — 6 строк `ok`, код возврата 0.
 - [ ] validator.schema.org для `/` и `/contacts/ekaterinburg/` — 0 ошибок (скриншот или текст результата в отчёте Site ops).
 - [ ] `curl -s -o NUL -w "%{http_code}" https://insain.ru/` и 5 городских страниц — `200`; одна страница калькулятора — `200`, форма ezFC на месте.
+- [ ] `wp post meta get 2994 address` (через `sudo -u www-data … --path=…`) — «ул. Транспортная, д. 22, этаж 1, офис 103».
 
 ## Проверки
 
 - [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md); в PHP только значения из `docs/site/facts.md` с пометкой «подтверждено».
+- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md); в PHP нет контактов городов, только карта slug → запись WT и юрлицо.
 
 ## Риски
 
 - Прод: `Organization` выводится в графе на каждой странице — ошибка в mu-plugin ломает JSON-LD или PHP всего сайта. Откат: удалить `wp-content/mu-plugins/insain-org-schema.php` (удаление на сервере — после «да» через `AskQuestion`), вернуть `wpseo_titles` и `wpseo_social` из снимка шага 1, `wp yoast index`, сброс кэша.
+- Прод: контакты schema теперь живут в WT. Правка региона в админке WT сразу меняет разметку; расхождение с `docs/site/facts.md` ловит только `scripts/check_org_schema.py`, не `make check`. Обновление WT может переименовать мета-ключи — mu-plugin тогда молча пропустит поля; проверять скриптом после обновлений WT.
+- Прод: правка записей WT (шаг 2) меняет маски `{region_*}` на страницах — так и задумано. Откат — значения из снимка шага 1 в админке WT.
 - Прод: `porto_settings` и виджеты — общие для всех страниц шапка и подвал. Править только в админке; откат — вернуть ссылки там же по снимку шага 1. Восстановление всей опции из JSON — только после «да» через `AskQuestion`.
 - Прод: `insain-geo-yoast-fix.php` тоже фильтрует `wpseo_schema_graph` — проверить, что маски `{region_*}` не вернулись (скрипт проверки).
 - Прод: `LocalBusiness` без улицы (Челябинск, Пермь, Тюмень) — решение владельца; валидатор может дать предупреждение, не ошибку.
@@ -81,6 +93,7 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 
 2026-11-29 — Analyst, Opus 5.5 — задача по `docs/site/facts.md` и решениям владельца от 29.11.2026 — дальше Implementer.
 2026-11-29 — Analyst, Opus 5.5 — по решению человека в scope добавлено снятие Instagram и WhatsApp из шапки, подвала, «Мы в сети» и кнопок «поделиться» (источники на проде: `wpseo_social`, `porto_settings`, `widget_follow-us-widget`) — дальше Implementer.
+2026-11-29 — Analyst, Opus 5.5 — по решению человека контакты городов в mu-plugin читаются из записей `region` WT по городу страницы; добавлен шаг выравнивания WT по `docs/site/facts.md` (Снежинск: офис 103, подтверждено человеком) — дальше Implementer.
 
 ## Найдено вне scope
 
