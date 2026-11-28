@@ -236,3 +236,7 @@
 - Из `form-hashtags`: Консоль копии: `TypeError` в `insainParse/scrtp.js`. Ошибок `insaincalc` и `ezfc` нет.
 - Из `form-hashtags`: При тексте `#хештег` пункт «раскрой на лазере» сразу возвращается на фрезу. Отдельный POST лазера со страницы не снят.
 - Из `form-hashtags`: В `materials` боевого API у листа ПВХ `quantity` 0.0 и `size_mm` [3050, 2050]. На копии колонка количества «0», размер показан. Калькулятор в этой сессии не менялся.
+- Из `form-poly-badge`: time_hours формы 31 на mode=0 стабильно на 0.01 ч выше раннера: PrintSheetCalculator даёт 0.08 ч, calcPrintSheet — 0.07. Цена и time_ready в допуске. print_sheet.py не из файлов задачи.
+- Из `form-poly-badge`: На mode=2 time_hours порта 5.05 против 5.07 у раннера; time_ready 31.6 против 31.62 (rel ≤ 0.001).
+- Из `form-poly-badge`: dpdMetallBlank виден на форме, но материала MetalBlank в dpdMaterial нет (условное скрытие размеров на option id 30 мёртвое). Ветки isMetalBlank и isEpoxySticker со страницы не вызываются. Поле только в URL.
+- Из `form-poly-badge`: Вес ответа API выше веса JS (в порт входит вес второй резки). Так уже записано у REF_PARAMS лида; в сверку формы не входил.

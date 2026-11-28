@@ -37,7 +37,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **23**. В работе/ревью: `form-poly-badge.md`. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-poly-pin.md`, `form-shields.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **22**. В работе/ревью: нет. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-shields.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -49,8 +49,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 | `form-calendar-table.md` | заблокировано: ждёт todo/form-calendar-flip.md |
 | `form-magnet-poly.md` | черновик |
 | `form-pins.md` | заблокировано: ждёт todo/form-poly-pin.md |
-| `form-poly-badge.md` | выкатка |
-| `form-poly-pin.md` | заблокировано: ждёт todo/form-poly-badge.md |
+| `form-poly-pin.md` | черновик |
 | `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
 | `form-tabs-9may.md` | черновик |
 | `forms-batch-switch.md` | черновик |
@@ -73,8 +72,8 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Журнал (последние 5)
 
+- 2026-11-29 — form-poly-badge
 - 2026-11-29 — form-hashtags
 - 2026-11-29 — ai-seo-fact-sheet
 - 2026-11-29 — form-stands
 - 2026-11-29 — form-stands
-- 2026-11-27 — ezfc-options-testing-rules

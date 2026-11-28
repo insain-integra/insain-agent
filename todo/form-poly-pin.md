@@ -1,6 +1,6 @@
 # form-poly-pin
 
-Статус: заблокировано: ждёт todo/form-poly-badge.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
