@@ -240,3 +240,9 @@
 - Из `form-poly-badge`: На mode=2 time_hours порта 5.05 против 5.07 у раннера; time_ready 31.6 против 31.62 (rel ≤ 0.001).
 - Из `form-poly-badge`: dpdMetallBlank виден на форме, но материала MetalBlank в dpdMaterial нет (условное скрытие размеров на option id 30 мёртвое). Ветки isMetalBlank и isEpoxySticker со страницы не вызываются. Поле только в URL.
 - Из `form-poly-badge`: Вес ответа API выше веса JS (в порт входит вес второй резки). Так уже записано у REF_PARAMS лида; в сверку формы не входил.
+- Из `ai-seo-org-schema`: `wp-content/mu-plugins/insain-geo-yoast-fix.php` (задача `ai-seo-geo-yoast`) есть только на сервере, исходника в git нет.
+- Из `ai-seo-org-schema`: Комментарий у `add_filter('wpseo_schema_graph', …, 20)` в `wp-mu-plugins/insain-org-schema.php` неточен: geo-fix вешает свой фильтр на 25, то есть после нас, а не до. На результат не влияет: наш узел без масок, geo-fix после нас чистит весь граф.
+- Из `ai-seo-org-schema`: `wpseo_social.instagram_url` (`http://instagram.com/insain_ru`) — устаревшее поле Yoast, в админке его нет, в `sameAs` не выводится; осталось в опции.
+- Из `ai-seo-org-schema`: Неактивные виджеты «Follow Us» `follow-us-widget-2` и `-4` (`wp_inactive_widgets`) ещё содержат Instagram/WhatsApp; на сайте не выводятся.
+- Из `ai-seo-org-schema`: `wp litespeed-purge all` на проде отвечает `Error: Something went wrong! Got 400`: сервер — nginx, LiteSpeed-кэша страниц нет; строку в `docs/site/access-tools.md` про обязательный purge стоит уточнить.
+- Из `ai-seo-org-schema`: Theme Porto отдаёт микроформат `hentry` на страницах — validator.schema.org считает его 1 ошибкой («тип hentry не относится к распознанной схеме»); было и до задачи.

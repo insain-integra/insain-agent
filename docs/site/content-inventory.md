@@ -108,6 +108,8 @@
 
 21.11.2026 (`ai-seo-geo-yoast`): маски `{region_*}` в OG, Twitter и JSON-LD закрывает `wp-content/mu-plugins/insain-geo-yoast-fix.php` (там же отсечение ботов и запросов без публичного IPv4 от DaData). Кэш геолокации — таблица `wp_insain_wt_gt_geolocation_cache`, 6 месяцев, cron `wt_geotargeting_pro_geolocation_delete_old_cache`. Выбор города в шапке — `wp-content/themes/insain/modal/region-selection-generate.php`.
 
+29.11.2026 (`ai-seo-org-schema`): `wp-content/mu-plugins/insain-org-schema.php` (из git `wp-mu-plugins/`) дописывает в граф Yoast `Organization` «Инсайн» на всех страницах и `LocalBusiness` на 5 `/contacts/<город>/`. Контакты schema берутся из CPT `region` WT (ID 2994–2998, индекс — `address_postal_code`): правка региона в админке WT сразу меняет разметку. Сверка с `docs/site/facts.md` — `python scripts/check_org_schema.py`. Соцсети в шапке и подвале — `porto_settings` `header-social-*`, «Поделиться» — `share-*`, «Мы в сети» — `follow-us-widget-6` в `footer-column-4`.
+
 ## Медиатека
 
 В библиотеке 5 054 вложения (`attachment`), все в этом числе, без отдельного статуса «корзина».
