@@ -1,6 +1,6 @@
 # ai-seo-org-schema
 
-Статус: ревью
+Статус: выкатка
 Сложность: высокая
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -96,6 +96,7 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 2026-11-29 — Analyst, Opus 5.5 — по решению человека контакты городов в mu-plugin читаются из записей `region` WT по городу страницы; добавлен шаг выравнивания WT по `docs/site/facts.md` (Снежинск: офис 103, подтверждено человеком) — дальше Implementer.
 2026-11-29 — Implementer, Grok 4.7 — git: mu-plugin, `scripts/check_org_schema.py` и тест; `make check` зелёный; прод не трогал — дальше Reviewer.
 2026-11-29 — Reviewer, Auto — git-часть diff: принято; `php -l` и прод-критерии — Site ops после слияния — дальше человек: слияние (`finish-task`).
+2026-11-29 — человек — принято: слить git-часть в `main` и запушить, затем прод-шаги 1–8 — дальше Site ops.
 
 ## Ревью 1
 
