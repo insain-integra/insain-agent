@@ -95,6 +95,35 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 2026-11-29 — Analyst, Opus 5.5 — по решению человека в scope добавлено снятие Instagram и WhatsApp из шапки, подвала, «Мы в сети» и кнопок «поделиться» (источники на проде: `wpseo_social`, `porto_settings`, `widget_follow-us-widget`) — дальше Implementer.
 2026-11-29 — Analyst, Opus 5.5 — по решению человека контакты городов в mu-plugin читаются из записей `region` WT по городу страницы; добавлен шаг выравнивания WT по `docs/site/facts.md` (Снежинск: офис 103, подтверждено человеком) — дальше Implementer.
 2026-11-29 — Implementer, Grok 4.7 — git: mu-plugin, `scripts/check_org_schema.py` и тест; `make check` зелёный; прод не трогал — дальше Reviewer.
+2026-11-29 — Reviewer, Auto — git-часть diff: принято; `php -l` и прод-критерии — Site ops после слияния — дальше человек: слияние (`finish-task`).
+
+## Ревью 1
+
+**Итог:** принято (по diff git-части; прод-критерии приёмки и `php -l` этой сессией не закрывались — см. workflow, смешанная цепочка).
+
+### Сверка с критериями (git / локально)
+
+| Критерий | Результат |
+| --- | --- |
+| `pytest calc_service/tests/test_mu_org_schema.py` | повтор: `1 passed`; на копии текста без `'6671350438'` и с `+7 (343) 383-02-73` — провал (missing INN / forbidden `+7`, `383-02-73`) |
+| `make check` | доверяю отчёту Implementer; отдельный полный прогон Reviewer не дублировал |
+| Инварианты AGENTS.md (цены, формы) | не затронуты |
+| Scope diff | только три файла из «Файлы» + журнал/результат задачи |
+
+### Замечания по diff
+
+- **Му-plugin:** ранний `ABSPATH`, типы и пустые мета — без notice; на не-городских страницах `LocalBusiness` не добавляется; пустая WT/запись — `null`, граф без изменений. Контакты городов в PHP нет (карта slug → `region` + юрлицо/ИНН). `WP_Query` с `'title'` — штатный параметр WP с 4.4; `suppress_filters` отключает подмену города WT. Фильтр `wpseo_schema_graph` с приоритетом 20 и комментарий про `insain-geo-yoast-fix.php` — согласованы с задачей; дедуп по `@id` есть.
+- **`scripts/check_org_schema.py`:** 6 URL, `facts.md`, Organization/`LocalBusiness`, запрет `{region_` и Instagram/WhatsApp в HTML и sameAs; индекс только для городов с улицей в facts — совпадает с риском «улицы нет». `openingHours` в JSON-LD скрипт не сверяет — в тексте критерия для скрипта перечислены taxID/адрес/телефон/почта/город.
+- **Тест:** ИНН в кавычках, slug в кавычках, список `FORBIDDEN` ловит типичные захардкоженные контакты; не проверяет регистрацию хуков (достаточно для статического теста в scope).
+
+### Замечания с метками
+
+- `желательно` — Site ops после выкладки mu-plugin сверить на проде порядок фильтров `wpseo_schema_graph` у `insain-geo-yoast-fix.php` и `insain-org-schema.php` (приоритет &lt; 20 у geo-fix) и один раз убедиться, что `check_org_schema.py` не видит `{region_` в HTML.
+- `желательно` — `php -l` на VDS в шаге 6 Site ops (локально `php` в PATH нет; Reviewer не запускал).
+
+### Блокеры
+
+нет.
 
 ## Найдено вне scope
 
@@ -122,11 +151,11 @@ Yoast-граф JSON-LD на https://insain.ru описывает бренд «И
 - Дописка в общие файлы при закрытии, не в этой ветке: `docs/site/access-tools.md` — канал выкладки `insain-org-schema.php` в `wp-content/mu-plugins/` тот же, что у `insain-geo-yoast-fix.php`; `docs/site/content-inventory.md` — строка про mu-plugin и CPT `region` как источник контактов schema; `STATUS.md` — строка про `insain-org-schema.php`.
 
 ```text
-Reviewer. todo/ai-seo-org-schema.md, ветка task/ai-seo-org-schema
+Человек / Orchestrator. Слияние task/ai-seo-org-schema в main (skill finish-task, смешанная задача: после слияния статус выкатка → Site ops).
 
-Рабочая папка: D:\Projects\insain-agent-ai-seo-org-schema; в Shell передавай working_directory на эту папку, в Read/Write/StrReplace используй только абсолютные пути внутри неё; основную папку D:\Projects\insain-agent на main не трогай.
-Ты субагент Orchestrator: подтверждений у человека не спрашивай; шаг с подтверждением или развилкой — блокер `заблокировано: человек` с 2–4 готовыми вариантами решения.
-Общие файлы (docs/site/forms.md, todo/EPIC-*.md, todo/forms-batch-switch.md, docs/js-runner-cases.md, STATUS.md, BACKLOG.md, а также docs/site/access-tools.md и docs/site/content-inventory.md) не правь — дописку пиши в «Результат» задачи.
+Worktree: D:\Projects\insain-agent-ai-seo-org-schema, ветка task/ai-seo-org-schema. Reviewer: принято по git-diff; статус задачи остаётся ревью до слияния.
 
-Ревью diff ветки task/ai-seo-org-schema (git-часть: wp-mu-plugins/insain-org-schema.php, scripts/check_org_schema.py, calc_service/tests/test_mu_org_schema.py). Прод-шаги не выполняй — они для Site ops после слияния. Критерии validator, curl, wp post meta и «6 ok» у check_org_schema.py на живом сайте этой сессией не закрываются.
+Site ops. todo/ai-seo-org-schema.md, main после слияния, lock acquire prod ai-seo-org-schema.
+
+Рабочая папка: D:\Projects\insain-agent на main (или worktree по протоколу Site ops). Шаги 1–8 из scope задачи: снимок, WT/Yoast/Porto/виджеты, php -l и выкладка wp-mu-plugins/insain-org-schema.php, кэш, scripts/check_org_schema.py — 6 ok, validator, curl/smoke. Дописки access-tools, content-inventory, STATUS — при закрытии, не в ветке задачи.
 ```
