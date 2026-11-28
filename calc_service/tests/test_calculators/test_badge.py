@@ -440,3 +440,175 @@ def test_form64_uv_print_color_and_epoxy(calc):
     assert _cmp(r_uv_ep_m2["price"], 29054.75, 0.001)
     assert _cmp(r_uv_ep_m2["time_hours"], 5.11, 0.001)
     assert _cmp(r_uv_ep_m2["time_ready"], 47.28, 0.001)
+
+
+# ── Эталон дефолта формы 31 (CalcPolyBadge) ──────────────────────────
+# Эталоны формы 64 выше не сдвигать.
+# Пустой isCutLaser в calcBadge.js фиксирует difficulty лазера в 1,
+# сложность формы остаётся у смолы. Без печати (лид 64) сложность множит периметр.
+
+# JS, 29.11.2026 — дефолт формы 31: 100 шт, 50×50, сложность 1, AcrylWhite3,
+# печать и смола, без крепления, режим 0.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"AcrylWhite3",{"isEpoxy":"","isPrint":"","isCutLaser":""},0]'
+# time_hours раннера 2.97; порт 2.98 — PrintSheetCalculator на mode=0 даёт 0.08 ч вместо 0.07.
+REF_FORM31_DEFAULT = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "difficulty": 1.0,
+    "material_id": "AcrylWhite3",
+    "is_print": True,
+    "color": "4+0",
+    "is_epoxy": True,
+    "mode": 0,
+}
+EXPECTED_FORM31_DEFAULT = {
+    "cost": 7791,
+    "price": 14322.1,
+    "time_hours": 2.97,
+    "time_ready": 61.1,
+}
+
+# JS, 29.11.2026 — режимы 0, 1, 2 на дефолте формы 31.
+# mode=1 time_hours совпадает (3.71). mode=2 раннер 5.07, порт 5.05.
+EXPECTED_FORM31_MODES = {
+    0: {"cost": 7791, "price": 14322.1, "time_hours": 2.97, "time_ready": 61.1, "time_tol": 0.011},
+    1: {"cost": 9045, "price": 16574.95, "time_hours": 3.71, "time_ready": 45.88, "time_tol": 0.001},
+    2: {"cost": 12143, "price": 22651.55, "time_hours": 5.07, "time_ready": 31.62, "time_tol": 0.021},
+}
+
+
+def _assert_form31(result: dict, expected: dict) -> None:
+    """cost, price и time_ready — раннер (rel 0.001). time_hours — с известным зазором print_sheet."""
+    assert _cmp(result["cost"], expected["cost"], 0.001)
+    assert _cmp(result["price"], expected["price"], 0.001)
+    assert _cmp(result["time_ready"], expected["time_ready"], 0.001)
+    assert abs(result["time_hours"] - expected["time_hours"]) <= expected.get("time_tol", 0.011)
+
+
+def test_form31_default(calc):
+    """JS, 29.11.2026: дефолт формы 31 CalcPolyBadge сходится с раннером по cost/price/time_ready."""
+    r = calc.execute(REF_FORM31_DEFAULT)
+    _assert_form31(r, EXPECTED_FORM31_DEFAULT)
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form31_modes(calc, mode):
+    """JS, 29.11.2026: режимы 0/1/2 на дефолте формы 31. На форме радио только 0 и 1."""
+    r = calc.execute({**REF_FORM31_DEFAULT, "mode": mode})
+    _assert_form31(r, EXPECTED_FORM31_MODES[mode])
+
+
+# JS, 29.11.2026 — матрица опций формы 31 (дефолт + одна опция, mode=0).
+# Материалы: дефолт AcrylWhite3 и один альтернативный Plywood3.
+# dpdMetallBlank в матрицу не входит: на цену не влияет.
+REF_FORM31_OPTIONS = [
+    (
+        "pocket",
+        {"pocket_id": "Pocket"},
+        {"cost": 8666, "price": 15966.6, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "packing",
+        {"is_packing": True},
+        {"cost": 8216, "price": 15107.55, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-BC",
+        {"attachment_id": "BC"},
+        {"cost": 8566, "price": 15775.7, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-PinMetall20",
+        {"attachment_id": "PinMetall20"},
+        {"cost": 8466, "price": 15584.8, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-PinMetall25",
+        {"attachment_id": "PinMetall25"},
+        {"cost": 8566, "price": 15775.7, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-PinMetall30",
+        {"attachment_id": "PinMetall30"},
+        {"cost": 8666, "price": 15966.6, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-PinPlastic",
+        {"attachment_id": "PinPlastic"},
+        {"cost": 8966, "price": 16539.3, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-Magnet4513",
+        {"attachment_id": "Magnet4513"},
+        {"cost": 11166, "price": 20739.1, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "attachment-Magnet17",
+        {"attachment_id": "Magnet17"},
+        {"cost": 9666, "price": 17875.6, "time_hours": 3.22, "time_ready": 61.35},
+    ),
+    (
+        "material-Plywood3",
+        {"material_id": "Plywood3"},
+        {"cost": 6996, "price": 12942.1, "time_hours": 2.97, "time_ready": 61.1},
+    ),
+    (
+        "pocket-pack-magnet",
+        {"pocket_id": "Pocket", "is_packing": True, "attachment_id": "Magnet4513"},
+        {"cost": 12466, "price": 23169.05, "time_hours": 3.72, "time_ready": 61.85},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "name, extra, expected",
+    REF_FORM31_OPTIONS,
+    ids=[row[0] for row in REF_FORM31_OPTIONS],
+)
+def test_form31_options(calc, name, extra, expected):
+    """JS, 29.11.2026: опции формы 31 сходятся с раннером по cost/price/time_ready."""
+    r = calc.execute({**REF_FORM31_DEFAULT, **extra})
+    _assert_form31(r, expected)
+
+
+# JS, 29.11.2026 — форма 31, сложность 1.3 («сложная»), mode=0.
+# Лазер при печати режет с difficulty 1; сложность формы только у смолы.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1.3,"AcrylWhite3",{"isEpoxy":"","isPrint":"","isCutLaser":""},0]'
+EXPECTED_FORM31_DIFFICULTY = {
+    "cost": 9383,
+    "price": 17250,
+    "time_hours": 4.03,
+    "time_ready": 63.21,
+}
+
+
+def test_form31_difficulty_complex(calc):
+    """JS, 29.11.2026: сложность 1.3 формы 31 сходится с раннером. Без правки лазера тест падает."""
+    r = calc.execute({**REF_FORM31_DEFAULT, "difficulty": 1.3})
+    e = EXPECTED_FORM31_DIFFICULTY
+    assert _cmp(r["cost"], e["cost"], 0.001)
+    assert _cmp(r["price"], e["price"], 0.001)
+    assert _cmp(r["time_hours"], e["time_hours"], 0.001)
+    assert _cmp(r["time_ready"], e["time_ready"], 0.001)
+
+
+def test_form31_js_keeps_form64_ids():
+    """Форма 31 в том же badge.js: свои id, блоки form 31/64, id лида на месте."""
+    js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
+    text = js_path.read_text(encoding="utf-8")
+    assert "get_element_id_by_name(__form_id__, 'dpdMetallBlank')" in text
+    assert "/* form 31 */" in text
+    assert "/* form 64 */" in text
+    assert "insaincalc.calcApi('badge'" in text
+    assert "insaincalc.syncUrl(" in text
+    assert "insaincalc.showResult(" in text
+    assert "ezfc_functions.get_value_from(2566, true)[0]" in text
+    assert "ezfc_functions.get_value_from(2589, true)[0]" in text
+    for el_id in (2598, 2599, 2600, 2603, 2604, 2605, 2607, 2608, 2609, 2610, 2611, 2626):
+        assert f"get_value_from({el_id}" in text
+    assert "{{numGraveW}}" not in text
+    assert "{{numGraveH}}" not in text
+    assert "is_print: false" in text
+    assert "is_print: true" in text
+    assert "querySelector" not in text

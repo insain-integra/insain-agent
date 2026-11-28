@@ -273,14 +273,23 @@ class BadgeCalculator(BaseCalculator):
             price_roll = roll_pr.price
             time_roll = roll_pr.time_hours
 
-        # Лазерная резка и гравировка изделий
+        # Лазерная резка и гравировка изделий.
+        # Пустой isCutLaser в calcBadge.js ставит difficulty лазера в 1.
+        # При печати сложность формы остаётся у смолы. Без печати (форма 64)
+        # сложность по-прежнему множит периметр.
+        cut_difficulty = 1.0 if is_print else difficulty
         laser_calc = LaserCalculator()
         laser_params2: Dict[str, Any] = {
             "quantity": n_items,
             "width": size[0],
             "height": size[1],
             "material_id": material_id,
-            "is_cut_laser": {"size_item": size[0] * size[1], "density": 0, "difficulty": difficulty, "len_cut": 0},
+            "is_cut_laser": {
+                "size_item": size[0] * size[1],
+                "density": 0,
+                "difficulty": cut_difficulty,
+                "len_cut": 0,
+            },
             "mode": mode.value,
         }
         if isinstance(raw_grave, bool):

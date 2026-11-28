@@ -1,3 +1,76 @@
+// Две формы одного slug badge. Развилка по набору полей, не по id формы:
+// dpdMetallBlank есть у CalcPolyBadge (боевая 31 и её копия) и нет у формы 64.
+// Имена полей гравировки без фигурных скобок: ezFC ищет их во всём тексте,
+// на форме 31 этих полей нет и заменяет весь расчёт на return 0.
+var isPolyBadge = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdMetallBlank');
+
+function optionIndex(raw) {
+    if (raw == null || typeof raw !== 'object' || raw[0] == null || raw[0] === '') {
+        return '';
+    }
+    return raw[0];
+}
+
+if (isPolyBadge) {
+/* form 31 */
+// Форма 31 CalcPolyBadge, элемент cjsCalc (2576). Id полей — боевой формы 31.
+// Боевой cjsCalc всегда ставит isEpoxy, isPrint и пустой isCutLaser, пока материал не MetalBlank.
+// В dpdMaterial нет MetalBlank (условное скрытие на option id 30 мёртвое): dpdMetallBlank
+// на цену не влияет и в calcApi не уходит, только в URL.
+var qty = {{numN}};
+var width = Number(String({{numW}}).replace(',', '.')) || 0;
+var height = Number(String({{numH}}).replace(',', '.')) || 0;
+var materialId = ezfc_functions.get_value_from(2566, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(2566, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(2569, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2569, true, false, { return_value: 'index' }));
+var difficultyNum = Number(difficultyRaw);
+var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+var metalIndex = optionIndex(ezfc_functions.get_value_from(2570, true, false, { return_value: 'index' }));
+var hasPocket = ezfc_functions.get_value_from(2571, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(2572, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(2574, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2574, true, false, { return_value: 'index' }));
+// 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+// У формы 31 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(2589, true)[0];
+var modeNum = Number(modeRaw);
+var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+insaincalc.syncUrl({
+    numN: qty,
+    numW: width,
+    numH: height,
+    dpdMaterial: materialIndex,
+    dpdDifficulty: difficultyIndex,
+    dpdMetallBlank: metalIndex,
+    chkPocket: hasPocket ? 0 : '',
+    chkPacking: isPacking ? 0 : '',
+    dpdAttachment: attachmentIndex,
+    rdoModeProduction: mode
+});
+
+var params = {
+    quantity: Number(qty) || 1,
+    width: width,
+    height: height,
+    difficulty: difficulty,
+    material_id: materialId,
+    is_print: true,
+    color: '4+0',
+    is_epoxy: true,
+    is_packing: isPacking,
+    mode: mode
+};
+if (hasPocket) {
+    params.pocket_id = 'Pocket';
+}
+if (attachmentId && attachmentId !== 'No') {
+    params.attachment_id = attachmentId;
+}
+/* /form */
+} else {
+/* form 64 */
 // Форма 64 CalcBadge, элемент cjsCalc (2613). Id полей — боевой формы 64.
 // Опция AdhesiveLayer50 в dpdAttachment (2610) пишется в syncUrl,
 // но в calcApi не уходит (ветка isAdhesiveLayer в badge не портирована).
@@ -11,8 +84,11 @@ var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2599, true, fals
 var difficulty = Number(difficultyRaw) || 1;
 var hasPocket = ezfc_functions.get_value_from(2600, true) == 'Pocket';
 var isGrave = ezfc_functions.get_value_from(2603, true) == 'isGrave';
-var graveW = Number(String({{numGraveW}}).replace(',', '.')) || 0;
-var graveH = Number(String({{numGraveH}}).replace(',', '.')) || 0;
+// Размер гравировки читается по id 2604/2605: плейсхолдера этих полей на форме 31 нет.
+var graveWRaw = ezfc_functions.get_value_from(2604, true);
+var graveHRaw = ezfc_functions.get_value_from(2605, true);
+var graveW = Number(String(graveWRaw == null ? '' : graveWRaw).replace(',', '.')) || 0;
+var graveH = Number(String(graveHRaw == null ? '' : graveHRaw).replace(',', '.')) || 0;
 var isUvPrint = ezfc_functions.get_value_from(2607, true) == 'isUVPrint';
 var color = ezfc_functions.get_value_from(2608, true)[0] || '4+0';
 var colorIndex = optionIndex(ezfc_functions.get_value_from(2608, true, false, { return_value: 'index' }));
@@ -24,13 +100,6 @@ var isPacking = ezfc_functions.get_value_from(2611, true) == 'isPacking';
 var modeRaw = ezfc_functions.get_value_from(2626, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
-
-function optionIndex(raw) {
-    if (raw == null || typeof raw !== 'object' || raw[0] == null || raw[0] === '') {
-        return '';
-    }
-    return raw[0];
-}
 
 insaincalc.syncUrl({
     numN: qty,
@@ -72,6 +141,8 @@ if (isGrave) {
 }
 if (attachmentId && attachmentId !== 'No' && attachmentId !== 'AdhesiveLayer50') {
     params.attachment_id = attachmentId;
+}
+/* /form */
 }
 
 insaincalc.calcApi('badge', params).then(function (calcCost) {
