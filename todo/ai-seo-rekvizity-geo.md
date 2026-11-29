@@ -1,6 +1,6 @@
 # ai-seo-rekvizity-geo
 
-Статус: черновик
+Статус: ревью
 Сложность: средняя
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -60,15 +60,15 @@ Site ops: Opus 5.5
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_check_rekvizity.py -q` — `passed`; без ИНН `6671350438` в ожиданиях скрипта — `failed`.
-- [ ] `python scripts/check_rekvizity.py` — 6 строк `ok`, код возврата 0.
-- [ ] `curl.exe -s -o NUL -w "%{http_code}" https://insain.ru/rekvizity/` — `200`; одна страница калькулятора — `200`.
-- [ ] HTML без cookie (или город Екатеринбург) содержит `6671350438` и не содержит `7423023065` в таблице; HTML с cookie Снежинска — наоборот. Юрадрес Принт содержит помещ. 8 и не содержит «офис 1».
+- [x] `python -m pytest calc_service/tests/test_check_rekvizity.py -q` — `7 passed`; без ИНН `6671350438` в ожиданиях скрипта тест `test_script_expects_inns_and_names_from_facts` падает.
+- [ ] `python scripts/check_rekvizity.py` — 6 строк `ok`, код возврата 0. На живом сайте до правки страницы 5518 не выполнен: без cookie и Екатеринбург красные, четыре региона `ok`. Закроет Site ops.
+- [ ] `curl.exe -s -o NUL -w "%{http_code}" https://insain.ru/rekvizity/` — `200`; одна страница калькулятора — `200`. Site ops.
+- [ ] HTML без cookie (или город Екатеринбург) содержит `6671350438` и не содержит `7423023065` в таблице; HTML с cookie Снежинска — наоборот. Юрадрес Принт содержит помещ. 8 и не содержит «офис 1». Site ops.
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `make check` (или `python scripts/dev.py check`) — зелёный вывод
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -85,6 +85,21 @@ Site ops: Opus 5.5
 ## Журнал передач
 
 2026-11-29 — Analyst, Grok 4.6 — задача: геоподмена реквизитов на `/rekvizity/` (стр. 5518) по решению владельца; подвал вне scope — дальше Implementer.
+2026-11-29 — Implementer, Grok 4.7 — скрипт `check_rekvizity.py` и тест, `make check` зелёный; живой `/rekvizity/` ещё без геоподмены (без cookie и Екатеринбург красные — это Site ops) — дальше Reviewer.
+
+```text
+Reviewer. todo/ai-seo-rekvizity-geo.md, ветка task/ai-seo-rekvizity-geo
+
+Прочитай docs/agents/roles/reviewer.md и файл задачи. Ревьюй diff ветки task/ai-seo-rekvizity-geo против main: scripts/check_rekvizity.py, calc_service/tests/test_check_rekvizity.py, этот файл и docs/dashboard.md.
+
+Git-часть сдана (коммит 09a2119). pytest calc_service/tests/test_check_rekvizity.py — 7 passed. python scripts/check_rekvizity.py на живом сайте сейчас красный по «без cookie» и «Екатеринбург»: страница ещё отдаёт только ООО «ИНСАЙН» (ИНН 7423023065). Четыре региона — ok. Это ожидаемо до правки страницы 5518. Прод не трогай.
+
+Cookie в скрипте: wt_geolocation_data и короткий JSON из skill site-page-seo (city, region, district, country=RU). На проде Set-Cookie уже с этим именем; короткий JSON с новым именем переключает город в title главной. «ОФИС 103» не считается «офис 1». Подвал вне таблицы на проверку не влияет.
+
+Рабочая папка: D:\Projects\insain-agent-ai-seo-rekvizity-geo; в Shell передавай working_directory на эту папку, в Read/Write/StrReplace используй только абсолютные пути внутри неё; основную папку D:\Projects\insain-agent на main не трогай.
+Ты субагент Orchestrator: подтверждений у человека не спрашивай; шаг с подтверждением или развилкой — блокер `заблокировано: человек` с 2–4 готовыми вариантами решения.
+Общие файлы (docs/site/forms.md, todo/EPIC-*.md, todo/forms-batch-switch.md, docs/js-runner-cases.md, STATUS.md, BACKLOG.md, docs/site/facts.md, docs/site/content-inventory.md) не правь — дописку пиши в «Результат» или «Ревью N».
+```
 
 ## Найдено вне scope
 
@@ -92,12 +107,12 @@ Site ops: Opus 5.5
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период: 2026-11-29 —
-- Часы человека: <оценка 0.5 ч — 1 ч на коммит задачи | N ч факт>
-- Работа агентов:
-- Было / стало:
-- Сделано:
-- Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+- Ветка, PR или коммит: `task/ai-seo-rekvizity-geo`, коммит проверки `09a2119`. Сдача — коммит этого файла вместе с `docs/dashboard.md`.
+- Период: 2026-11-29 — 2026-11-29
+- Часы человека: оценка 0.5–1 ч | факт: сессия Implementer, человек код не правил
+- Работа агентов: Implementer — Grok 4.7
+- Было / стало: проверки геоподмены `/rekvizity/` не было; есть `scripts/check_rekvizity.py` (6 запросов, cookie `wt_geolocation_data`) и тест. На проде страница по-прежнему одна таблица ООО «ИНСАЙН».
+- Сделано: скрипт сверяет видимую таблицу в `page-content`: без cookie и Екатеринбург — ИНН `6671350438`, «ИНСАЙН-ПРИНТ», юрадрес с помещ. 8, без `7423023065`; Снежинск, Челябинск, Пермь, Тюмень — ИНН `7423023065` и «ИНСАЙН» без «ИНСАЙН-ПРИНТ» и без `6671350438`. Во всех вариантах в таблице нет «офис 1» / «оф. 1» (`ОФИС 103` не считается). Cookie — `wt_geolocation_data` и JSON `{city, region, district, country: RU}` из skill site-page-seo.
+- Чем проверено: `python -m pytest calc_service/tests/test_check_rekvizity.py -q` — `7 passed in 0.06s`. `python scripts/check_rekvizity.py` — код 1: `без cookie` и `Екатеринбург` без `6671350438`, с `7423023065` и без «ИНСАЙН-ПРИНТ»; `ok Снежинск`, `ok Челябинск`, `ok Пермь`, `ok Тюмень`. Короткий JSON с новым именем cookie меняет title главной на Пермь и Снежинск. `python scripts/dev.py check` — код 0: `958 passed` (calc_service), `81 passed` (bot_service).
+- Не сделано и почему: прод-шаги (бэкап 5518, две таблицы WT, flush, 6 ok, Browser MCP, curl 200) — Site ops после слияния в `main`. Дописка при закрытии на `main`, эту сессию не правил: в `docs/site/facts.md` у таблицы ООО «ИНСАЙН» фраза «Источник — https://insain.ru/rekvizity/» — страница станет геозависимой; в `docs/site/content-inventory.md` — строка, что реквизиты на 5518 зависят от города WT. Skill `site-page-seo` всё ещё пишет старое имя cookie `wt_geo_data`; на проде имя уже `wt_geolocation_data` (это есть в BACKLOG, skill не трогал).
+- Требуется решение: нет.
