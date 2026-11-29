@@ -101,6 +101,34 @@ Cookie в скрипте: wt_geolocation_data и короткий JSON из skil
 Общие файлы (docs/site/forms.md, todo/EPIC-*.md, todo/forms-batch-switch.md, docs/js-runner-cases.md, STATUS.md, BACKLOG.md, docs/site/facts.md, docs/site/content-inventory.md) не правь — дописку пиши в «Результат» или «Ревью N».
 ```
 
+2026-11-29 — Reviewer, Auto — git-часть принято: скрипт и тест по критериям scope, pytest 7 passed, make check у Implementer зелёный; `check_rekvizity.py` на проде красный по без cookie и Екатеринбург — ожидаемо до 5518 — дальше человек (слияние в main, затем Site ops).
+
+```text
+Site ops. todo/ai-seo-rekvizity-geo.md на main после слияния, skill site-page-seo
+
+lock acquire prod ai-seo-rekvizity-geo. Бэкап page 5518, две таблицы WT по facts.md (Принт — Екатеринбург/по умолчанию, ИНСАЙН — Снежинск/Челябинск/Пермь/Тюмень), wp cache flush. python scripts/check_rekvizity.py — 6 ok; Browser MCP Екатеринбург vs Снежинск; curl 200 /rekvizity/ и smoke калькулятора. «Чужой» город в шапке — таблица Принт, не пустота. Откат из /tmp/page-5518-ai-seo-rekvizity-geo-before.txt при сбое.
+
+Рабочая папка: D:\Projects\insain-agent на main. Прод по .cursor/rules/insain-site-autonomous.mdc.
+```
+
+## Ревью 1
+
+**Итог:** принято (git-часть). Статус остаётся `ревью`.
+
+**Критерии (git):**
+
+- [x] `pytest calc_service/tests/test_check_rekvizity.py` — 7 passed (повторно в сессии Reviewer).
+- [x] Скрипт: 6 сценариев, `wt_geolocation_data`, короткий JSON skill, разбор только таблиц в `page-content`, логика print/other по задаче.
+- [x] Тест: оба ИНН и имена в скрипте и facts; синтетические провалы; подвал с «офис 1» вне таблицы не ломает print; `ОФИС 103` в other — ok.
+- [x] `make check` — отмечен Implementer, diff без calc_service/bot_service вне теста — регрессий по инвариантам нет.
+
+**Критерии (прод, не блокируют ревью diff):** 6 ok `check_rekvizity`, curl, HTML — на Site ops после слияния; текущий красный без cookie/Екатеринбург согласован с «Результатом».
+
+**Замечания:**
+
+- `желательно` (Site ops): по риску задачи проверить «чужой» город (не из пяти) — видна таблица Принт; в скрипте отдельного запроса нет, scope git этого не требует.
+- `вне scope`: skill `site-page-seo` всё ещё упоминает `wt_geo_data` — при правке страницы ориентироваться на скрипт/`wt_geolocation_data` (BACKLOG).
+
 ## Найдено вне scope
 
 - Подвал на всех страницах: `© 2008-2026 ООО "ИНСАЙН"` — в шапке браузера 29.11.2026 город мог быть «Нижний Новгород»; подпись юрлица от города не зависит.
