@@ -246,3 +246,4 @@
 - Из `ai-seo-org-schema`: Неактивные виджеты «Follow Us» `follow-us-widget-2` и `-4` (`wp_inactive_widgets`) ещё содержат Instagram/WhatsApp; на сайте не выводятся.
 - Из `ai-seo-org-schema`: `wp litespeed-purge all` на проде отвечает `Error: Something went wrong! Got 400`: сервер — nginx, LiteSpeed-кэша страниц нет; строку в `docs/site/access-tools.md` про обязательный purge стоит уточнить.
 - Из `ai-seo-org-schema`: Theme Porto отдаёт микроформат `hentry` на страницах — validator.schema.org считает его 1 ошибкой («тип hentry не относится к распознанной схеме»); было и до задачи.
+- Из `ai-seo-rekvizity-geo`: Подвал на всех страницах: `© 2008-2026 ООО "ИНСАЙН"` — в шапке браузера 29.11.2026 город мог быть «Нижний Новгород»; подпись юрлица от города не зависит.
