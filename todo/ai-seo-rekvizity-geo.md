@@ -1,6 +1,6 @@
 # ai-seo-rekvizity-geo
 
-Статус: ревью
+Статус: выкатка
 Сложность: средняя
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -102,6 +102,7 @@ Cookie в скрипте: wt_geolocation_data и короткий JSON из skil
 ```
 
 2026-11-29 — Reviewer, Auto — git-часть принято: скрипт и тест по критериям scope, pytest 7 passed, make check у Implementer зелёный; `check_rekvizity.py` на проде красный по без cookie и Екатеринбург — ожидаемо до 5518 — дальше человек (слияние в main, затем Site ops).
+2026-11-29 — человек — принято: слить git-часть в `main` и запушить, затем правка страницы 5518 — дальше Site ops.
 
 ```text
 Site ops. todo/ai-seo-rekvizity-geo.md на main после слияния, skill site-page-seo

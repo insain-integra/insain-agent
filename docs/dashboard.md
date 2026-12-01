@@ -42,7 +42,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
-| `ai-seo-rekvizity-geo.md` | ревью |
+| `ai-seo-rekvizity-geo.md` | выкатка |
 | `ezfc-options-source-reset.md` | черновик |
 | `form-badge-lamination.md` | заблокировано: ждёт todo/form-pins.md |
 | `form-calendar-flip.md` | черновик |
