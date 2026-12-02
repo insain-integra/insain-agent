@@ -7,6 +7,8 @@ Instagram, «офис 1» в вопросе 6 и «помещ. 8» в вопро
 Код 0 и строка `ok draft (20 questions)`.
 
 Без аргументов — боевые страницы. По строке `ok <адрес>` или причина.
+На `/faq/` ссылки `{"@id"}` в `mainEntity` разворачиваются по `@graph`.
+«Требования к макету» ищутся в блоке FAQ и в текстах FAQPage, не в подвале.
 Код 0, только если все проверки прошли.
 """
 
@@ -53,6 +55,11 @@ THRESHOLD_25_RE = re.compile(r"(?<!\d)25(?:[\s\u00a0]+000(?!\d)|[\s\u00a0]*000\s
 PREPAY_RE = re.compile(r"(?:100\s*%\s*предоплат|предоплат\w*\s+100\s*%)", re.IGNORECASE)
 H1_RE = re.compile(r"<h1\b", re.IGNORECASE)
 ROBOTS_META_RE = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.IGNORECASE | re.DOTALL)
+DIV_TOKEN_RE = re.compile(r"<div\b[^>]*>|</div\s*>", re.IGNORECASE)
+CLASS_RE = re.compile(r"class\s*=\s*[\"']([^\"']*)[\"']", re.IGNORECASE)
+FAQ_BLOCK_CLASSES = frozenset({"schema-faq", "wp-block-yoast-faq-block"})
+FAQ_SECTION_CLASS = "schema-faq-section"
 YEARS_REQUIRED = (
     (re.compile(r"(?<!\d)18\s*лет", re.IGNORECASE), "нет «18 лет»"),
     (re.compile(r"(?<!\d)14\s*лет", re.IGNORECASE), "нет «14 лет»"),
@@ -183,14 +190,18 @@ def _question_sides(item: dict) -> tuple[str, str]:
     return question, answer
 
 
-def forbidden_faq(text: str, *, curabitur: bool = False) -> list[str]:
-    """Запреты, общие для черновика и боевой `/faq/`."""
+def forbidden_faq(text: str, *, curabitur: bool = False, maket: bool = True) -> list[str]:
+    """Запреты, общие для черновика и боевой `/faq/`.
+
+    `maket=False` — не искать вопрос 17 здесь. На боевой странице его
+    проверяют отдельно: только блок FAQ и тексты JSON-LD `FAQPage`.
+    """
     reasons: list[str] = []
     if LOREM_RE.search(text):
         reasons.append("есть Lorem")
     if curabitur and CURABITUR_RE.search(text):
         reasons.append("есть Curabitur")
-    if MAKET_RE.search(text):
+    if maket and MAKET_RE.search(text):
         reasons.append("есть вопрос 17 (требования к макету)")
     if THRESHOLD_50_RE.search(text):
         reasons.append("есть порог 50 000 / 750")
@@ -337,27 +348,112 @@ def _answer_text(node: dict) -> str:
     return ""
 
 
+def _index_by_id(pieces: list[dict]) -> dict[str, dict]:
+    """Узлы `@graph` по `@id`. Первое вхождение, без перезаписи."""
+    index: dict[str, dict] = {}
+    for node in pieces:
+        node_id = node.get("@id")
+        if isinstance(node_id, str) and node_id and node_id not in index:
+            index[node_id] = node
+    return index
+
+
+def _resolve_entity(item: object, index: dict[str, dict]) -> dict | None:
+    """Question как есть, либо ссылка `{"@id"}` / строка `@id` из графа Yoast."""
+    if isinstance(item, str):
+        return index.get(item)
+    if not isinstance(item, dict):
+        return None
+    node_id = item.get("@id")
+    if (
+        isinstance(node_id, str)
+        and node_id in index
+        and "name" not in item
+        and "acceptedAnswer" not in item
+    ):
+        return index[node_id]
+    return item
+
+
 def faq_questions(pieces: list[dict]) -> tuple[list[tuple[str, str]], str | None]:
     pages = [node for node in pieces if "FAQPage" in node_types(node)]
     if not pages:
         return [], "нет FAQPage"
+    index = _index_by_id(pieces)
     found: list[tuple[str, str]] = []
     for page in pages:
         main = page.get("mainEntity", [])
-        if isinstance(main, dict):
+        if isinstance(main, (dict, str)):
             main = [main]
         if not isinstance(main, list):
             return [], "mainEntity FAQPage не список"
         for item in main:
-            if not isinstance(item, dict):
+            node = _resolve_entity(item, index)
+            if not isinstance(node, dict):
                 continue
-            types = node_types(item)
+            types = node_types(node)
             if types and "Question" not in types:
                 continue
-            if not types and "name" not in item and "acceptedAnswer" not in item:
+            if not types and "name" not in node and "acceptedAnswer" not in node:
                 continue
-            found.append((str(item.get("name") or ""), _answer_text(item)))
+            found.append((str(node.get("name") or ""), _answer_text(node)))
     return found, None
+
+
+def _tag_classes(tag: str) -> set[str]:
+    match = CLASS_RE.search(tag)
+    if not match:
+        return set()
+    return set(match.group(1).split())
+
+
+def _balanced_div_end(html: str, after_open: int) -> int:
+    depth = 1
+    for match in DIV_TOKEN_RE.finditer(html, after_open):
+        token = match.group(0)
+        if token.lower().startswith("</"):
+            depth -= 1
+        elif token.rstrip().endswith("/>"):
+            continue
+        else:
+            depth += 1
+        if depth == 0:
+            return match.end()
+    return -1
+
+
+def _faq_block_html(html: str) -> str:
+    """Видимый блок FAQ Yoast. Подвал и прочий HTML страницы не входят.
+
+    Сначала обёртка `schema-faq` / `wp-block-yoast-faq-block`. Если её нет —
+    отдельные `schema-faq-section`. JSON-LD в `<script>` не мешает границам.
+    """
+    visible = SCRIPT_RE.sub(" ", html)
+    wrappers: list[str] = []
+    sections: list[str] = []
+    for match in DIV_TOKEN_RE.finditer(visible):
+        token = match.group(0)
+        if token.lower().startswith("</") or token.rstrip().endswith("/>"):
+            continue
+        classes = _tag_classes(token)
+        if classes & FAQ_BLOCK_CLASSES:
+            bucket = wrappers
+        elif FAQ_SECTION_CLASS in classes:
+            bucket = sections
+        else:
+            continue
+        end = _balanced_div_end(visible, match.end())
+        if end < 0:
+            continue
+        bucket.append(visible[match.start() : end])
+    return "\n".join(wrappers or sections)
+
+
+def _maket_scope(html: str, questions: list[tuple[str, str]]) -> str:
+    """Где искать вопрос 17: блок FAQ и тексты развёрнутой FAQPage."""
+    parts = [_faq_block_html(html)]
+    parts.extend(f"{name} {answer}" for name, answer in questions)
+    return folded_html("\n".join(parts))
 
 
 def h1_count(html: str) -> int:
@@ -374,7 +470,11 @@ def robots_noindex(html: str, header: str = "") -> bool:
 
 
 def check_faq_page(html: str, status: int = 200, robots_header: str = "") -> str | None:
-    """Боевая `/faq/`: 200, без noindex, один h1, FAQPage из 20 ответов."""
+    """Боевая `/faq/`: 200, без noindex, один h1, FAQPage из 20 ответов.
+
+    `mainEntity` из ссылок `{"@id"}` считается по узлам `@graph`.
+    Вопрос 17 ищется в блоке FAQ и в текстах этих вопросов, не по всему HTML.
+    """
     reasons: list[str] = []
     if status != 200:
         reasons.append(f"HTTP {status}, ожидался 200")
@@ -397,7 +497,9 @@ def check_faq_page(html: str, status: int = 200, robots_header: str = "") -> str
             reasons.append("пустой acceptedAnswer.text")
     blob = folded_html(html)
     blob += " " + " ".join(f"{name} {answer}" for name, answer in questions)
-    reasons.extend(forbidden_faq(blob, curabitur=True))
+    reasons.extend(forbidden_faq(blob, curabitur=True, maket=False))
+    if MAKET_RE.search(_maket_scope(html, questions)):
+        reasons.append("есть вопрос 17 (требования к макету)")
     raw = unescape(html)
     if WHATSAPP_RE.search(raw):
         reasons.append("есть WhatsApp")

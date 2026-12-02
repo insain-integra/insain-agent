@@ -280,3 +280,92 @@ def test_faq_page_accepts_twenty_questions_and_rejects_gaps():
 
     empty = _faq_html().replace('"text": "Короткий ответ."', '"text": ""')
     assert "acceptedAnswer" in (check_faq.check_faq_page(empty) or "")
+
+
+def _yoast_graph_html(
+    count: int = 20,
+    *,
+    answer: str = "Короткий ответ.",
+    names: list[str] | None = None,
+    footer: str = "",
+) -> str:
+    """Граф Yoast: `FAQPage.mainEntity` — ссылки `{"@id"}`, Question лежат в `@graph`."""
+    refs = []
+    nodes: list[dict] = []
+    for index in range(count):
+        qid = f"https://insain.ru/faq/#faq-question-{index + 1}"
+        name = names[index] if names else f"Вопрос {index + 1}?"
+        refs.append({"@id": qid})
+        nodes.append(
+            {
+                "@type": "Question",
+                "@id": qid,
+                "name": name,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            }
+        )
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": ["WebPage", "FAQPage"],
+                "@id": "https://insain.ru/faq/#webpage",
+                "mainEntity": refs,
+            },
+            *nodes,
+        ],
+    }
+    payload = json.dumps(graph, ensure_ascii=False)
+    return (
+        '<html><head><meta name="robots" content="index, follow"></head>'
+        "<body><h1>Вопросы и ответы</h1>"
+        f"{footer}"
+        f'<script type="application/ld+json">{payload}</script>'
+        "</body></html>"
+    )
+
+
+def test_faq_page_counts_yoast_graph_id_refs():
+    """Без разворота `@id` здесь 0 Question, страница не проходит."""
+    html = _yoast_graph_html()
+    pieces, error = check_faq.parse_ld(html)
+    assert error is None
+    questions, faq_error = check_faq.faq_questions(pieces)
+    assert faq_error is None
+    assert len(questions) == 20
+    assert all(answer.strip() for _name, answer in questions)
+    assert check_faq.check_faq_page(html) is None
+
+    names = [f"Вопрос {index}?" for index in range(1, 21)]
+    names[16] = "Какие требования к макету?"
+    reason = check_faq.check_faq_page(_yoast_graph_html(names=names))
+    assert reason is not None
+    assert "макет" in reason
+    assert "Question" not in reason
+
+
+def test_faq_page_ignores_maket_phrase_outside_faq():
+    """Ссылка подвала «Требования к макетам» — не вопрос 17. Фраза в блоке FAQ — отказ."""
+    footer = (
+        '<footer><div id="widget_text-8" class="widget widget_text">'
+        '<a href="https://insain.ru/trebovaniya-k-maketam/">Требования к макетам</a>'
+        "</div></footer>"
+    )
+    assert check_faq.check_faq_page(_faq_html(extra=footer)) is None
+    assert check_faq.check_faq_page(_yoast_graph_html(footer=footer)) is None
+
+    block = (
+        '<div class="schema-faq wp-block-yoast-faq-block">'
+        "<p>Какие требования к макету?</p></div>"
+    )
+    reason = check_faq.check_faq_page(_faq_html(extra=block))
+    assert reason is not None
+    assert "макет" in reason
+
+    section = (
+        '<div class="schema-faq-section" id="faq-question-1">'
+        "<p>Какие требования к макету?</p></div>"
+    )
+    reason = check_faq.check_faq_page(_faq_html(extra=section))
+    assert reason is not None
+    assert "макет" in reason
