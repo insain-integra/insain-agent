@@ -127,7 +127,7 @@ def test_draft_covers_confirmed_facts():
     link_labels = {
         "https://vk.com/insain_ru": "ВКонтакте",
         "https://t.me/insainbot": "Telegram",
-        "https://insain.ru/rekvizity/": "реквизиты",
+        "https://insain.ru/rekvizity/": "реквизитов",
         "https://insain.ru/payment/": "Оплата",
         "https://insain.ru/shipment/": "Доставка и самовывоз",
         "https://insain.ru/category/vse-kalkulyatory/": "калькуляторы",

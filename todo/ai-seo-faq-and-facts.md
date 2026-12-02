@@ -159,6 +159,11 @@ Site ops: Opus 5.5
 2026-12-03 — Implementer, Grok 4.7 — один вопрос «Какие реквизиты указывать?», вопрос 7 снят, чекер ждёт 19; прод не трогался — дальше Reviewer
 2026-12-03 — Reviewer, Auto — принято: 19 вопросов, объединённые реквизиты и чекер — дальше человек
 2026-12-03 — человек — принято: один вопрос про реквизиты, закоммитить и выложить на /faq/ — дальше Site ops
+2026-12-03 — Site ops, Opus 5.5 — /faq/ (2586923) обновлена из site/pages/faq.html (e70204c), 19 вопросов, записанное совпало с файлом; check_faq_and_facts.py и check_org_schema.py код 0, ссылка «реквизиты» кликабельна — дальше человек
+2026-12-03 — человек — концовку заменить на «Таблица на странице реквизитов», выложить и закрыть задачу — дальше Implementer
+2026-12-03 — Implementer, Grok 4.7 — концовка реквизитов: «Таблица на странице реквизитов.», ссылка на «реквизитов»; прод не трогался — дальше Reviewer
+2026-12-03 — Reviewer, Auto — принято: концовка «Таблица на странице реквизитов», 19 вопросов — дальше человек
+2026-12-03 — человек — принято: выложить концовку и закрыть задачу — дальше Site ops
 
 ## Ревью 1
 
@@ -311,6 +316,27 @@ Site ops: Opus 5.5
 - `желательно` — без изменений с «Ревью 1»: id `faq-question-7` пропущен (после 6 сразу 8…21).
 - `желательно` (для человека / Site ops после коммита) — выложить обновлённый `site/pages/faq.html` на `/faq/`, затем боевой `check_faq_and_facts.py` (ожидается 19 секций и 19 `Question` в JSON-LD); при закрытии обновить формулировки «20 вопросов» в `## Scope`, критериях и дописке `content-inventory.md` на 19.
 
+## Ревью 7
+
+**Вердикт:** принято.
+
+**Локальные критерии (круг после смены концовки вопроса про реквизиты):**
+
+- `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → код 0, `ok draft (19 questions)`.
+- `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed.
+
+**Сверка с поручением человека и diff (только этот круг):**
+
+- `site/pages/faq.html` — по-прежнему 19 `.schema-faq-section`; остальные вопросы в diff не менялись. Вопрос «Какие реквизиты указывать?»: концовка «Таблица на странице <a href="https://insain.ru/rekvizity/">реквизитов</a>.» в `answer`, `jsonAnswer` и видимом HTML; прежний фрагмент про город и юрлица без изменений. Ссылка на `https://insain.ru/rekvizity/` на слове «реквизитов», не отдельным словом «реквизиты».
+- `calc_service/tests/test_check_faq_and_facts.py` — в `link_labels` подпись ссылки `https://insain.ru/rekvizity/` с «реквизиты» на «реквизитов»; остальные проверки без изменений.
+- `scripts/check_faq_and_facts.py` — в diff этого круга нет.
+
+**Вне этого diff:** боевой `python scripts/check_faq_and_facts.py` против https://insain.ru до выкладки на `/faq/` может отличаться текстом концовки в вопросе 6 — не блокер. Reviewer прод, браузер и `make check` не запускал.
+
+**Инварианты AGENTS.md:** цены и калькуляторы не затронуты; diff в пределах поручения по тексту FAQ.
+
+**Замечания:** нет.
+
 ## Найдено вне scope
 
 - Упоминания `info@insain.ru` / `+7 904 ...` остаются на юридических страницах (`agreement` 2975, `payment` 3095, `usloviya-vozvrata-tovara` 5561) и в `woocommerce_tinkoff_settings` — вынесено в Не-scope.
@@ -422,6 +448,21 @@ Site ops: Opus 5.5
     - консоль без ошибок сайта (расширение Госуслуг, JQMIGRATE, «Slow network»).
   - Скриншот на приёмку: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\faq-ai-seo-faq-and-facts-after-3.png`.
   - Откат `/faq/`: по каналу из файла `/tmp/page-faq-ai-seo-faq-and-facts-before-v2.txt` — тот же `update-faq-page.php` с путём к before-v2, затем `diff` и `wp cache flush`. Или «Редакции» страницы в админке, ревизия 2586924.
+- **Site ops 2026-12-03, сессия 5 (Opus 5.5), под `lock prod ai-seo-faq-and-facts`, `/faq/` на 19 вопросов:**
+  - Источник: `site/pages/faq.html` из `main` @ `e70204c`. `--check-draft` → `ok draft (19 questions)`. SHA-256 файла локально и на сервере (`/tmp/page-faq-ai-seo-faq-and-facts-content-v3.html`) одинаковый: `f317d4b2…136e13`.
+  - Бэкап до правки: `/tmp/page-faq-ai-seo-faq-and-facts-before-v3.txt` — совпадает с content-v2 (`current == v2`). Ревизия до правки — **2586926**.
+  - Канал тот же: `wp eval-file /tmp/update-faq-page-v3.php` (`wp_update_post` + `wp_slash`, только `post_content`; `php8.2 -l` без ошибок). Ответ `updated 2586923 status=publish content_match=yes`, `post_get | diff -q - …content-v3.html` → `db == file`. Статус `publish`, `post_modified` 2026-12-03 00:20:54. Страницы 5502, 55 и 4799, меню и термы не трогал.
+  - `wp yoast index`, `wp cache flush` → `Success`.
+  - `python scripts/check_org_schema.py` → 6 строк `ok`, код 0.
+  - `python scripts/check_faq_and_facts.py` → `ok /`, `ok /about/`, `ok /contacts/all/`, `ok /category/print/kalendari/nastolnye-kalendari-2020-2021/`, `ok /faq/`, код 0.
+  - Browser MCP `/faq/`:
+    - один `<h1>` «Вопросы и ответы», сырых `[vc_…]` / `[porto_…]` нет;
+    - 19 `.schema-faq-question` и 19 `Question` в JSON-LD. Один вопрос «Какие реквизиты указывать?», вопросов с «ООО» в заголовке нет;
+    - ответ: «Реквизиты зависят от города. Екатеринбург — ООО «ИНСАЙН-ПРИНТ». Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН». реквизиты.»;
+    - ссылка «реквизиты» → `https://insain.ru/rekvizity/` не перекрыта (`elementFromPoint`), клик открыл `/rekvizity/`;
+    - консоль без ошибок сайта.
+  - Скриншот на приёмку: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\faq-ai-seo-faq-and-facts-after-4.png`.
+  - Откат `/faq/`: тот же `update-faq-page.php` (путь content-v2) из `/tmp/page-faq-ai-seo-faq-and-facts-before-v3.txt` или `…content-v2.html`, затем `diff` и `wp cache flush`. Или «Редакции» в админке, ревизия 2586926.
 - **Чекер 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
   - Сделано: на `/about/` `check_counters()` добавляет к видимому тексту числа из `data-counter-value`. До анимации Porto в тексте счётчика «0», «6200» / «9100» / «36000» читаются из атрибута. Если атрибута нет, проверка по-прежнему смотрит только видимый текст. Те же шаблоны запрета («11 лет», «7 лет», «99%», «конец 2019», «3900», «22000», «3781») ищутся в этом тексте, поэтому старые числа в атрибуте тоже ловятся. Главная (`about=False`) атрибут не читает.
   - Чем проверено: до правки `test_about_reads_counter_numbers_from_data_counter_value` падал: `нет «9100»; нет «36000» / «36 000»; нет «6200»`. После: `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed. `docs/dashboard.md` пересобран, статус `ревью`.
@@ -441,20 +482,24 @@ Site ops: Opus 5.5
   - Сделано: вопрос 6 заменён на «Какие реквизиты указывать?». Ответ: реквизиты зависят от города; Екатеринбург — ООО «ИНСАЙН-ПРИНТ»; Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН»; ссылка `https://insain.ru/rekvizity/` с текстом «реквизиты». Вопрос 7 удалён. Осталось 19 вопросов, порядок прежний без седьмого. JSON и видимый HTML совпадают. Чекер и тесты ждут 19; негатив — 18 вопросов. Запреты вопроса 17, порогов, WhatsApp/Instagram, Lorem и «офис 1» в вопросе про реквизиты на месте. `data-counter-value` не менялся.
   - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (19 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed.
   - Не сделано: прод не выкладывался. На https://insain.ru/faq/ ещё 20 вопросов, боевой чекер до выкладки будет красным по числу вопросов. Коммит и push не делались. Статус остался `ревью`.
+- **Концовка реквизитов 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
+  - Сделано: у вопроса «Какие реквизиты указывать?» отдельное слово-ссылка «реквизиты» заменено на «Таблица на странице реквизитов.» Ссылка `https://insain.ru/rekvizity/` на слове «реквизитов». JSON и видимый HTML совпадают. Остальные вопросы, число 19 и чекер не менялись. В тесте подпись ссылки — «реквизитов».
+  - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (19 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed.
+  - Не сделано: прод не выкладывался. Коммит и push не делались. Статус остался `ревью`.
 - Промпт следующей сессии:
 
 ```text
 Reviewer. todo/ai-seo-faq-and-facts.md, ветка main.
 
-Ты субагент Orchestrator. Прочитай docs/agents/roles/reviewer.md и работай только в этой роли. Подтверждений у человека не спрашивай. Не коммить и не пушить. Прод, WordPress, SSH и браузер не трогай.
+Ты субагент Orchestrator. Прочитай docs/agents/roles/reviewer.md и работай только в этой роли. Подтверждений у человека не спрашивай. Не коммить и не пушить. Прод, WordPress, SSH и браузер не трогай. Чекер не переписывай.
 
 Рабочая папка: D:\Projects\insain-agent. В Shell передавай working_directory на эту папку. Ветку не переключай: оставайся на main. Новый worktree не создавай.
 
-Человек решил оставить один вопрос про реквизиты. Смотри diff site/pages/faq.html, scripts/check_faq_and_facts.py (только число вопросов: 19 вместо 20) и calc_service/tests/test_check_faq_and_facts.py. Починку data-counter-value не откатывай и заново не ревьюй. Журнал Site ops не переписывай.
+Человек принял вопрос «Какие реквизиты указывать?» и попросил заменить только концовку. Смотри diff site/pages/faq.html и одну подпись в calc_service/tests/test_check_faq_and_facts.py. Число 19, остальные вопросы и scripts/check_faq_and_facts.py не в этом круге.
 
-Вопрос «Какие реквизиты указывать?»: реквизиты зависят от города; Екатеринбург — ООО «ИНСАЙН-ПРИНТ»; Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН»; ссылка https://insain.ru/rekvizity/ с текстом «реквизиты». ИНН, счетов, юрадреса и «офис 1» в этом ответе нет. Вопрос «Какие реквизиты у ООО «Инсайн»?» удалён. Остальные вопросы не менялись. Итого 19, вопрос 17 не добавлен. JSON и видимый HTML совпадают. Негатив чекера — 18 вопросов, не 19. Запреты вопроса 17, порогов, WhatsApp/Instagram, Lorem и «офис 1» в вопросе про реквизиты на месте.
+Было отдельное слово-ссылка «реквизиты». Стало: «Таблица на странице реквизитов.» Ссылка https://insain.ru/rekvizity/ на слове «реквизитов». JSON комментария и видимый HTML совпадают.
 
-Локальные критерии: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (19 questions)) и python -m pytest calc_service/tests/test_check_faq_and_facts.py. Боевой прогон против https://insain.ru не обязателен: на проде ещё 20 вопросов. Прод не выкладывать.
+Локальный критерий: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (19 questions)). Прод не выкладывать.
 
-Итог запиши в «Ревью» и строкой в журнал. Принято — статус остаётся ревью, дальше человек (выкладка нового FAQ — Site ops). Замечания — с метками блокер / желательно / вне scope.
+Итог запиши строкой в журнал. Принято — статус остаётся ревью, дальше человек (выкладка концовки — Site ops). Замечания — с метками блокер / желательно / вне scope.
 ```
