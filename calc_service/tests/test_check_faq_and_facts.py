@@ -22,8 +22,7 @@ EXPECTED_QUESTIONS = [
     "Как связаться с офисом в Снежинске?",
     "Как заказать из Челябинска, Перми и Тюмени?",
     "Какой график работы?",
-    "Какие реквизиты указывать по Екатеринбургу?",
-    "Какие реквизиты у ООО «Инсайн»?",
+    "Какие реквизиты указывать?",
     "С какого года работает компания?",
     "Сколько клиентов, заказов и изделий?",
     "Что можно заказать?",
@@ -59,7 +58,7 @@ def _side(item: dict) -> str:
 
 def test_check_draft_cli_ok(capsys):
     assert check_faq.main(["--check-draft", str(DRAFT)]) == 0
-    assert "ok draft (20 questions)" in capsys.readouterr().out
+    assert "ok draft (19 questions)" in capsys.readouterr().out
 
 
 def test_draft_covers_confirmed_facts():
@@ -69,7 +68,7 @@ def test_draft_covers_confirmed_facts():
     assert check_faq.check_draft_text(text) is None
 
     order = _side(questions[0])
-    social = _side(questions[17])
+    social = _side(questions[16])
     for blob in (order, social):
         assert "https://vk.com/insain_ru" in blob
         assert "https://t.me/insainbot" in blob
@@ -81,32 +80,31 @@ def test_draft_covers_confirmed_facts():
 
     print_req = _side(questions[5])
     assert "ИНСАЙН-ПРИНТ" in print_req
+    assert "ООО «ИНСАЙН»" in print_req
+    assert "Снежинск" in print_req
+    assert "Челябинск" in print_req
+    assert "Пермь" in print_req
+    assert "Тюмень" in print_req
     assert "https://insain.ru/rekvizity/" in print_req
     assert check_faq.OFFICE1_RE.search(print_req) is None
-    # Полную таблицу (ИНН, счета, юрадрес, ЭДО) в вопросе 6 не требуем:
-    # ответ называет компанию и ссылку на /rekvizity/.
     assert "6671350438" not in print_req
     assert "ПОМЕЩ" not in print_req.upper()
+    assert "Какие реквизиты у ООО" not in text
 
-    other = _side(questions[6])
-    assert "ИНСАЙН" in other
-    assert "Снежинск" in other
-    assert "https://insain.ru/rekvizity/" in other
-
-    years = _side(questions[7])
+    years = _side(questions[6])
     assert "2008" in years
     assert "18 лет" in years
     assert "14 лет" in years
     assert "10 лет" in years
 
-    counters = _side(questions[8])
+    counters = _side(questions[7])
     assert "9100" in counters
     assert "36 000" in counters
     assert "6200" in counters
 
-    assert "https://insain.ru/payment/" in _side(questions[11])
-    assert "https://insain.ru/shipment/" in _side(questions[12])
-    assert "Ошибка на сайте?" in _side(questions[16])
+    assert "https://insain.ru/payment/" in _side(questions[10])
+    assert "https://insain.ru/shipment/" in _side(questions[11])
+    assert "Ошибка на сайте?" in _side(questions[15])
 
     assert "требования к макету" not in text.casefold()
     assert "whatsapp" not in text.casefold()
@@ -129,7 +127,7 @@ def test_draft_covers_confirmed_facts():
     link_labels = {
         "https://vk.com/insain_ru": "ВКонтакте",
         "https://t.me/insainbot": "Telegram",
-        "https://insain.ru/rekvizity/": "Реквизиты",
+        "https://insain.ru/rekvizity/": "реквизиты",
         "https://insain.ru/payment/": "Оплата",
         "https://insain.ru/shipment/": "Доставка и самовывоз",
         "https://insain.ru/category/vse-kalkulyatory/": "калькуляторы",
@@ -151,11 +149,11 @@ def test_draft_covers_confirmed_facts():
     assert "Telegram <a" not in text
 
 
-def test_draft_rejects_nineteen_questions():
+def test_draft_rejects_eighteen_questions():
     questions = _load_questions()[:-1]
     reason = check_faq.check_draft_text(_draft_from(questions))
     assert reason is not None
-    assert "20" in reason
+    assert "19" in reason
 
 
 def test_draft_rejects_question_17():
@@ -285,7 +283,7 @@ def test_contacts_all_rejects_old_phone():
 
 
 def _faq_html(
-    count: int = 20,
+    count: int = 19,
     *,
     answer: str = "Короткий ответ.",
     names: list[str] | None = None,
@@ -315,14 +313,14 @@ def _faq_html(
     )
 
 
-def test_faq_page_accepts_twenty_questions_and_rejects_gaps():
+def test_faq_page_accepts_nineteen_questions_and_rejects_gaps():
     assert check_faq.check_faq_page(_faq_html()) is None
 
-    short = check_faq.check_faq_page(_faq_html(19))
+    short = check_faq.check_faq_page(_faq_html(18))
     assert short is not None
-    assert "20" in short
+    assert "19" in short
 
-    names = [f"Вопрос {index}?" for index in range(1, 21)]
+    names = [f"Вопрос {index}?" for index in range(1, 20)]
     names[0] = "Какие требования к макету?"
     maket = check_faq.check_faq_page(_faq_html(names=names))
     assert maket is not None
@@ -353,7 +351,7 @@ def test_faq_page_accepts_twenty_questions_and_rejects_gaps():
 
 
 def _yoast_graph_html(
-    count: int = 20,
+    count: int = 19,
     *,
     answer: str = "Короткий ответ.",
     names: list[str] | None = None,
@@ -402,11 +400,11 @@ def test_faq_page_counts_yoast_graph_id_refs():
     assert error is None
     questions, faq_error = check_faq.faq_questions(pieces)
     assert faq_error is None
-    assert len(questions) == 20
+    assert len(questions) == 19
     assert all(answer.strip() for _name, answer in questions)
     assert check_faq.check_faq_page(html) is None
 
-    names = [f"Вопрос {index}?" for index in range(1, 21)]
+    names = [f"Вопрос {index}?" for index in range(1, 20)]
     names[16] = "Какие требования к макету?"
     reason = check_faq.check_faq_page(_yoast_graph_html(names=names))
     assert reason is not None

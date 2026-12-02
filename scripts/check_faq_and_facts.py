@@ -2,9 +2,9 @@
 """Сверка FAQ и фактов https://insain.ru с docs/site/facts.md.
 
 `--check-draft PATH` — локальный черновик блока `wp:yoast/faq-block`
-(ровно 20 вопросов, без Lorem, вопроса 17, порогов аудита, WhatsApp,
-Instagram, «офис 1» в вопросе 6 и «помещ. 8» в вопросе 2).
-Код 0 и строка `ok draft (20 questions)`.
+(ровно 19 вопросов, без Lorem, вопроса 17, порогов аудита, WhatsApp,
+Instagram, «офис 1» в вопросе про реквизиты и «помещ. 8» в вопросе 2).
+Код 0 и строка `ok draft (19 questions)`.
 
 Без аргументов — боевые страницы. По строке `ok <адрес>` или причина.
 На `/faq/` ссылки `{"@id"}` в `mainEntity` разворачиваются по `@graph`.
@@ -34,8 +34,8 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-EXPECTED = 20
-# В черновике вопросы идут как № 1–16, затем 18–21: шестой пункт — вопрос 6.
+EXPECTED = 19
+# В черновике вопросы идут как № 1–6, 8–16, затем 18–21: шестой пункт — реквизиты.
 QUESTION2_INDEX = 1
 QUESTION6_INDEX = 5
 CALENDAR_SLUG = "nastolnye-kalendari-2020-2021"
@@ -495,7 +495,7 @@ def robots_noindex(html: str, header: str = "") -> bool:
 
 
 def check_faq_page(html: str, status: int = 200, robots_header: str = "") -> str | None:
-    """Боевая `/faq/`: 200, без noindex, один h1, FAQPage из 20 ответов.
+    """Боевая `/faq/`: 200, без noindex, один h1, FAQPage из 19 ответов.
 
     `mainEntity` из ссылок `{"@id"}` считается по узлам `@graph`.
     Вопрос 17 ищется в блоке FAQ и в текстах этих вопросов, не по всему HTML.
@@ -616,7 +616,7 @@ def main(argv: list[str] | None = None) -> int:
         if reason:
             print(f"draft: {reason}")
             return 1
-        print("ok draft (20 questions)")
+        print(f"ok draft ({EXPECTED} questions)")
         return 0
     return check_live()
 

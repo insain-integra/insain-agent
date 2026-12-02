@@ -36,12 +36,12 @@ Site ops: Opus 5.5
     - Вопрос 18: форма «Ошибка на сайте?» в подвале.
     - Данные `/contacts/all/` в FAQ и schema не использовать.
   - Написать чекер `scripts/check_faq_and_facts.py`:
-    - локальный режим `--check-draft site/pages/faq.html` (валидирует JSON `wp:yoast/faq-block`, ровно 20 вопросов, отсутствие Lorem/вопроса 17/порогов аудита/WhatsApp/Instagram/офиса 1 в вопросе 6/помещ. 8 в вопросе 2);
+    - локальный режим `--check-draft site/pages/faq.html` (валидирует JSON `wp:yoast/faq-block`, ровно 19 вопросов, отсутствие Lorem/вопроса 17/порогов аудита/WhatsApp/Instagram/офиса 1 в вопросе про реквизиты/помещ. 8 в вопросе 2);
     - боевой режим (по умолчанию): проверяет на `https://insain.ru`:
       1. `/` и `/about/` — есть `18 лет`, `14 лет`, `2008`, на `/about/` — `9100`, `36000`/`36 000`, `6200`, нет «11 лет», «7 лет», «конец 2019», «3900», «22000», «3781», «99%»;
       2. `/contacts/all/` — есть `+7 (343) 383-02-73` и `ekb@insain.ru`, нет `173-63-16`, `info@insain.ru`, «действует в формате онлайн»;
       3. `/category/print/kalendari/nastolnye-kalendari-2020-2021/` — HTTP `404`; в HTML `/` нет `nastolnye-kalendari-2020-2021`;
-      4. `/faq/` — HTTP `200`, `robots` без `noindex`, один `<h1>`, нет `Lorem`/`Curabitur`, валидный JSON-LD с `@type` `FAQPage`, ровно 20 `Question` (все с непустым `acceptedAnswer.text`), без вопроса 17, порогов аудита, WhatsApp/Instagram.
+      4. `/faq/` — HTTP `200`, `robots` без `noindex`, один `<h1>`, нет `Lorem`/`Curabitur`, валидный JSON-LD с `@type` `FAQPage`, ровно 19 `Question` (все с непустым `acceptedAnswer.text`), без вопроса 17, порогов аудита, WhatsApp/Instagram.
   - Покрыть чекер и черновик `site/pages/faq.html` тестами в `calc_service/tests/test_check_faq_and_facts.py`.
 
 - На проде (Site ops, под `python scripts/dev.py lock acquire prod ai-seo-faq-and-facts`):
@@ -86,9 +86,9 @@ Site ops: Opus 5.5
 
 ## Критерии приёмки
 
-- [x] `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` — код 0, `ok draft (20 questions)`.
-- [x] `python -m pytest calc_service/tests/test_check_faq_and_facts.py` — все тесты зелёные (включая негативные кейсы: 19 вопросов, вопрос 17, порог 50 000 / 750, `офис 1` в вопросе 6, `Lorem`, `11 лет`, `99%`, `173-63-16`).
-- [ ] `python scripts/check_faq_and_facts.py` (после выкатки на прод) — код 0, все проверки `ok` (`/`, `/about/`, `/contacts/all/`, `/faq/`, `404` по `/category/print/kalendari/nastolnye-kalendari-2020-2021/`).
+- [x] `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` — код 0, `ok draft (19 questions)`.
+- [x] `python -m pytest calc_service/tests/test_check_faq_and_facts.py` — все тесты зелёные (включая негативные кейсы: 18 вопросов, вопрос 17, порог 50 000 / 750, `офис 1` в вопросе про реквизиты, `Lorem`, `11 лет`, `99%`, `173-63-16`).
+- [x] `python scripts/check_faq_and_facts.py` (после выкатки на прод) — код 0, все проверки `ok` (`/`, `/about/`, `/contacts/all/`, `/faq/`, `404` по `/category/print/kalendari/nastolnye-kalendari-2020-2021/`).
 - [x] `python scripts/check_org_schema.py` — код 0, 6 строк `ok`.
 - [x] `curl.exe -fsS --retry 3 --retry-all-errors "https://insain.ru/page-sitemap.xml" | Select-String "/faq/"` — найдена строка с `https://insain.ru/faq/`.
 - [ ] Browser MCP: на `/`, `/about/`, `/contacts/all/`, `/faq/` нет сырых `[vc_…]`, ровно один `<h1>` на каждой странице, в консоли нет новых ошибок, визуальная приёмка `/faq/` и `/about/` человеком.
@@ -153,6 +153,12 @@ Site ops: Opus 5.5
 2026-12-03 — Implementer, Grok 4.7 — подписи ссылок FAQ заменены на слова, href те же, JSON и HTML совпадают; прод не трогался — дальше Reviewer
 2026-12-03 — Reviewer, Auto — принято: тексты FAQ, подписи ссылок и тесты черновика; data-counter-value без регресса — дальше человек (коммит, выкладка `/faq/`)
 2026-12-03 — человек — принято: подписи словами, закоммитить и выложить на /faq/ — дальше Site ops
+2026-12-03 — Site ops, Opus 5.5 — /faq/ (2586923) обновлена из site/pages/faq.html (b5b3eed), записанное совпало с файлом; check_faq_and_facts.py и check_org_schema.py зелёные, ссылки FAQ кликабельны — дальше Reviewer
+2026-12-03 — Reviewer, Auto — принято по отчёту Site ops: боевые чекеры код 0 — дальше человек
+2026-12-03 — человек — один вопрос «Какие реквизиты указывать?» со ссылкой и фразой про город, второй убрать, чекер на 19 вопросов, затем выкладка — дальше Implementer
+2026-12-03 — Implementer, Grok 4.7 — один вопрос «Какие реквизиты указывать?», вопрос 7 снят, чекер ждёт 19; прод не трогался — дальше Reviewer
+2026-12-03 — Reviewer, Auto — принято: 19 вопросов, объединённые реквизиты и чекер — дальше человек
+2026-12-03 — человек — принято: один вопрос про реквизиты, закоммитить и выложить на /faq/ — дальше Site ops
 
 ## Ревью 1
 
@@ -245,6 +251,65 @@ Site ops: Opus 5.5
 
 - `желательно` — без изменений с «Ревью 1»: id `faq-question-18`…`21` при пропуске вопроса 17 в нумерации facts.
 - `желательно` (для человека / Site ops после коммита) — обновить на проде контент страницы `/faq/` из `site/pages/faq.html`, затем `python scripts/check_faq_and_facts.py` и визуальная приёмка `/faq/`; сейчас на сайте ещё старые тексты.
+
+## Ревью 5
+
+**Вердикт:** принято по отчёту Site ops.
+
+**Боевые критерии (повторная проверка Reviewer, ветка `main`, коммит FAQ `b5b3eed`):**
+
+- `python scripts/check_faq_and_facts.py` → код 0:
+  ```
+  ok /
+  ok /about/
+  ok /contacts/all/
+  ok /category/print/kalendari/nastolnye-kalendari-2020-2021/
+  ok /faq/
+  ```
+- `python scripts/check_org_schema.py` → код 0, 6 строк `ok` (`/`, Екатеринбург, Снежинск, Челябинск, Пермь, Тюмень).
+- `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → код 0, `ok draft (20 questions)` (согласованность git-черновика с чекером).
+
+**Сверка с отчётом Site ops (сессия 4, 2026-12-03):**
+
+- Страница `/faq/` **2586923** обновлена из `site/pages/faq.html` @ `b5b3eed`; в отчёте `content_match=yes`, `db == file`, SHA-256 локально и на сервере совпали — локально коммит `b5b3eed` на месте, боевой чекер `/faq/` зелёный (20 `Question`, FAQPage, запреты).
+- Заявленные зелёные `check_faq_and_facts.py` и `check_org_schema.py` подтверждены независимым прогоном.
+- Шаги 0–3 и 55/5502/4799 из предыдущих сессий Site ops закрывают боевые пункты чекера по `/`, `/about/`, `/contacts/all/`, 404 категории.
+- Browser MCP по `/faq/` в отчёте Site ops: 20 секций, кликабельные ссылки, один `<h1>`, без сырых шорткодов — Reviewer повторно браузер не запускал (роль Site ops).
+
+**Критерии приёмки:**
+
+- Боевые и org-schema — закрыты выводом команд.
+- Пункт Browser MCP с визуальной приёмкой `/faq/` и `/about/` **человеком** в чеклисте задачи по-прежнему `[ ]` — это закрывает человек при `close`, не блокер ревью отчёта Site ops при зелёном боевом чекере.
+
+**Инварианты AGENTS.md:** прод Reviewer не менял; цены и калькуляторы не затронуты.
+
+**Замечания:**
+
+- `желательно` — при закрытии задачи человеком: визуальная приёмка `/faq/` и `/about/` по скриншотам Site ops и критерию Browser MCP; дописка `content-inventory.md`, `facts.md`, `EPIC-ai-seo.md` из «Результат».
+
+## Ревью 6
+
+**Вердикт:** принято.
+
+**Локальные критерии (круг после поручения человека про один вопрос реквизитов):**
+
+- `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → код 0, `ok draft (19 questions)`.
+- `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed.
+
+**Сверка с решением человека и diff (только этот круг):**
+
+- `site/pages/faq.html` — 19 вопросов (19 `.schema-faq-section`); вопрос 7 из facts снят, вопрос 17 по-прежнему нет. Пункт 6: «Какие реквизиты указывать?» — зависимость от города, Екатеринбург — ООО «ИНСАЙН-ПРИНТ», Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН», ссылка `https://insain.ru/rekvizity/` с подписью «реквизиты»; без ИНН, счетов, юрадреса, «офис 1». Остальные вопросы по diff не менялись. Паритет `jsonQuestion`/`jsonAnswer` с видимым HTML — без расхождений (скриптовая сверка). Вопрос 2 — «офис 1» на месте по задаче; запреты (Lorem, пороги, WhatsApp/Instagram, «требования к макету») в файле не найдены.
+- `scripts/check_faq_and_facts.py` — `EXPECTED = 19`, вывод `ok draft ({EXPECTED} questions)`, боевой `check_faq_page` ждёт 19 `Question`; docstring и комментарий про «офис 1» в вопросе про реквизиты. Логика `@id`, «макет» и `data-counter-value` из прошлых кругов не затронута.
+- `calc_service/tests/test_check_faq_and_facts.py` — список вопросов, индексы фактов сдвинуты после слияния реквизитов; негатив `test_draft_rejects_eighteen_questions` ждёт «19»; фикстуры `_faq_html` / `_yoast_graph_html` по умолчанию — 19; проверки городов и «реквизиты» в одном ответе; тесты `@id` и счётчиков без регресса.
+
+**Вне этого diff:** боевой `python scripts/check_faq_and_facts.py` против https://insain.ru до выкладки будет красным по числу вопросов (на проде 20) — по поручению не блокер. Reviewer прод, браузер и `make check` не запускал.
+
+**Инварианты AGENTS.md:** цены и калькуляторы не затронуты; diff в пределах git-части и решения человека по текстам FAQ.
+
+**Замечания:**
+
+- `желательно` — без изменений с «Ревью 1»: id `faq-question-7` пропущен (после 6 сразу 8…21).
+- `желательно` (для человека / Site ops после коммита) — выложить обновлённый `site/pages/faq.html` на `/faq/`, затем боевой `check_faq_and_facts.py` (ожидается 19 секций и 19 `Question` в JSON-LD); при закрытии обновить формулировки «20 вопросов» в `## Scope`, критериях и дописке `content-inventory.md` на 19.
 
 ## Найдено вне scope
 
@@ -342,6 +407,21 @@ Site ops: Opus 5.5
   - Скриншот на приёмку `/about/` с новыми годами и счётчиками: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\about-ai-seo-faq-and-facts-after-2.png`. `/faq/`: `…\faq-ai-seo-faq-and-facts-after-2.png`.
   - Откат 5502: в той же вкладке «Код» обратные замены «18 лет» → «11 лет» и «14 лет» → «7 лет», «Обновить», затем `diff` с `/tmp/page-5502-ai-seo-faq-and-facts-before2.txt` (пустой), `wp cache flush`.
   - Остаётся: дефект чекера «6200» (Implementer: учитывать `data-counter-value`, плюс тест), затем боевой прогон и приёмка человеком `/faq/` и `/about/`.
+- **Site ops 2026-12-03, сессия 4 (Opus 5.5), под `lock prod ai-seo-faq-and-facts`, выкладка новых текстов `/faq/`:**
+  - Источник: `site/pages/faq.html` из `main` @ `b5b3eed`. `--check-draft` → `ok draft (20 questions)`. SHA-256 файла локально и на сервере (`/tmp/page-faq-ai-seo-faq-and-facts-content-v2.html`) одинаковый: `06d875a9…0591ce`.
+  - Бэкап до правки: `/tmp/page-faq-ai-seo-faq-and-facts-before-v2.txt` (25 166 байт, контент сессии 1, `post_modified` 2026-12-02 00:31:30) и мета `/tmp/meta-faq-ai-seo-faq-and-facts-before-v2.json`. Ревизия до правки — **2586924**.
+  - Канал тот же, что при создании страницы: `wp eval-file /tmp/update-faq-page.php` (`wp_update_post` + `wp_slash`, только `post_content`, проверка `post_name=faq` и `post_type=page`). Ответ `updated 2586923 status=publish content_match=yes`. `wp post get 2586923 --field=post_content | diff -q - …content-v2.html` → `db == file`. Статус `publish`, `post_modified` 2026-12-02 23:53:27, новая ревизия 2586926. Мета Yoast не менялась.
+  - `wp yoast index`, `wp cache flush` → `Success`.
+  - `python scripts/check_org_schema.py` → 6 строк `ok`, код 0.
+  - `python scripts/check_faq_and_facts.py` → `ok /`, `ok /about/`, `ok /contacts/all/`, `ok /category/print/kalendari/nastolnye-kalendari-2020-2021/`, `ok /faq/`, код 0.
+  - Замер `/faq/`: HTTP 200, title «Вопросы и ответы — Инсайн», один h1 «Вопросы и ответы», description прежний, JSON-LD на месте.
+  - Browser MCP `/faq/`:
+    - один `<h1>`, сырых `[vc_…]` / `[porto_…]` нет, 20 `.schema-faq-section`;
+    - в блоке FAQ 10 ссылок, все видимы и не перекрыты (проверка `elementFromPoint`): «ВКонтакте» → `https://vk.com/insain_ru` (×2), «Telegram» → `https://t.me/insainbot` (×2), «Реквизиты» → `https://insain.ru/rekvizity/` (×2), «Оплата» → `https://insain.ru/payment/`, «Доставка и самовывоз», «калькуляторы», «Условия возврата»;
+    - клик по «Оплата» открыл `https://insain.ru/payment/`;
+    - консоль без ошибок сайта (расширение Госуслуг, JQMIGRATE, «Slow network»).
+  - Скриншот на приёмку: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\faq-ai-seo-faq-and-facts-after-3.png`.
+  - Откат `/faq/`: по каналу из файла `/tmp/page-faq-ai-seo-faq-and-facts-before-v2.txt` — тот же `update-faq-page.php` с путём к before-v2, затем `diff` и `wp cache flush`. Или «Редакции» страницы в админке, ревизия 2586924.
 - **Чекер 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
   - Сделано: на `/about/` `check_counters()` добавляет к видимому тексту числа из `data-counter-value`. До анимации Porto в тексте счётчика «0», «6200» / «9100» / «36000» читаются из атрибута. Если атрибута нет, проверка по-прежнему смотрит только видимый текст. Те же шаблоны запрета («11 лет», «7 лет», «99%», «конец 2019», «3900», «22000», «3781») ищутся в этом тексте, поэтому старые числа в атрибуте тоже ловятся. Главная (`about=False`) атрибут не читает.
   - Чем проверено: до правки `test_about_reads_counter_numbers_from_data_counter_value` падал: `нет «9100»; нет «36000» / «36 000»; нет «6200»`. После: `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed. `docs/dashboard.md` пересобран, статус `ревью`.
@@ -357,20 +437,24 @@ Site ops: Opus 5.5
   - Подписи: ВКонтакте, Telegram, Реквизиты, Оплата, Доставка и самовывоз, калькуляторы, Условия возврата.
   - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed.
   - Не сделано: прод не выкладывался. Коммит и push не делались. Статус остался `ревью`.
+- **Один вопрос про реквизиты 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
+  - Сделано: вопрос 6 заменён на «Какие реквизиты указывать?». Ответ: реквизиты зависят от города; Екатеринбург — ООО «ИНСАЙН-ПРИНТ»; Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН»; ссылка `https://insain.ru/rekvizity/` с текстом «реквизиты». Вопрос 7 удалён. Осталось 19 вопросов, порядок прежний без седьмого. JSON и видимый HTML совпадают. Чекер и тесты ждут 19; негатив — 18 вопросов. Запреты вопроса 17, порогов, WhatsApp/Instagram, Lorem и «офис 1» в вопросе про реквизиты на месте. `data-counter-value` не менялся.
+  - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (19 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed.
+  - Не сделано: прод не выкладывался. На https://insain.ru/faq/ ещё 20 вопросов, боевой чекер до выкладки будет красным по числу вопросов. Коммит и push не делались. Статус остался `ревью`.
 - Промпт следующей сессии:
 
 ```text
 Reviewer. todo/ai-seo-faq-and-facts.md, ветка main.
 
-Ты субагент Orchestrator. Прочитай docs/agents/roles/reviewer.md и работай только в этой роли. Подтверждений у человека не спрашивай. Не коммить и не пушить. Прод, WordPress, SSH и браузер не трогай. Код чекера не переписывай.
+Ты субагент Orchestrator. Прочитай docs/agents/roles/reviewer.md и работай только в этой роли. Подтверждений у человека не спрашивай. Не коммить и не пушить. Прод, WordPress, SSH и браузер не трогай.
 
 Рабочая папка: D:\Projects\insain-agent. В Shell передавай working_directory на эту папку. Ветку не переключай: оставайся на main. Новый worktree не создавай.
 
-Это круг после «Ревью 3» (то принято, починку data-counter-value заново не ревьюй и не откатывай). Смотри незакоммиченный diff текстов: site/pages/faq.html, calc_service/tests/test_check_faq_and_facts.py (только проверки черновика FAQ) и журнал/результат в todo/ai-seo-faq-and-facts.md. scripts/check_faq_and_facts.py и docs/dashboard.md в этот круг не входят.
+Человек решил оставить один вопрос про реквизиты. Смотри diff site/pages/faq.html, scripts/check_faq_and_facts.py (только число вопросов: 19 вместо 20) и calc_service/tests/test_check_faq_and_facts.py. Починку data-counter-value не откатывай и заново не ревьюй. Журнал Site ops не переписывай.
 
-Человек вернул тексты. Факты только из docs/site/facts.md. Ровно 20 вопросов, порядок № 1–16 и 18–21. Вопрос 17 нет. Порогов аудита, WhatsApp и Instagram нет. Вопрос 4 и хвост вопроса 1: заказы в Челябинске, Перми и Тюмени принимаются онлайн, без «без улицы» и «офиса с улицей нет»; телефоны и почты городов на месте. Вопрос 5: «Пн–пт, с 9:00 до 18:00.», города не перечислены. Вопрос 6: ООО «ИНСАЙН-ПРИНТ» и ссылка https://insain.ru/rekvizity/, без ИНН, счетов, юрадреса, ЭДО и «офис 1». Вопрос 7: ООО «ИНСАЙН», Снежинск и та же ссылка. Все семь URL — кликабельные <a href> и в JSON ответа блока, и в видимом HTML; тексты совпадают. Видимый текст ссылки — слово, не голый URL: ВКонтакте, Telegram, Реквизиты, Оплата, Доставка и самовывоз, калькуляторы, Условия возврата. href не менялся. Повторного слова рядом со ссылкой нет. В тесте снято только требование полного текста реквизитов в вопросе 6. Запреты вопроса 17, порогов, WhatsApp/Instagram, «офис 1» в вопросе 6 и Lorem на месте.
+Вопрос «Какие реквизиты указывать?»: реквизиты зависят от города; Екатеринбург — ООО «ИНСАЙН-ПРИНТ»; Снежинск, Челябинск, Пермь и Тюмень — ООО «ИНСАЙН»; ссылка https://insain.ru/rekvizity/ с текстом «реквизиты». ИНН, счетов, юрадреса и «офис 1» в этом ответе нет. Вопрос «Какие реквизиты у ООО «Инсайн»?» удалён. Остальные вопросы не менялись. Итого 19, вопрос 17 не добавлен. JSON и видимый HTML совпадают. Негатив чекера — 18 вопросов, не 19. Запреты вопроса 17, порогов, WhatsApp/Instagram, Lorem и «офис 1» в вопросе про реквизиты на месте.
 
-Локальные критерии: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (20 questions)) и python -m pytest calc_service/tests/test_check_faq_and_facts.py. Боевой прогон против https://insain.ru не обязателен. Прод не выкладывать.
+Локальные критерии: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (19 questions)) и python -m pytest calc_service/tests/test_check_faq_and_facts.py. Боевой прогон против https://insain.ru не обязателен: на проде ещё 20 вопросов. Прод не выкладывать.
 
-Итог запиши в «Ревью 4» и строкой в журнал. Принято — статус остаётся ревью, дальше человек (выкладка нового FAQ на прод — Site ops, отдельно). Замечания — с метками блокер / желательно / вне scope.
+Итог запиши в «Ревью» и строкой в журнал. Принято — статус остаётся ревью, дальше человек (выкладка нового FAQ — Site ops). Замечания — с метками блокер / желательно / вне scope.
 ```
