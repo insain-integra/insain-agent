@@ -132,6 +132,27 @@ Site ops: Opus 5.5
 2026-12-02 — Implementer, Grok 4.7 — чекер: `@id` по `@graph` и «требования к макету» только в FAQ и JSON-LD — дальше Reviewer
 2026-12-02 — Reviewer, Auto — принято: починка чекера `@id` и scope «макет» — дальше человек
 2026-12-02 — человек — принято: закоммитить и запушить починку чекера, затем Site ops доделывает 5502 и 55 — дальше Site ops
+2026-12-02 — Site ops, Opus 5.5 — страница 55 выкачена через WPBakery; 5502 не правлен (у porto_builder нет конструктора WPBakery), боевой чекер красный по / и /about/ («18/14 лет» ждут 5502, «6200» чекер не видит в data-counter-value) — дальше человек (канал для 5502) и Implementer (чекер)
+2026-12-02 — человек — 5502 править во вкладке «Код» классического редактора; счётчики чекера вернуть Implementer — дальше Site ops
+
+```text
+Блокер: шаблон porto_builder 5502 нельзя править конструктором WPBakery; боевой check_faq_and_facts.py красный по / и /about/.
+Пробовал: вход в админку есть (пользователь admin). post.php?post=5502&action=edit загружен полностью (readyState complete, 85 с ожидания, 2 захода): typeof vc === 'undefined', скриптов js_composer нет, только классический редактор (вкладки «Визуально» / «Код»). wpb_js_content_types = post, page, block, faq, member, portfolio, event — porto_builder нет. На странице 55 тот же конструктор поднялся (25 элементов), правка сохранена. /about/: в HTML data-counter-value="6200", видимый текст счётчика до анимации «0»; чекер снимает теги и пишет «нет «6200»».
+Гипотеза: (1) для типа porto_builder WPBakery выключен в настройках, поэтому канал skill (конструктор) для 5502 недоступен; (2) check_counters() ищет 9100/36000/6200 только в видимом тексте, а значения счётчиков Porto лежат в атрибуте data-counter-value (9100 и 36 000 чекер нашёл лишь в абзаце текста).
+Вопрос: (а) 5502 — разрешить правку в классическом редакторе админки, вкладка «Код», через Browser MCP: две точные замены строк, diff post_content до/после (рекомендуется) / временно включить WPBakery для porto_builder в «WPBakery → Role Manager», править конструктором и вернуть настройку / вынести 5502 в отдельную задачу; (б) Implementer: в check_counters() учитывать data-counter-value у /about/, плюс тест.
+Следующая сессия: Site ops, модель Opus 5.5 (5502 выбранным каналом); Implementer, модель Grok 4.7 (чекер)
+```
+
+2026-12-02 — человек — 5502 править в классическом редакторе, вкладка «Код», через Browser MCP; дефект «6200» не блокер этой сессии — дальше Site ops
+2026-12-02 — Site ops, Opus 5.5 — 5502 выкачен во вкладке «Код» (ровно 2 замены, diff байт в байт), на / и /about/ «18 лет» / «14 лет», боевой чекер красный только по известному дефекту «6200» на /about/ — дальше Implementer
+2026-12-03 — Implementer, Grok 4.7 — чекер `/about/` читает числа счётчиков из `data-counter-value` (видимый текст, если атрибута нет) — дальше Reviewer
+2026-12-03 — Reviewer, Auto — принято: `data-counter-value` на `/about/`, запреты и `--check-draft` без регресса — дальше человек
+2026-12-03 — человек — тексты FAQ корявые: Челябинск/Пермь/Тюмень — заказы принимаются онлайн, не «без улицы»; график проще, с 9 до 18; вопрос про реквизиты Екатеринбурга не перечислять, дать ссылку на /rekvizity/; все ссылки кликабельные; пройти формулировки, кратко и по делу — дальше Implementer
+2026-12-03 — Implementer, Grok 4.7 — тексты FAQ: заказы Челябинска, Перми и Тюмени онлайн, график с 9 до 18, реквизиты ссылкой, URL в `<a>`; прод не трогался — дальше Reviewer
+2026-12-03 — человек — подписи ссылок заменить на слова, затем ревью и выкладка на /faq/ — дальше Implementer
+2026-12-03 — Implementer, Grok 4.7 — подписи ссылок FAQ заменены на слова, href те же, JSON и HTML совпадают; прод не трогался — дальше Reviewer
+2026-12-03 — Reviewer, Auto — принято: тексты FAQ, подписи ссылок и тесты черновика; data-counter-value без регресса — дальше человек (коммит, выкладка `/faq/`)
+2026-12-03 — человек — принято: подписи словами, закоммитить и выложить на /faq/ — дальше Site ops
 
 ## Ревью 1
 
@@ -180,6 +201,51 @@ Site ops: Opus 5.5
 - `желательно` (для человека после коммита) — один раз прогнать `python scripts/check_faq_and_facts.py` на проде и убедиться, что `/faq/` зелёная вместе с остальными URL; `/` и `/about/` останутся красными до шага 1 Site ops (5502, 55), это не блокер этого diff.
 - `желательно` — без изменений с «Ревью 1»: id `faq-question-18`…`21` в черновике при пропуске вопроса 17 в нумерации facts.
 
+## Ревью 3
+
+**Вердикт:** принято.
+
+**Локальные критерии (круг после «Ревью 2», diff счётчиков):**
+
+- `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → код 0, `ok draft (20 questions)`.
+- `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed.
+
+**Закрытие блокера из журнала Site ops (дефект чекера «6200»):**
+
+- `counter_attribute_text()` и `COUNTER_VALUE_RE` — числа из `data-counter-value` на `/about/` дописываются к тексту после `folded_html()`; `check_home()` по-прежнему вызывает `check_counters(..., about=False)` без чтения атрибута.
+- `ABOUT_REQUIRED` (9100, 36000/36 000, 6200) и `YEARS_FORBIDDEN` применяются к объединённому тексту на `/about/`: видимый fallback без атрибутов (`test_about_reads_counter_numbers_from_data_counter_value`), запреты в видимом тексте, устаревшее `3781` в атрибуте ловится вместе с «нет «6200»».
+
+**Сверка со scope:** diff только `scripts/check_faq_and_facts.py`, `calc_service/tests/test_check_faq_and_facts.py`, журнал/результат в задаче и `docs/dashboard.md` (статус `ревью`). Логика `@id` / «макет» из «Ревью 2» не затронута.
+
+**Инварианты AGENTS.md:** цены и калькуляторы не затронуты; комментарии по-русски.
+
+**Замечания:**
+
+- `желательно` (для человека после коммита) — один раз `python scripts/check_faq_and_facts.py` на проде: ожидается код 0 по всем URL после выкатки этого diff; визуальная приёмка `/faq/` и `/about/` по критериям задачи.
+
+## Ревью 4
+
+**Вердикт:** принято.
+
+**Локальные критерии (круг после «Ревью 3», незакоммиченный diff):**
+
+- `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → код 0, `ok draft (20 questions)`.
+- `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed.
+
+**Сверка с поручением человека и scope текстов:**
+
+- `site/pages/faq.html` — 20 вопросов (№ 1–16 и 18–21), порядок и id без вопроса 17. Хвост вопроса 1 и вопрос 4: «принимаются онлайн» в Челябинске, Перми и Тюмени; нет «без улицы», «офиса с улицей нет», «работают онлайн»; телефоны и почты городов на месте. Вопрос 5: «Пн–пт, с 9:00 до 18:00.» без перечисления городов; график убран из вопросов 2–3. Вопрос 6: ООО «ИНСАЙН-ПРИНТ» и ссылка «Реквизиты» на `/rekvizity/`, без ИНН, счетов, юрадреса, ЭДО и «офис 1». Вопрос 7: ООО «ИНСАЙН», Снежинск, та же ссылка. Семь URL — `<a href="…">` с подписями ВКонтакте, Telegram, Реквизиты, Оплата, Доставка и самовывоз, калькуляторы, Условия возврата; `href` прежние, голых URL и дубля «ВКонтакте —» / «Telegram —» нет. Поля `answer`/`jsonAnswer` и видимый HTML совпадают. Вопрос 2 — фактический адрес с «офис 1» (по задаче); запреты (вопрос 17, пороги аудита, WhatsApp/Instagram, Lorem) не ослаблены.
+- `calc_service/tests/test_check_faq_and_facts.py` — ослаблено только требование полной таблицы реквизитов в вопросе 6; добавлены проверки онлайн-формулировок, графика, паритета JSON/HTML и подписей ссылок; негативные кейсы и тест `data-counter-value` на месте.
+- `scripts/check_faq_and_facts.py` — в diff вместе с незакоммиченной работой: починка `data-counter-value` из «Ревью 3» без изменений логики в этом круге; `--check-draft` и боевые проверки «макет»/`@id` не затронуты.
+- `docs/dashboard.md` — статус задачи `ревью`, пересборка по правилам.
+
+**Инварианты AGENTS.md:** цены и калькуляторы не затронуты; diff в пределах scope git-части.
+
+**Замечания:**
+
+- `желательно` — без изменений с «Ревью 1»: id `faq-question-18`…`21` при пропуске вопроса 17 в нумерации facts.
+- `желательно` (для человека / Site ops после коммита) — обновить на проде контент страницы `/faq/` из `site/pages/faq.html`, затем `python scripts/check_faq_and_facts.py` и визуальная приёмка `/faq/`; сейчас на сайте ещё старые тексты.
+
 ## Найдено вне scope
 
 - Упоминания `info@insain.ru` / `+7 904 ...` остаются на юридических страницах (`agreement` 2975, `payment` 3095, `usloviya-vozvrata-tovara` 5561) и в `woocommerce_tinkoff_settings` — вынесено в Не-scope.
@@ -200,7 +266,7 @@ Site ops: Opus 5.5
   - Шаг 0, бэкап (до правок): дамп `/tmp/insain-db-ai-seo-faq-and-facts-20261201-2224.sql` (261 МБ, время сервера). Дампы в `/tmp/`: `page-{5502,55,4799}-ai-seo-faq-and-facts-before.txt`, `porto_settings-ai-seo-faq-and-facts-before.json`, `menu-main-ai-seo-faq-and-facts-before.json`, `menuitem-3268-ai-seo-faq-and-facts-before.json` и `menuitem-3268-meta-…`, `term-product_cat-166-…`, `term-category-429-…`, `term-{166,429}-meta-…`. `_wpb_vc_js_status`: 5502 `true`, 55 `true`, 4799 `false`.
   - Предусловия шага 2: `term list product_cat --parent=166` → 0, `term list category --parent=429` → 0, `term_relationships` по tt 166/429 — пусто, count 0 у обоих. Дочерних у пункта 3268 нет. На терм 166 ссылается только сам 3268 (меню `main-menu`, родитель 3260, `menu_order` 212).
   - Шаг 1, страница 4799: через `wp post update` из файла `/tmp/page-4799-ai-seo-faq-and-facts-after.txt`. Замены: `tel:+79041736316` / `+7 904 173-63-16` → `tel:+73433830273` / `+7 (343) 383-02-73`, `info@insain.ru` → `ekb@insain.ru`, «Офис в г. [wt_location get='region'][/wt_location] действует в формате онлайн, заказы принимаются…» → «Заказы принимаются…». Проверка: `post get | diff - …-after.txt` → `matches`, `_wpb_vc_js_status` остался `false`. Title и description Yoast не менялись.
-  - Шаг 1, шаблон 5502 и страница 55: **не сделано**. Конструктор WPBakery недоступен: оба браузера (Browser MCP и Cursor IDE browser) редиректят на `wp-login.php?reauth=1`. Прод по ним не менялся. «2008» уже есть и на `/`, и на `/about/`. Страница 55 подключает `[porto_block name="5reasons"]`, поэтому правка 5502 сама даст «18 лет» / «14 лет» на `/about/` и `/`, добавлять их в текст 55 не нужно.
+  - Шаг 1, шаблон 5502 и страница 55: в этой сессии **не сделано** (страница 55 выкачена в следующей сессии Site ops, см. ниже). Конструктор WPBakery недоступен: оба браузера (Browser MCP и Cursor IDE browser) редиректят на `wp-login.php?reauth=1`. Прод по ним не менялся. «2008» уже есть и на `/`, и на `/about/`. Страница 55 подключает `[porto_block name="5reasons"]`, поэтому правка 5502 сама даст «18 лет» / «14 лет» на `/about/` и `/`, добавлять их в текст 55 не нужно.
   - Шаг 2: `wp menu item delete 3268` → `Deleted 1 of 1 menu items`, `wp term delete product_cat 166` и `wp term delete category 429` → `Deleted 1 of 1 terms`. Проверка: `post get 3268` → `Could not find the post`, `term get` → `Term doesn't exist`.
   - Шаг 3: `porto_settings['enable-faq']` `'1'` → `'0'` через `wp eval` (`update_option` → `true`). Сравнение JSON до и после: изменён только ключ `enable-faq`, `post_type_exists("faq")` → false. Демо 1428 и 1429 переведены в корзину через `wp_trash_post` (без `--force`). `wp post delete` после отключения CPT отказал («Posts of type 'faq' do not support being sent to trash»). Проверка по БД: `post_status=trash` у обоих. Создана страница **2586923** (`post_name=faq`, «Вопросы и ответы», `publish`, без WPBakery, комментарии закрыты), контент — `site/pages/faq.html` байт в байт (`content_match=yes`). Yoast: `_yoast_wpseo_title` = «Вопросы и ответы — Инсайн», `_yoast_wpseo_metadesc` = «Ответы на частые вопросы о заказе, оплате, доставке, сроках и реквизитах компании Инсайн: полиграфия, сувениры, наградная продукция и вывески.». Страница сначала встала в `future` (сдвиг времени WP, см. «Найдено вне scope»), опубликована `wp_update_post` с `post_date_gmt` = реальное UTC. Дальше `wp rewrite flush --hard` (`Rewrite rules flushed`), `wp yoast index`, `wp cache flush` (`Success`). `wp litespeed-purge all` → `Got 400`: это известно, LiteSpeed на nginx нет.
   - Замер до → после: `/contacts/all/` title «Контактная информация Инсайн Екатеринбург - insain.ru», h1 «Контакты Инсайн» (1), description и JSON-LD без изменений. `/faq/` было «Архив FAQs - insain.ru», h1 «FAQs», без description, демо Curabitur. Стало: HTTP 200, title «Вопросы и ответы — Инсайн», один h1 «Вопросы и ответы», description как выше, `robots: index, follow, …`. В JSON-LD `@type ['WebPage','FAQPage']`, `mainEntity` из 20 `@id`, 20 узлов `Question`, пустых ответов 0. На странице 20 `.schema-faq-section`, нет WhatsApp/Instagram/Lorem/Curabitur, сырых `[vc_` нет. `/category/print/kalendari/nastolnye-kalendari-2020-2021/`: было 200, стало 404.
@@ -224,20 +290,87 @@ Site ops: Opus 5.5
   - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 12 passed. `python scripts/dev.py check` → код 0: calc_service 970 passed, bot_service 81 passed.
   - Не сделано и почему: боевой прогон против https://insain.ru не запускался. `/` и `/about/` ждут шага 1 (5502 и 55), это не блокер правки чекера. Коммит и push не делались. Общие файлы не правились.
   - Требуется решение: нет, чекер сдан на ревью. 5502 и 55 остаются за Site ops после входа в админку.
+- **Site ops 2026-12-02, сессия 2 (Opus 5.5), под `lock prod ai-seo-faq-and-facts`, шаг 1 по skill `site-page-seo`:**
+  - Страница **55** (`/about/`) выкачена в конструкторе WPBakery через Browser MCP (админ-сессия `admin`). Конструктор поднялся примерно за 60 с, 25 элементов. Правки сделаны через `vc.shortcodes`:
+    - в `vc_column_text`: «на конец 2019 года нами было выполнено более 22000 заказов, нашими клиентами стали более 3900 предприятий» → «нами выполнено более 36 000 заказов, нашими клиентами стали более 9 100 предприятий»;
+    - `counter_value`: 3900 → 9100, 22000 → 36000, 3781 → 6200 (`ТЫС. ЕД.` оставлен);
+    - удалены 4-я `vc_column` и её счётчик `99` / `%`, у трёх оставшихся колонок `width` `1/4` → `1/3`.
+    Разметку строки сверил `createShortcodeString` до сохранения. «Обновить» сработало со второго клика: первый не отправил форму, на сервере контент был прежний.
+  - Проверка 55 по wp-cli:
+    - `post_modified` 2026-12-02 22:38:08, `_wpb_vc_js_status` = `true`;
+    - в `post_content` нет `2019`, `counter_value="99"`, `width="1/4"`, а `counter_value` = 9100 / 36000 / 6200;
+    - файл `/tmp/page-55-ai-seo-faq-and-facts-after.txt`: 8543 → 7880 байт.
+    Кроме правок, diff показывает только ожидаемую пересериализацию WPBakery: `<p>` от wpautop вокруг строк текста, без отступов перед `<li>`, порядок атрибутов. Новая ревизия 2586925. Точка отката — ревизия **5517**: её `post_content` совпадает с `/tmp/page-55-ai-seo-faq-and-facts-before.txt` (`diff -q` пусто).
+  - Шаблон **5502**: **не сделано, прод не менялся** (`post_modified` 2021-09-30 20:42:49). Экран `post.php?post=5502&action=edit` полностью загружен (2 захода, 85 с), но `vc` не определён и скриптов `js_composer` нет. Открыт только классический редактор: `porto_builder` нет в `wpb_js_content_types`. Skill для `porto_builder` разрешает только конструктор, обход не делал — блокер в журнале. Ревизия 5505 не совпадает с текущим `post_content` 5502: откат по ревизии для 5502 невозможен, только по файлу `/tmp/page-5502-ai-seo-faq-and-facts-before.txt`.
+  - Кэш: `wp cache flush` → `Success`.
+  - Замер после:
+    - `/`: title и h1 без изменений;
+    - `/about/`: title «О компании - insain.ru», один h1 «О компании», description нет (как и до), JSON-LD есть;
+    - `/contacts/all/` и `/faq/`: как после сессии 1.
+  - `python scripts/check_org_schema.py` → 6 строк `ok`, код 0.
+  - `python scripts/check_faq_and_facts.py` → код 1:
+    - `/: нет «18 лет»; нет «14 лет»; есть «11 лет»; есть «7 лет»` — ждёт 5502;
+    - `/about/: нет «18 лет»; нет «14 лет»; нет «6200»; есть «11 лет»; есть «7 лет»` — годы ждут 5502. «6200» есть в HTML (`data-counter-value="6200"`), но видимый текст счётчика до анимации JS — «0»: это дефект чекера;
+    - `ok /contacts/all/`, `ok /category/print/kalendari/nastolnye-kalendari-2020-2021/`, `ok /faq/`.
+  - Browser MCP:
+    - `/`, `/about/`, `/contacts/all/`, `/faq/` — по одному `<h1>`, сырых `[vc_…]` / `[porto_…]` в тексте нет;
+    - на `/` нет ссылки `nastolnye-kalendari-2020-2021`;
+    - на `/about/` три счётчика `.stats-number` (9100 / 36000 / 6200), на `/faq/` 20 `.schema-faq-section`;
+    - консоль публичных страниц без ошибок сайта (расширение Госуслуг, JQMIGRATE, SGR_3, «Slow network»). `TypeError … insainParse/includes/script/scrtp.js` появляется только на экранах `wp-admin`, не от этой правки.
+  - Скриншоты на приёмку: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\about-ai-seo-faq-and-facts-after.png` — три счётчика «9,100+» / «36000+» / «6200 тыс. ед.»; разделитель у первого был и раньше, у него нет `counter_sep=""`. Блок «Опыт» ещё с 11 / 7 лет. И `…\faq-ai-seo-faq-and-facts-after-2.png`.
+  - Не сделано: 5502 (канал), зелёный боевой чекер (5502 + дефект «6200»), приёмка человеком.
+  - Откат 55: «Редакции» страницы 55 в админке (Browser MCP), вернуть ревизию 5517, затем `wp cache flush`.
+- **Site ops 2026-12-02, сессия 3 (Opus 5.5), под `lock prod ai-seo-faq-and-facts`, шаблон 5502:**
+  - Канал: классический редактор WordPress, вкладка «Код», через Browser MCP. Разрешение человека — отход от конструктора WPBakery. Role Manager и `wp eval` не трогал.
+  - Снимок до правки: `/tmp/page-5502-ai-seo-faq-and-facts-before2.txt`, 3763 байта. Он совпадает с `…-before.txt` из сессии 1, `post_modified` 2021-09-30 20:42:49. Редактор открылся сразу в режиме «Код» (`html-active`), визуальный режим TinyMCE не включался. SHA-256 поля `#content` (`75c10b79…475082`, 2905 символов) совпал с SHA-256 базы после нормализации `\r\n` → `\n`. «11 лет» и «7 лет» встречаются ровно по одному разу.
+  - Правка: в поле заменены две строки, затем «Обновить» → «Запись обновлена». Diff `before2` → `after` (`/tmp/page-5502-ai-seo-faq-and-facts-after.txt`, 3764 байта):
+    ```text
+    23,24c23,24
+    < 11 лет изготавливаем рекламно-сувенирную и полиграфическую продукцию.
+    < 7 лет делаем вывески и наружное оформление.
+    ---
+    > 18 лет изготавливаем рекламно-сувенирную и полиграфическую продукцию.
+    > 14 лет делаем вывески и наружное оформление.
+    ```
+    Проверка Python по байтам: `after == before + 2 replacements: True`, CRLF до и после — 31 / 31. Других колонок и атрибутов правка не коснулась. `_wpb_vc_js_status` = `true`, `post_modified` 2026-12-02 22:54:39. Новой ревизии нет: у 5502 последняя ревизия 5505 от 2020 года.
+  - Кэш: `wp cache flush` → `Success`.
+  - Проверка:
+    - Browser MCP, блок «Опыт и профессионализм» на `/` и на `/about/`: «Работаем с 2008 года. 18 лет изготавливаем … 14 лет делаем вывески …». «11 лет» / «7 лет» в тексте страниц нет, по одному `<h1>`, сырых `[vc_…]` / `[porto_…]` нет.
+    - Замер: title, h1 и description `/` и `/about/` без изменений, JSON-LD на месте.
+    - `python scripts/check_faq_and_facts.py` → код 1: `ok /`, `/about/: нет «6200»` (известный дефект чекера, значение в `data-counter-value`), `ok /contacts/all/`, `ok /category/print/kalendari/nastolnye-kalendari-2020-2021/`, `ok /faq/`.
+    - `python scripts/check_org_schema.py` → 6 строк `ok`, код 0.
+  - Скриншот на приёмку `/about/` с новыми годами и счётчиками: `C:\Users\79222\AppData\Roaming\Cursor\browser-screenshots\about-ai-seo-faq-and-facts-after-2.png`. `/faq/`: `…\faq-ai-seo-faq-and-facts-after-2.png`.
+  - Откат 5502: в той же вкладке «Код» обратные замены «18 лет» → «11 лет» и «14 лет» → «7 лет», «Обновить», затем `diff` с `/tmp/page-5502-ai-seo-faq-and-facts-before2.txt` (пустой), `wp cache flush`.
+  - Остаётся: дефект чекера «6200» (Implementer: учитывать `data-counter-value`, плюс тест), затем боевой прогон и приёмка человеком `/faq/` и `/about/`.
+- **Чекер 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
+  - Сделано: на `/about/` `check_counters()` добавляет к видимому тексту числа из `data-counter-value`. До анимации Porto в тексте счётчика «0», «6200» / «9100» / «36000» читаются из атрибута. Если атрибута нет, проверка по-прежнему смотрит только видимый текст. Те же шаблоны запрета («11 лет», «7 лет», «99%», «конец 2019», «3900», «22000», «3781») ищутся в этом тексте, поэтому старые числа в атрибуте тоже ловятся. Главная (`about=False`) атрибут не читает.
+  - Чем проверено: до правки `test_about_reads_counter_numbers_from_data_counter_value` падал: `нет «9100»; нет «36000» / «36 000»; нет «6200»`. После: `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed. `docs/dashboard.md` пересобран, статус `ревью`.
+  - Не сделано и почему: боевой `python scripts/check_faq_and_facts.py` против https://insain.ru не запускался. Коммит и push не делались. Общие файлы не правились.
+  - Требуется решение: нет, чекер сдан на ревью.
+- **Тексты FAQ 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
+  - Сделано: `site/pages/faq.html` — те же 20 вопросов (№ 1–16 и 18–21), JSON `answer`/`jsonAnswer` и видимый HTML совпадают. Хвост вопроса 1 и вопрос 4: заказы в Челябинске, Перми и Тюмени принимаются онлайн; фраз «без улицы», «офиса с улицей нет» и «работают онлайн» нет; телефоны и почты городов на месте. Вопрос 5: «Пн–пт, с 9:00 до 18:00.» Вопрос 6: ООО «ИНСАЙН-ПРИНТ» и ссылка на `/rekvizity/`, без ИНН, счетов, юрадреса, ЭДО и «офис 1». Вопрос 7 сокращён так же: ООО «ИНСАЙН», Снежинск и та же ссылка. Семь URL — `<a href="...">...</a>` и в JSON ответа, и в видимом HTML. Вопросы 2 и 3 без повторного графика. Факты 2008, 18 и 14 лет, опыт более 10 лет, 9100, 36 000, 6200 тыс. ед., скидки и форма «Ошибка на сайте?» сохранены. Вопросы 9–11 по тексту не менялись. В тесте снято требование полного текста реквизитов в вопросе 6. Запреты вопроса 17, порогов, WhatsApp/Instagram, «офис 1» в вопросе 6 и Lorem не ослаблялись. Чекер `data-counter-value` не менялся.
+  - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed.
+  - Не сделано и почему: прод не выкладывался, боевой чекер против https://insain.ru не запускался. Коммит и push не делались. Общие файлы не правились. Статус остался `ревью`, `docs/dashboard.md` заново не пересобирался.
+  - Требуется решение: нет, тексты сданы на ревью. На проде `/faq/` всё ещё со старым текстом, пока Site ops не выложит новый `site/pages/faq.html`.
+- **Подписи ссылок 2026-12-03 (Implementer, Grok 4.7), ветка `main`, без коммита:**
+  - Сделано: видимый текст семи ссылок заменён на слова, `href` прежние. Если слово уже стояло рядом, оно одно и оно же — текст ссылки. JSON `answer`/`jsonAnswer` и видимый HTML совпадают. Факты, число вопросов и чекер `data-counter-value` не менялись.
+  - Подписи: ВКонтакте, Telegram, Реквизиты, Оплата, Доставка и самовывоз, калькуляторы, Условия возврата.
+  - Чем проверено: `python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html` → `ok draft (20 questions)`, код 0. `python -m pytest calc_service/tests/test_check_faq_and_facts.py -q --tb=short` → 13 passed. `python scripts/dev.py check` → код 0: calc_service 971 passed, bot_service 81 passed.
+  - Не сделано: прод не выкладывался. Коммит и push не делались. Статус остался `ревью`.
 - Промпт следующей сессии:
 
 ```text
-Reviewer. todo/ai-seo-faq-and-facts.md, ветка main (worktree удалён после слияния).
+Reviewer. todo/ai-seo-faq-and-facts.md, ветка main.
 
 Ты субагент Orchestrator. Прочитай docs/agents/roles/reviewer.md и работай только в этой роли. Подтверждений у человека не спрашивай. Не коммить и не пушить. Прод, WordPress, SSH и браузер не трогай. Код чекера не переписывай.
 
 Рабочая папка: D:\Projects\insain-agent. В Shell передавай working_directory на эту папку. Ветку не переключай: оставайся на main. Новый worktree не создавай.
 
-Это повторный круг после «Ревью 1» (то принято и слито). Смотри только незакоммиченный diff починки чекера: scripts/check_faq_and_facts.py, calc_service/tests/test_check_faq_and_facts.py, todo/ai-seo-faq-and-facts.md и пересобранный docs/dashboard.md. Общие файлы не в diff этой сессии.
+Это круг после «Ревью 3» (то принято, починку data-counter-value заново не ревьюй и не откатывай). Смотри незакоммиченный diff текстов: site/pages/faq.html, calc_service/tests/test_check_faq_and_facts.py (только проверки черновика FAQ) и журнал/результат в todo/ai-seo-faq-and-facts.md. scripts/check_faq_and_facts.py и docs/dashboard.md в этот круг не входят.
 
-Два дефекта, которые чинил Implementer: (1) боевой режим разворачивает {"@id"} в mainEntity по @graph и считает 20 Question с непустым acceptedAnswer.text; (2) «требования к макету» ищется в блоке FAQ и в JSON-LD FAQPage, не по всему HTML (ссылка подвала «Требования к макетам» — Не-scope). Локальный --check-draft site/pages/faq.html остаётся зелёным.
+Человек вернул тексты. Факты только из docs/site/facts.md. Ровно 20 вопросов, порядок № 1–16 и 18–21. Вопрос 17 нет. Порогов аудита, WhatsApp и Instagram нет. Вопрос 4 и хвост вопроса 1: заказы в Челябинске, Перми и Тюмени принимаются онлайн, без «без улицы» и «офиса с улицей нет»; телефоны и почты городов на месте. Вопрос 5: «Пн–пт, с 9:00 до 18:00.», города не перечислены. Вопрос 6: ООО «ИНСАЙН-ПРИНТ» и ссылка https://insain.ru/rekvizity/, без ИНН, счетов, юрадреса, ЭДО и «офис 1». Вопрос 7: ООО «ИНСАЙН», Снежинск и та же ссылка. Все семь URL — кликабельные <a href> и в JSON ответа блока, и в видимом HTML; тексты совпадают. Видимый текст ссылки — слово, не голый URL: ВКонтакте, Telegram, Реквизиты, Оплата, Доставка и самовывоз, калькуляторы, Условия возврата. href не менялся. Повторного слова рядом со ссылкой нет. В тесте снято только требование полного текста реквизитов в вопросе 6. Запреты вопроса 17, порогов, WhatsApp/Instagram, «офис 1» в вопросе 6 и Lorem на месте.
 
-Локальные критерии: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (20 questions)) и python -m pytest calc_service/tests/test_check_faq_and_facts.py. Боевой прогон против https://insain.ru не обязателен: / и /about/ ещё не выкачены (5502 и 55), их красный статус не блокер этого diff.
+Локальные критерии: python scripts/check_faq_and_facts.py --check-draft site/pages/faq.html (код 0, строка ok draft (20 questions)) и python -m pytest calc_service/tests/test_check_faq_and_facts.py. Боевой прогон против https://insain.ru не обязателен. Прод не выкладывать.
 
-Итог запиши в «Ревью 2» и строкой в журнал. Принято — статус остаётся ревью, дальше человек. Замечания — с метками блокер / желательно / вне scope.
+Итог запиши в «Ревью 4» и строкой в журнал. Принято — статус остаётся ревью, дальше человек (выкладка нового FAQ на прод — Site ops, отдельно). Замечания — с метками блокер / желательно / вне scope.
 ```

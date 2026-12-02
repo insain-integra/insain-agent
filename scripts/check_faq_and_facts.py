@@ -9,6 +9,8 @@ Instagram, «офис 1» в вопросе 6 и «помещ. 8» в вопро
 Без аргументов — боевые страницы. По строке `ok <адрес>` или причина.
 На `/faq/` ссылки `{"@id"}` в `mainEntity` разворачиваются по `@graph`.
 «Требования к макету» ищутся в блоке FAQ и в текстах FAQPage, не в подвале.
+На `/about/` числа счётчиков читаются из видимого текста и из `data-counter-value`
+(до анимации Porto в тексте счётчика «0»).
 Код 0, только если все проверки прошли.
 """
 
@@ -78,6 +80,10 @@ ABOUT_REQUIRED = (
     (re.compile(r"(?<!\d)9[\s\u00a0]?100(?!\d)"), "нет «9100»"),
     (re.compile(r"(?<!\d)36[\s\u00a0]?000(?!\d)"), "нет «36000» / «36 000»"),
     (re.compile(r"(?<!\d)6[\s\u00a0]?200(?!\d)"), "нет «6200»"),
+)
+COUNTER_VALUE_RE = re.compile(
+    r"""data-counter-value\s*=\s*["']([^"']*)["']""",
+    re.IGNORECASE,
 )
 PHONE_RE = re.compile(r"\+7\s*\(343\)\s*383[\s-]*02[\s-]*73")
 OLD_PHONE_RE = re.compile(r"173[\s-]*63[\s-]*16")
@@ -244,9 +250,28 @@ def check_draft_text(text: str) -> str | None:
     return _join(reasons)
 
 
+def counter_attribute_text(html: str) -> str:
+    """Числа `data-counter-value`: до анимации видимый текст счётчика — «0»."""
+    parts: list[str] = []
+    for match in COUNTER_VALUE_RE.finditer(html):
+        value = unescape(match.group(1)).replace("\xa0", " ").replace("\u202f", " ")
+        value = re.sub(r"\s+", " ", value).strip()
+        if value:
+            parts.append(value)
+    return " ".join(parts)
+
+
 def check_counters(html: str, *, about: bool) -> str | None:
-    """`/` и `/about/`: годы 2026 и запрет старых счётчиков. На `/about/` ещё 9100/36000/6200."""
+    """`/` и `/about/`: годы 2026 и запрет старых счётчиков. На `/about/` ещё 9100/36000/6200.
+
+    На `/about/` к видимому тексту добавляются числа из `data-counter-value`.
+    Если атрибута нет, остаётся только видимый текст.
+    """
     text = folded_html(html)
+    if about:
+        extra = counter_attribute_text(html)
+        if extra:
+            text = f"{text} {extra}"
     reasons: list[str] = []
     for pattern, message in YEARS_REQUIRED:
         if pattern.search(text) is None:

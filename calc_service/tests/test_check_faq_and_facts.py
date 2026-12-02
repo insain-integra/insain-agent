@@ -80,15 +80,18 @@ def test_draft_covers_confirmed_facts():
     assert "помещ" not in ekb
 
     print_req = _side(questions[5])
-    assert "6671350438" in print_req
-    assert "ПОМЕЩ 8" in print_req
+    assert "ИНСАЙН-ПРИНТ" in print_req
     assert "https://insain.ru/rekvizity/" in print_req
     assert check_faq.OFFICE1_RE.search(print_req) is None
+    # Полную таблицу (ИНН, счета, юрадрес, ЭДО) в вопросе 6 не требуем:
+    # ответ называет компанию и ссылку на /rekvizity/.
+    assert "6671350438" not in print_req
+    assert "ПОМЕЩ" not in print_req.upper()
 
     other = _side(questions[6])
-    assert "7423023065" in other
+    assert "ИНСАЙН" in other
+    assert "Снежинск" in other
     assert "https://insain.ru/rekvizity/" in other
-    assert "ОФИС 103" in other
 
     years = _side(questions[7])
     assert "2008" in years
@@ -112,6 +115,40 @@ def test_draft_covers_confirmed_facts():
     assert "173-63-16" not in text
     assert "99%" not in text
     assert "contacts/all" not in text
+    assert "без улицы" not in text.casefold()
+    assert "офиса с улицей нет" not in text.casefold()
+    assert "работают онлайн" not in text.casefold()
+    assert "принимаются онлайн" in _side(questions[0])
+    assert "принимаются онлайн" in _side(questions[3])
+    schedule = _side(questions[4])
+    assert "9:00" in schedule and "18:00" in schedule
+    assert "Челябинск" not in schedule
+
+    visible = text.split("-->", 1)[1]
+    # Подпись — слово; первая буква заглавная, если ссылка начинает фразу.
+    link_labels = {
+        "https://vk.com/insain_ru": "ВКонтакте",
+        "https://t.me/insainbot": "Telegram",
+        "https://insain.ru/rekvizity/": "Реквизиты",
+        "https://insain.ru/payment/": "Оплата",
+        "https://insain.ru/shipment/": "Доставка и самовывоз",
+        "https://insain.ru/category/vse-kalkulyatory/": "калькуляторы",
+        "https://insain.ru/usloviya-vozvrata-tovara/": "Условия возврата",
+    }
+    for item in questions:
+        answer = item["jsonAnswer"]
+        assert item["answer"] == [answer]
+        assert item["question"] == [item["jsonQuestion"]]
+        assert answer in visible
+    for url, label in link_labels.items():
+        needle = f'<a href="{url}">{label}</a>'
+        assert any(needle in item["jsonAnswer"] for item in questions)
+        assert needle in visible
+        assert f'<a href="{url}">{url}</a>' not in text
+    assert "ВКонтакте —" not in text
+    assert "ВКонтакте <a" not in text
+    assert "Telegram —" not in text
+    assert "Telegram <a" not in text
 
 
 def test_draft_rejects_nineteen_questions():
@@ -201,6 +238,39 @@ def test_home_and_about_reject_old_years_and_percent():
     assert "nastolnye-kalendari-2020-2021" in reason
     assert check_faq.check_removed_category(404) is None
     assert "404" in (check_faq.check_removed_category(200) or "")
+
+
+def test_about_reads_counter_numbers_from_data_counter_value():
+    """До анимации Porto в тексте счётчика «0», число лежит в data-counter-value."""
+    years = "<p>Работаем с 2008 года: 18 лет полиграфии и 14 лет вывескам.</p>"
+    counters = (
+        '<strong class="stats-number" data-counter-value="9100">0</strong>'
+        '<strong class="stats-number" data-counter-value="36000">0</strong>'
+        '<strong class="stats-number" data-counter-value="6200">0</strong>'
+    )
+    page = f"<html><body>{years}{counters}</body></html>"
+    assert check_faq.check_about(page) is None
+
+    visible_only = (
+        "<html><body><p>Работаем с 2008 года: 18 лет полиграфии и 14 лет вывескам. "
+        "9100 клиентов, 36 000 заказов, 6200 тыс. ед.</p></body></html>"
+    )
+    assert check_faq.check_about(visible_only) is None
+
+    stale = years.replace(
+        "</p>",
+        " На конец 2019 года: 11 лет, 7 лет, 99%, 3900, 22000 и 3781.</p>",
+    )
+    reason = check_faq.check_about(f"<html><body>{stale}{counters}</body></html>")
+    assert reason is not None
+    for needle in ("11 лет", "7 лет", "99%", "конец 2019", "3900", "22000", "3781"):
+        assert needle in reason
+
+    hidden_old = counters.replace('data-counter-value="6200"', 'data-counter-value="3781"')
+    hidden = check_faq.check_about(f"<html><body>{years}{hidden_old}</body></html>")
+    assert hidden is not None
+    assert "3781" in hidden
+    assert "6200" in hidden
 
 
 def test_contacts_all_rejects_old_phone():
