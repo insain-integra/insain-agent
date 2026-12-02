@@ -37,7 +37,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **21**. В работе/ревью: нет. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-shields.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **22**. В работе/ревью: нет. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-shields.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -57,6 +57,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 | `pilot-acrylic-medals-calc.md` | заблокировано: ждёт todo/ai-calc-authoring-skill.md |
 | `presswall-banner-mode.md` | черновик |
 | `registration-harden.md` | заблокировано: ждёт todo/smartcaptcha-replace.md |
+| `site-content-speedup.md` | черновик |
 | `smartcaptcha-replace.md` | черновик |
 | `spam-users-cleanup.md` | заблокировано: ждёт todo/registration-harden.md |
 | `supplier-catalog-load.md` | заблокировано: ждёт todo/supplier-parser.md |
