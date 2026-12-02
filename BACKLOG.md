@@ -247,3 +247,5 @@
 - Из `ai-seo-org-schema`: `wp litespeed-purge all` на проде отвечает `Error: Something went wrong! Got 400`: сервер — nginx, LiteSpeed-кэша страниц нет; строку в `docs/site/access-tools.md` про обязательный purge стоит уточнить.
 - Из `ai-seo-org-schema`: Theme Porto отдаёт микроформат `hentry` на страницах — validator.schema.org считает его 1 ошибкой («тип hentry не относится к распознанной схеме»); было и до задачи.
 - Из `ai-seo-rekvizity-geo`: Подвал на всех страницах: `© 2008-2026 ООО "ИНСАЙН"` — в шапке браузера 29.11.2026 город мог быть «Нижний Новгород»; подпись юрлица от города не зависит.
+- Из `ai-seo-faq-and-facts`: Упоминания `info@insain.ru` / `+7 904 ...` остаются на юридических страницах (`agreement` 2975, `payment` 3095, `usloviya-vozvrata-tovara` 5561) и в `woocommerce_tinkoff_settings` — вынесено в Не-scope.
+- Из `ai-seo-faq-and-facts`: Время WP на проде опережает реальное: `current_time("mysql", true)` = 22:31 при `date -u` 19:31, поэтому `wp_insert_post` без явной даты ставит `future` (так вышло с `/faq/`, исправлено явной `post_date_gmt`).

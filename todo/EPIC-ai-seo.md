@@ -25,7 +25,7 @@
 
 ### Волна 1 — контент и разметка (после Волны 0 и подтверждения факт-листа владельцем)
 
-- **ai-seo-faq-and-facts** (`todo/ai-seo-faq-and-facts.md`, `T04` + `T05`, после `ai-seo-cleanup-noindex`): обновить устаревшие сроки/счётчики (`5reasons`, `/about/`), убрать рубрику календарей 2020–2021 из меню и с сайта (без создания календарей 2027), выправить контакты `/contacts/all/`, заменить демо-FAQ на `/faq/` 20 подтверждёнными вопросами (№ 1–16 и 18–21 из `docs/site/facts.md`) с валидной разметкой `FAQPage`; проверить `sameAs`.
+- **ai-seo-faq-and-facts** (`ai-seo-faq-and-facts` (закрыто 2026-12-03, `docs/history/log.md`), `T04` + `T05`): сроки 18/14 лет, счётчики `/about/`, контакты `/contacts/all/`, рубрика календарей 2020–2021 удалена, `/faq/` — страница с 19 вопросами и `FAQPage`. Вопрос про реквизиты один: таблица на `/rekvizity/` зависит от города.
 - **ai-seo-org-schema** (`ai-seo-org-schema` (закрыто 2026-11-29, `docs/history/log.md`), `T08`, после `ai-seo-geo-yoast`): JSON-LD `Organization` (главная) и `LocalBusiness` (5 страниц `/contacts/<city>/`) с подтверждёнными реквизитами.
 - **ai-seo-rekvizity-geo** (`ai-seo-rekvizity-geo` (закрыто 2026-12-01, `docs/history/log.md`), после `ai-seo-org-schema`): на `/rekvizity/` (стр. 5518) таблица реквизитов по выбранному городу — Екатеринбург и по умолчанию ООО «ИНСАЙН-ПРИНТ», Снежинск/Челябинск/Пермь/Тюмень — ООО «ИНСАЙН».
 - **ai-seo-ins-products** (`T06` только для ~63 товаров `INS…`, после `ai-seo-geo-yoast` и `ai-seo-h1-structure`): описание, таблица характеристик, ориентир цены «от» (для 36 калькуляторных — согласованно с `calc_service`), meta/title, `Product`/`Offer`; без касания форм ezFC. Обкатка skill карточки Woo + SEO.
