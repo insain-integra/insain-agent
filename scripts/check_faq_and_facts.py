@@ -25,15 +25,18 @@ import urllib.request
 from html import unescape
 from pathlib import Path
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import site_http
+
 HOME = "https://insain.ru/"
 ABOUT = "https://insain.ru/about/"
 CONTACTS_ALL = "https://insain.ru/contacts/all/"
 CALENDAR = "https://insain.ru/category/print/kalendari/nastolnye-kalendari-2020-2021/"
 FAQ_URL = "https://insain.ru/faq/"
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-)
+USER_AGENT = site_http.DEFAULT_USER_AGENT
 EXPECTED = 19
 # В черновике вопросы идут как № 1–6, 8–16, затем 18–21: шестой пункт — реквизиты.
 QUESTION2_INDEX = 1
@@ -535,28 +538,8 @@ def check_faq_page(html: str, status: int = 200, robots_header: str = "") -> str
 
 def fetch(url: str) -> tuple[int, str, str]:
     """Статус, заголовок X-Robots-Tag и тело. Редиректы не следуют."""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    opener = urllib.request.build_opener(_NoRedirect)
-    last: Exception | None = None
-    for _ in range(3):
-        try:
-            with opener.open(request, timeout=30) as response:
-                raw = response.read()
-                charset = response.headers.get_content_charset() or "utf-8"
-                robots = response.headers.get("X-Robots-Tag") or ""
-                return response.status, robots, raw.decode(charset, errors="replace")
-        except urllib.error.HTTPError as exc:
-            raw = exc.read()
-            headers = exc.headers
-            if headers is None:
-                return exc.code, "", raw.decode("utf-8", errors="replace")
-            charset = headers.get_content_charset() or "utf-8"
-            robots = headers.get("X-Robots-Tag") or ""
-            return exc.code, robots, raw.decode(charset, errors="replace")
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last = exc
-    assert last is not None
-    raise last
+    resp = site_http.fetch(url, headers={"User-Agent": USER_AGENT}, raise_for_status=False)
+    return resp.status, resp.header("X-Robots-Tag"), resp.text
 
 
 def _report(label: str, reason: str | None) -> bool:
@@ -567,7 +550,7 @@ def _report(label: str, reason: str | None) -> bool:
     return True
 
 
-def check_live() -> int:
+def check_live(only: list[str] | None = None) -> int:
     pages = (
         ("/", HOME, "home"),
         ("/about/", ABOUT, "about"),
@@ -575,14 +558,29 @@ def check_live() -> int:
         ("/category/print/kalendari/nastolnye-kalendari-2020-2021/", CALENDAR, "calendar"),
         ("/faq/", FAQ_URL, "faq"),
     )
+    filters = site_http.parse_only_filters(only)
+    selected = [
+        item for item in pages if site_http.matches_only(filters, item[0], item[1], item[2])
+    ]
+    if not selected:
+        print(f"only: ни одна страница не совпала с {', '.join(filters)}")
+        return 1
+
+    targets = [
+        site_http.FetchTarget(url=url, headers={"User-Agent": USER_AGENT})
+        for _label, url, _kind in selected
+    ]
+    results = site_http.fetch_many(targets, max_workers=4, raise_for_status=False)
+
     failed = False
-    for label, url, kind in pages:
-        try:
-            status, robots, html = fetch(url)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            print(f"{label}: не скачалась: {exc}")
+    for (label, _url, kind), result in zip(selected, results):
+        if result.error is not None or result.response is None:
+            print(f"{label}: не скачалась: {result.error}")
             failed = True
             continue
+        status = result.response.status
+        robots = result.response.header("X-Robots-Tag")
+        html = result.response.text
         if kind == "calendar":
             reason = check_removed_category(status)
         elif status != 200:
@@ -604,6 +602,12 @@ def main(argv: list[str] | None = None) -> int:
     _stdout_utf8()
     parser = argparse.ArgumentParser(description="Сверка FAQ и фактов insain.ru с docs/site/facts.md")
     parser.add_argument("--check-draft", metavar="PATH", help="локальный черновик блока FAQ")
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="фильтр страниц (подстрока метки/URL, повторяемый или через запятую)",
+    )
     args = parser.parse_args(argv)
     if args.check_draft:
         path = Path(args.check_draft)
@@ -618,7 +622,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"ok draft ({EXPECTED} questions)")
         return 0
-    return check_live()
+    return check_live(args.only)
 
 
 if __name__ == "__main__":

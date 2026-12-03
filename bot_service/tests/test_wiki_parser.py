@@ -75,3 +75,21 @@ class TestYandexWikiParser:
         parser = YandexWikiParser(token="test-token", org_id="12345", slugs=[])
         result = parser.fetch_pages()
         assert result == []
+
+    def test_explicit_empty_credentials_override_env_globals(self, monkeypatch):
+        import wiki_parser as wp
+
+        monkeypatch.setattr(wp, "WIKI_TOKEN", "real-env-token")
+        monkeypatch.setattr(wp, "WIKI_ORG_ID", "real-env-org")
+
+        offline = YandexWikiParser(token="", org_id="")
+        assert offline.token == ""
+        assert offline.org_id == ""
+        assert offline.is_available() is False
+        assert offline.fetch_page("any-slug") is None
+        assert offline.fetch_pages() == []
+
+        defaulted = YandexWikiParser()
+        assert defaulted.token == "real-env-token"
+        assert defaulted.org_id == "real-env-org"
+        assert defaulted.is_available() is True

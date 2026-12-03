@@ -33,9 +33,10 @@ alwaysApply: false
 - wp cache flush, wp plugin list/activate (через sudo -u www-data)
 
 ## Правки контента WordPress (страницы, SEO, меню, товары)
-- Правила — docs/site/access-tools.md, раздел «Правила правки редакционного контента»; страницы и SEO — skill site-page-seo
-- Перед массовой или структурной правкой — бэкап БД: sudo -u www-data wp db export /tmp/insain-db-<задача>-<дата>.sql --path=/var/www/insain.ru
-- После CLI-правки меты Yoast — обязательно wp yoast index, затем wp cache flush и wp litespeed-purge all
+- Правила — docs/site/access-tools.md, раздел «Правила правки редакционного контента»; страницы и SEO — skill site-page-seo; карточки INS — skill site-woo-product
+- Пакетный канал записи (1 SSH, dry-run по умолчанию, автобэкап и restore) — `python scripts/wp_content_sync.py` (`push`, `replace`, `term`, `batch`, `restore`); для `replace` на WPBakery/Porto проверяется баланс `[vc_…]`/`[porto_…]`
+- Перед массовой (>3 объектов) или структурной правкой — бэкап БД: sudo -u www-data wp db export /tmp/insain-db-<задача>-<дата>.sql --path=/var/www/insain.ru (для 1–3 страниц достаточно автобэкапа `wp_content_sync.py` и ревизий WP)
+- После CLI-правки меты Yoast — обязательно wp yoast index (выполняет `wp_content_sync.py --apply`), затем wp cache flush
 
 ## Спроси подтверждение у пользователя (через AskQuestion)
 - Переключение живой боевой формы или правка опубликованных товаров/страниц вне списка выше

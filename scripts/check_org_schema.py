@@ -6,20 +6,22 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import site_http
 
 ROOT = Path(__file__).resolve().parents[1]
 FACTS_PATH = ROOT / "docs" / "site" / "facts.md"
 HOME = "https://insain.ru/"
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-)
+USER_AGENT = site_http.DEFAULT_USER_AGENT
 LDJSON_RE = re.compile(
     r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>",
     re.IGNORECASE | re.DOTALL,
@@ -174,11 +176,7 @@ def parse_facts(text: str) -> list[dict]:
 
 
 def fetch(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        raw = response.read()
-        charset = response.headers.get_content_charset() or "utf-8"
-        return raw.decode(charset, errors="replace")
+    return site_http.fetch(url, headers={"User-Agent": USER_AGENT}, raise_for_status=True).text
 
 
 def _organization(pieces: list[dict]) -> dict | None:
@@ -274,23 +272,47 @@ def check_page(url: str, html: str, cities: list[dict]) -> str | None:
     return "; ".join(reasons) if reasons else None
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     _stdout_utf8()
+    parser = argparse.ArgumentParser(description="Сверка JSON-LD и HTML insain.ru с docs/site/facts.md")
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="фильтр страниц (подстрока URL/города/home, повторяемый или через запятую)",
+    )
+    args = parser.parse_args(argv)
+
     try:
         cities = parse_facts(FACTS_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"facts: {exc}")
         return 1
 
+    pages = [("home", HOME), *[(city["name"], city["url"]) for city in cities]]
+    filters = site_http.parse_only_filters(args.only)
+    selected = [
+        (label, url)
+        for label, url in pages
+        if site_http.matches_only(filters, label, url)
+    ]
+    if not selected:
+        print(f"only: ни одна страница не совпала с {', '.join(filters)}")
+        return 1
+
+    targets = [
+        site_http.FetchTarget(url=url, headers={"User-Agent": USER_AGENT})
+        for _label, url in selected
+    ]
+    results = site_http.fetch_many(targets, max_workers=4, raise_for_status=True)
+
     failed = False
-    for url in [HOME, *[city["url"] for city in cities]]:
-        try:
-            html = fetch(url)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            print(f"{url}: не скачалась: {exc}")
+    for (_label, url), result in zip(selected, results):
+        if result.error is not None or result.response is None:
+            print(f"{url}: не скачалась: {result.error}")
             failed = True
             continue
-        reason = check_page(url, html, cities)
+        reason = check_page(url, result.response.text, cities)
         if reason:
             print(f"{url}: {reason}")
             failed = True

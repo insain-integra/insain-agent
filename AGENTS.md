@@ -39,7 +39,7 @@ Windows/PowerShell: `&&` не работает, разделитель `;`. Ес
 
 | Что | Команда |
 | --- | --- |
-| Проверка перед сдачей | `make check` (или `python scripts/dev.py check`): пересборка `docs/dashboard.md`, pytest `calc_service/tests`, затем `bot_service/tests`, ~2–4 мин |
+| Проверка перед сдачей | `make check` (или `python scripts/dev.py check`): полный прогон (`calc_service/tests` + `bot_service/tests`, обязателен в CI и для ядра); `check --auto` по `git diff`; `check --site` (~2 с) для чисто контентных правок |
 | Закрыть задачу | `python scripts/dev.py close <имя>`: журнал, дашборд, снять «ждёт», удалить `todo/<имя>.md` |
 | Worktree и блокировки | `python scripts/dev.py wt-add <имя>` / `wt-check <имя>` / `wt-rm <имя>`; `lock acquire\|release <prod\|merge> <имя>` |
 | Быстрая петля | `python -m pytest calc_service/tests` |
@@ -93,7 +93,7 @@ Windows/PowerShell: `&&` не работает, разделитель `;`. Ес
 
 ## Перед сдачей
 
-**`make check` зелёный. Упало — чини, не отчитывайся.** «Проверено» без вывода команды не пишется.
+**`make check` (для чисто контентных правок — `python scripts/dev.py check --site`; по diff — `check --auto`) зелёный. Упало — чини, не отчитывайся.** «Проверено» без вывода команды не пишется.
 Если Grok дважды не получает зелёный `make check` или повторяет одинаковые правки — остановиться: статус `заблокировано: исполнитель`,
 блокер в «Журнал передач» по формату `docs/agents/workflow.md`, в нём «Следующая сессия: Implementer, модель Gemini 4 Hydrogen High».
 

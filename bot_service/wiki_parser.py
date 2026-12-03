@@ -120,9 +120,9 @@ class YandexWikiParser:
         slugs: Optional[List[str]] = None,
         timeout: float = WIKI_TIMEOUT,
     ):
-        self.token = (token or WIKI_TOKEN).strip()
-        self.org_id = (org_id or WIKI_ORG_ID).strip()
-        self.base_url = (base_url or WIKI_BASE_URL).rstrip("/")
+        self.token = (WIKI_TOKEN if token is None else token).strip()
+        self.org_id = (WIKI_ORG_ID if org_id is None else org_id).strip()
+        self.base_url = (WIKI_BASE_URL if base_url is None else base_url).rstrip("/")
         self.slugs = slugs if slugs is not None else list(WIKI_SLUGS)
         self.timeout = timeout
 

@@ -14,22 +14,25 @@ by_default — Екатеринбург.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from html import unescape
+from pathlib import Path
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import site_http
 
 URL = "https://insain.ru/rekvizity/"
 COOKIE_NAME = "wt_geolocation_data"
 PRINT_INN = "6671350438"
 OTHER_INN = "7423023065"
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-)
+USER_AGENT = site_http.DEFAULT_USER_AGENT
 
 # «ОФИС 103» содержит подстроку «офис 1», но это не «офис 1».
 OFFICE1_RE = re.compile(r"(?:офис|оф\.)\s*1(?!\d)", re.IGNORECASE)
@@ -176,32 +179,44 @@ def fetch(cookie: str | None) -> str:
     headers = {"User-Agent": USER_AGENT}
     if cookie:
         headers["Cookie"] = cookie
-    request = urllib.request.Request(URL, headers=headers)
-    last: Exception | None = None
-    for _ in range(3):
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                raw = response.read()
-                charset = response.headers.get_content_charset() or "utf-8"
-                return raw.decode(charset, errors="replace")
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last = exc
-    assert last is not None
-    raise last
+    return site_http.fetch(URL, headers=headers, raise_for_status=True).text
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     _stdout_utf8()
+    parser = argparse.ArgumentParser(description="Сверка таблицы /rekvizity/ с юрлицом города")
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="фильтр проверок (подстрока города/метки, повторяемый или через запятую)",
+    )
+    args = parser.parse_args(argv)
+
+    filters = site_http.parse_only_filters(args.only)
+    selected = [
+        item for item in CHECKS if site_http.matches_only(filters, item[0], item[1] or "", item[2])
+    ]
+    if not selected:
+        print(f"only: ни одна проверка не совпала с {', '.join(filters)}")
+        return 1
+
+    targets: list[site_http.FetchTarget] = []
+    for _label, city, _kind in selected:
+        headers = {"User-Agent": USER_AGENT}
+        if city:
+            headers["Cookie"] = geo_cookie(city)
+        targets.append(site_http.FetchTarget(url=URL, headers=headers))
+
+    results = site_http.fetch_many(targets, max_workers=4, raise_for_status=True)
+
     failed = False
-    for label, city, kind in CHECKS:
-        cookie = geo_cookie(city) if city else None
-        try:
-            html = fetch(cookie)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            print(f"{label}: не скачалась: {exc}")
+    for (label, _city, kind), result in zip(selected, results):
+        if result.error is not None or result.response is None:
+            print(f"{label}: не скачалась: {result.error}")
             failed = True
             continue
-        reason = check_html(html, kind)
+        reason = check_html(result.response.text, kind)
         if reason:
             print(f"{label}: {reason}")
             failed = True

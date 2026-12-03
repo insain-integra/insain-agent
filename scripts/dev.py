@@ -32,6 +32,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any, Iterable, Sequence
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = ROOT / ".run"
@@ -40,6 +41,17 @@ CALC_PORT = int(os.environ.get("CALC_PORT", "8001"))
 ACTIVE_TASK_STATUSES = {"в работе", "ревью", "доработка", "выкатка", "закрытие"}
 LOCK_RESOURCES = ("prod", "merge")
 SKIP_TODO_FILES = {"AGENTS.md", "_template.md", "_template-epic.md"}
+BASE_TEST_PATTERNS = ("test_todo_files.py", "test_dashboard.py")
+SITE_TEST_PATTERNS = (
+    "test_todo_files.py",
+    "test_dashboard.py",
+    "test_site_http.py",
+    "test_wp_content_sync.py",
+    "test_dev_check.py",
+    "test_check_*.py",
+    "test_mu_*.py",
+)
+WP_PLUGIN_TEST_PATTERNS = ("test_wp_plugin_forms.py", "test_ezfc_*.py")
 
 
 def _is_windows() -> bool:
@@ -223,24 +235,178 @@ def cmd_stop_bot() -> None:
     _remove_pid("bot")
 
 
-def cmd_check() -> None:
-    """pytest calc_service и bot_service. Ненулевой код, если упала любая сюита.
+def _resolve_calc_test_files(patterns: Iterable[str], repo_root: Path | None = None) -> list[str]:
+    root = repo_root or ROOT
+    tests_dir = root / "calc_service" / "tests"
+    if not tests_dir.is_dir():
+        return []
+    found: set[str] = set()
+    for pat in patterns:
+        for path in tests_dir.glob(pat):
+            if path.is_file():
+                found.add(path.relative_to(root).as_posix())
+    return sorted(found)
+
+
+def _parse_porcelain_paths(porcelain_output: str) -> list[str]:
+    paths: list[str] = []
+    for raw in porcelain_output.splitlines():
+        if len(raw) < 4:
+            continue
+        body = raw[3:].strip()
+        if not body:
+            continue
+        parts = body.split(" -> ") if " -> " in body else [body]
+        for part in parts:
+            cleaned = part.strip().strip('"').replace("\\", "/")
+            if cleaned.startswith("./"):
+                cleaned = cleaned[2:]
+            if cleaned and cleaned not in paths:
+                paths.append(cleaned)
+    return paths
+
+
+def _collect_changed_files(repo_root: Path | None = None) -> list[str]:
+    root = repo_root or ROOT
+    found: list[str] = []
+    seen: set[str] = set()
+
+    status_res = _git_out("status", "--porcelain", "-uall", cwd=root)
+    if status_res.returncode == 0:
+        for path in _parse_porcelain_paths(status_res.stdout):
+            if path not in seen:
+                seen.add(path)
+                found.append(path)
+
+    branch_res = _git_out("branch", "--show-current", cwd=root)
+    branch = branch_res.stdout.strip() if branch_res.returncode == 0 else ""
+    if branch and branch != "main":
+        diff_res = _git_out("diff", "--name-only", "main...HEAD", cwd=root)
+        if diff_res.returncode == 0:
+            for line in diff_res.stdout.splitlines():
+                cleaned = line.strip().strip('"').replace("\\", "/")
+                if cleaned.startswith("./"):
+                    cleaned = cleaned[2:]
+                if cleaned and cleaned not in seen:
+                    seen.add(cleaned)
+                    found.append(cleaned)
+
+    return sorted(found)
+
+
+def classify_changed_file(rel_path: str) -> str:
+    """Отнести изменённый файл к контуру проверки для check --auto."""
+    p = rel_path.strip().replace("\\", "/")
+    if p.startswith("./"):
+        p = p[2:]
+    if not p:
+        return "base"
+    if p == "scripts/dev.py":
+        return "full"
+    if (p.startswith("todo/") and p.endswith(".md")) or p == "docs/dashboard.md":
+        return "base"
+    if (
+        p.startswith("site/")
+        or p.startswith("wp-mu-plugins/")
+        or p.startswith("docs/site/")
+        or p == ".cursor/rules/insain-site-autonomous.mdc"
+        or p.startswith(".cursor/skills/site-")
+        or p == "scripts/site_http.py"
+        or p.startswith("scripts/wp_content_")
+        or (p.startswith("scripts/check_") and p.endswith(".py"))
+    ):
+        return "site"
+    if p.startswith("wp-plugin/"):
+        return "wp-plugin"
+    if p.startswith("calc_service/"):
+        return "calc"
+    if p.startswith("bot_service/"):
+        return "bot"
+    return "full"
+
+
+def select_check_contours(
+    changed_files: Iterable[str],
+    repo_root: Path | None = None,
+) -> dict[str, Any]:
+    """Выбрать контуры и цели pytest по списку изменённых файлов."""
+    contours_set: set[str] = {"base"}
+    for path in changed_files:
+        contours_set.add(classify_changed_file(path))
+
+    ordered_names = ("base", "site", "wp-plugin", "calc", "bot", "full")
+    contours = [name for name in ordered_names if name in contours_set]
+    is_full = "full" in contours_set
+
+    if is_full:
+        calc_targets = ["calc_service/tests"]
+        run_bot = True
+    elif "calc" in contours_set:
+        calc_targets = ["calc_service/tests"]
+        run_bot = "bot" in contours_set
+    else:
+        patterns: list[str] = list(BASE_TEST_PATTERNS)
+        if "site" in contours_set:
+            patterns.extend(SITE_TEST_PATTERNS)
+        if "wp-plugin" in contours_set:
+            patterns.extend(WP_PLUGIN_TEST_PATTERNS)
+        calc_targets = _resolve_calc_test_files(patterns, repo_root=repo_root)
+        run_bot = "bot" in contours_set
+
+    return {
+        "contours": contours,
+        "calc_targets": calc_targets,
+        "run_bot": run_bot,
+        "full": is_full,
+    }
+
+
+def _run_pytest_targets(targets: Sequence[str]) -> None:
+    if not targets:
+        return
+    rc = subprocess.call(
+        [sys.executable, "-m", "pytest", *targets, "-q", "--tb=short", "--disable-warnings"],
+        cwd=ROOT,
+    )
+    if rc != 0:
+        sys.exit(rc)
+
+
+def cmd_check(*, site: bool = False, auto: bool = False) -> None:
+    """pytest по контурам: полный check, --site или --auto по git diff.
 
     Локально сначала пересобирает docs/dashboard.md (он меняется от любой смены статуса задачи).
     В CI (переменная CI) не пересобирает: там тест сверяет закоммиченный файл.
     """
+    if site and auto:
+        sys.exit("нельзя одновременно передать --site и --auto")
+
     if not os.environ.get("CI"):
         sys.path.insert(0, str(Path(__file__).parent))
         from dashboard import write as dash_write
 
         dash_write()
-    suites = ("calc_service/tests", "bot_service/tests")
-    for suite in suites:
-        rc = subprocess.call(
-            [sys.executable, "-m", "pytest", suite, "-q", "--tb=short", "--disable-warnings"], cwd=ROOT
+
+    if site:
+        targets = _resolve_calc_test_files(SITE_TEST_PATTERNS)
+        print(f"check --site: выбран контур site ({len(targets)} файлов)")
+        _run_pytest_targets(targets)
+        return
+
+    if auto:
+        changed = _collect_changed_files()
+        plan = select_check_contours(changed)
+        print(
+            f"check --auto: изменено файлов: {len(changed)}; "
+            f"выбранные контуры: {', '.join(plan['contours'])}"
         )
-        if rc != 0:
-            sys.exit(rc)
+        _run_pytest_targets(plan["calc_targets"])
+        if plan["run_bot"]:
+            _run_pytest_targets(["bot_service/tests"])
+        return
+
+    for suite in ("calc_service/tests", "bot_service/tests"):
+        _run_pytest_targets([suite])
 
 
 def _git_out(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -625,6 +791,16 @@ def main() -> None:
         action="store_true",
         help="игнорировать блокировку/пересечение (для wt-add и lock)",
     )
+    parser.add_argument(
+        "--site",
+        action="store_true",
+        help="проверить только тесты сайта/контента/harness (для check)",
+    )
+    parser.add_argument(
+        "--auto",
+        action="store_true",
+        help="выбрать контуры проверки по git diff (для check)",
+    )
     args = parser.parse_args()
     first = args.args[0] if args.args else None
 
@@ -673,7 +849,7 @@ def main() -> None:
         return
 
     if args.action == "check":
-        cmd_check()
+        cmd_check(site=args.site, auto=args.auto)
         return
 
     if args.action == "dashboard":
