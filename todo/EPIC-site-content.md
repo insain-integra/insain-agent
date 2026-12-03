@@ -10,10 +10,10 @@
 ## Задачи
 
 1. `site-content-guardrails` (закрыто 2026-11-16, `docs/history/log.md`) — правила безопасности редакционного контента, дополнение `docs/site/access-tools.md` (WPBakery `[vc_…]`, `wp yoast index`, бэкапы) и базовый каркас skill контура сайта.
-2. `todo/site-content-speedup.md` — ускорение цикла контента и проверок (фикс `bot_service/wiki_parser.py`, `dev.py check --site/--auto`, `gzip` + параллельность и `--only` в чекерах, пакетный `wp_content_sync` с `batch`/`replace`/`restore`, облегчённый контентный трек и каркас skill `site-woo-product`).
+2. `site-content-speedup` (закрыто 2026-12-03, `docs/history/log.md`) — ускорение цикла контента и проверок (фикс `bot_service/wiki_parser.py`, `dev.py check --site/--auto`, `gzip` + параллельность и `--only` в чекерах, пакетный `wp_content_sync` с `batch`/`replace`/`restore`, облегчённый контентный трек и каркас skill `site-woo-product`).
 3. Прогон 4 skills контура сайта на реальных задачах `todo/EPIC-ai-seo.md` (начиная с `ai-seo-h1-structure` (закрыто 2026-11-16, `docs/history/log.md`) — страница/WPBakery; далее товар Woo + SEO-мета, меню/шаблон темы и медиа по мере постановки волн 1–2).
 4. Журнал изменений контента — дополняется только если `docs/history/log.md` после `close` этого не покрывает.
 
 ## Порядок
 
-`site-content-guardrails` закрыта (2026-11-16, `docs/history/log.md`). Дальше — задачи `todo/EPIC-ai-seo.md` и обкатка skills параллельно с G1 при отсутствии пересечений в `## Файлы`.
+`site-content-guardrails` (2026-11-16) и `site-content-speedup` (2026-12-03, `docs/history/log.md`) закрыты: ускорены тесты/чекеры, добавлен пакетный `wp_content_sync.py` и каркас `site-woo-product`. Дальше — задачи `todo/EPIC-ai-seo.md` (включая обкатку `site-woo-product` на `ai-seo-ins-products`) параллельно с G1 при отсутствии пересечений в `## Файлы`.

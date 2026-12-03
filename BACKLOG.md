@@ -249,3 +249,4 @@
 - Из `ai-seo-rekvizity-geo`: Подвал на всех страницах: `© 2008-2026 ООО "ИНСАЙН"` — в шапке браузера 29.11.2026 город мог быть «Нижний Новгород»; подпись юрлица от города не зависит.
 - Из `ai-seo-faq-and-facts`: Упоминания `info@insain.ru` / `+7 904 ...` остаются на юридических страницах (`agreement` 2975, `payment` 3095, `usloviya-vozvrata-tovara` 5561) и в `woocommerce_tinkoff_settings` — вынесено в Не-scope.
 - Из `ai-seo-faq-and-facts`: Время WP на проде опережает реальное: `current_time("mysql", true)` = 22:31 при `date -u` 19:31, поэтому `wp_insert_post` без явной даты ставит `future` (так вышло с `/faq/`, исправлено явной `post_date_gmt`).
+- Из `site-content-speedup`: В `docs/vision.md` счётчик G2 всё ещё «0 из 4», хотя skill `site-page-seo` уже обкатан на 3 задачах (`ai-seo-h1-structure`, `ai-seo-rekvizity-geo`, `ai-seo-faq-and-facts`); обновить при ревизии `vision.md` владельцем.
