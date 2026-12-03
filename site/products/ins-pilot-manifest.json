@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "tag": "ai-seo-ins-products-pilot",
+  "calc_reference_date": "2026-12-03",
+  "operations": [
+    {
+      "op": "push",
+      "post_id": 2586792,
+      "sku": "INS7277",
+      "url": "https://insain.ru/catalog/kalkulyator-pazlov/",
+      "calc_slug": "puzzle",
+      "file": "2586792-puzzle.html",
+      "title": "Пазлы с фото и логотипом на заказ в Екатеринбурге от 276 ₽ %%sep%% %%sitename%%",
+      "metadesc": "Изготовление картонных пазлов с фото и логотипом на заказ от 1 шт. в Екатеринбурге. Форматы 80, 120 и 300 элементов, сублимация, срок от 2 рабочих дней, цена от 276 ₽/шт (при 100 шт.) или от 448 ₽ за 1 шт. Онлайн-калькулятор и доставка по России.",
+      "focuskw": "пазлы на заказ",
+      "price_from": "276",
+      "price_to": "448",
+      "calc_note": "puzzle: puzzle_id=Puzzle159215 (159x215 мм, 80 эл.), mode=0 (эконом), quantity=100 -> 27543 ₽ (275.43 -> 276 ₽/шт); quantity=1 -> 448 ₽, time_ready=24.16ч"
+    },
+    {
+      "op": "push",
+      "post_id": 3141,
+      "sku": "INS8573",
+      "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+      "calc_slug": "metal_pins",
+      "file": "3141-metal-pins.html",
+      "title": "Металлические значки с эмалями на заказ в Екатеринбурге от 80 ₽ %%sep%% %%sitename%%",
+      "metadesc": "Изготовление металлических значков с эмалями штамповкой и литьём по индивидуальному эскизу в Екатеринбурге. Латунь, сталь, цанга и булавка, тираж от 50–100 шт., срок от 40 рабочих дней, цена от 80 ₽/шт (при 1000 шт.). Доставка по России.",
+      "focuskw": "металлические значки",
+      "price_from": "80",
+      "price_to": "355",
+      "calc_note": "metal_pins: 20x20 мм, brass, 2d, silver, BC, PolyBag, mode=0, quantity=1000 -> 79967 ₽ (79.97 -> 80 ₽/шт); quantity=50 -> 17741 ₽ (354.82 -> 355 ₽/шт); quantity=100 -> 20757 ₽ (208 ₽/шт)"
+    },
+    {
+      "op": "push",
+      "post_id": 4818,
+      "sku": "INS1555",
+      "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+      "calc_slug": "button_pins",
+      "file": "4818-button-pins.html",
+      "title": "Закатные значки круглые на заказ в Екатеринбурге от 20 ₽ %%sep%% %%sitename%%",
+      "metadesc": "Изготовление круглых закатных значков 25, 38, 56 и 78 мм с логотипом в Екатеринбурге. Полноцветная печать, ламинация, булавка. Тираж от 1 шт., срок от 2 рабочих дней, цена от 20 ₽/шт (при 2500 шт.) или от 31 ₽/шт (при 100 шт.).",
+      "focuskw": "значки закатные",
+      "price_from": "20",
+      "price_to": "269",
+      "calc_note": "button_pins: pin_id=D25, is_packing=false, mode=0, quantity=2500 -> 47621.25 ₽ (19.05 -> 20 ₽/шт); quantity=1 -> 269 ₽; quantity=100 -> 3052.35 ₽ (31 ₽/шт)"
+    },
+    {
+      "op": "push",
+      "post_id": 5610,
+      "sku": "INS5832",
+      "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+      "file": "5610-chocolate-5g.html",
+      "excerpt_file": "5610-chocolate-5g-excerpt.html",
+      "title": "Шоколад 5 г с логотипом на заказ в Екатеринбурге от 35 ₽ %%sep%% %%sitename%%",
+      "metadesc": "Сувенирный шоколад 5 г (35×35×2 мм) в индивидуальной этикетке с логотипом от 35 ₽. Тёмный 60% какао или молочный 42% под заказ, срок от 3 рабочих дней. Доставка по России.",
+      "focuskw": "шоколад 5 г с логотипом",
+      "price_from": "35",
+      "calc_note": "без формы, цена от 35 ₽ и черновик подтверждены владельцем (2026-12-03)"
+    }
+  ]
+}

@@ -1,0 +1,1362 @@
+{
+  "generated": "2026-12-03",
+  "method": "curl.exe --compressed (9 страниц) + wp eval-file (только чтение)",
+  "findings": [
+    "Плагины: WooCommerce 10.7.0, Yoast SEO 27.5 (аддон Yoast WooCommerce SEO не установлен); mu-plugins: insain-org-schema.php, insain-geo-yoast-fix.php.",
+    "Yoast на карточках INS отдаёт один блок class=yoast-schema-graph: WebPage (не ItemPage), ImageObject (если есть миниатюра), BreadcrumbList, WebSite, Organization (@id https://insain.ru/#organization). Product в графе Yoast нет; og:type=article.",
+    "WooCommerce выводит отдельный <script type=application/ld+json> (вне графа Yoast, в футере) с Product @id <url>#product только если _price не пуст. На 27 из 62 карточек (_price пуст, в т.ч. пазлы 2586792 и Магниты ПВХ 4887) Product в разметке отсутствует полностью.",
+    "Где WC Product есть, он некорректен для задачи: offers[0].priceSpecification.price = _price (на 22 калькуляторных — заглушка 1 ₽, у металлических значков 100 ₽), availability=InStock (нужно PreOrder), seller = {Organization name=insain.ru} без @id #organization, brand отсутствует, description = post_content (или excerpt), стрипнутый с \\r\\n.",
+    "Вывод: без mu-plugin требования задачи не выполнимы — менять _price на калькуляторных запрещено, а без _price WC Product не выдаёт. Нужен wp-mu-plugins/insain-product-schema.php: для product со _sku INS… (а) снять штатный WC Product (фильтр woocommerce_structured_data_product → [] или remove_action на WC()->structured_data generate_product_data), (б) добавить Product в граф Yoast через wpseo_schema_graph (как insain-org-schema.php, приоритет после него) с @id <url>#product, mainEntityOfPage → WebPage @id, brand Инсайн, sku, image из #primaryimage, offers Offer/AggregateOffer (lowPrice/price из отдельного мета-поля ориентира, priceCurrency RUB, availability PreOrder, seller @id #organization). Без мета-ориентира — не выводить offers (или не выводить Product) — решить Implementer.",
+    "Дубли SKU: INS2932 (2586663, 5531), INS2941 (2586724, 5553), INS8859 (2195356, 4932), INS8915 (2195343, 4931) — sku в Product не уникален; в пилот не входят, для массовой волны — в «Найдено вне scope».",
+    "HTML: ровно один <h1 class=page-title> из темы; в post_content ни одного <h1> и шорткодов vc_/porto_. Форма ezFC выводится в summary между h1 и ценой (на месте short description); post_content рендерится во вкладке description (вкладка есть только при непустом контенте), post_excerpt — в .woocommerce-product-details__short-description под ценой. Porto custom_tab_title1/content1 («Требования к макету(ам)») — отдельная вкладка custom_tab1.",
+    "У 6 не-калькуляторных карточек post_excerpt = [porto_block name=\"getprice\"] (кнопка-попап «Узнать стоимость»): 5531, 5542, 4887, 5555, 3509, 4929 — при перезаписи отрывка шорткод сохранить, иначе пропадёт CTA.",
+    "Meta description: у карточек без _yoast_wpseo_metadesc (canvas) Yoast генерирует description из excerpt целиком (длинная простыня с &nbsp;); у части (listovki-pod-zakaz, vizitki, magnity-pvh) meta description нет вовсе."
+  ],
+  "pages": [
+    {
+      "id": 5554,
+      "sku": "INS4511",
+      "url": "https://insain.ru/catalog/akrilovye-magnity/",
+      "ezfc_form_id": 75,
+      "_price": null,
+      "http": 200,
+      "h1": [
+        "Акриловые магниты"
+      ],
+      "h1_count": 1,
+      "title": "Изготовление акриловых магнитов в Екатеринбурге - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 1,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": false,
+      "wc_offer_summary": null,
+      "jsonld_raw": null
+    },
+    {
+      "id": 7804,
+      "sku": "INS3267",
+      "url": "https://insain.ru/catalog/canvas/",
+      "ezfc_form_id": 80,
+      "_price": null,
+      "http": 200,
+      "h1": [
+        "Печать на холсте"
+      ],
+      "h1_count": 1,
+      "title": "Печать на холсте - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "description",
+        "reviews"
+      ],
+      "short_description_block": true,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "short_description",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 1,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": false,
+      "wc_offer_summary": null,
+      "jsonld_raw": null
+    },
+    {
+      "id": 2586792,
+      "sku": "INS7277",
+      "url": "https://insain.ru/catalog/kalkulyator-pazlov/",
+      "ezfc_form_id": 79,
+      "_price": null,
+      "http": 200,
+      "h1": [
+        "Калькулятор пазлов"
+      ],
+      "h1_count": 1,
+      "title": "Пазлы от производителя | Заказать изготовление пазлов по доступным ценам в Екатеринбурге - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 1,
+      "yoast_graph_types": [
+        "WebPage",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": false,
+      "wc_offer_summary": null,
+      "jsonld_raw": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": "https://insain.ru/catalog/kalkulyator-pazlov/",
+              "url": "https://insain.ru/catalog/kalkulyator-pazlov/",
+              "name": "Пазлы от производителя | Заказать изготовление пазлов по доступным ценам в Екатеринбурге - insain.ru",
+              "isPartOf": {
+                "@id": "https://insain.ru/#website"
+              },
+              "datePublished": "2024-05-11T08:14:39+03:00",
+              "dateModified": "2024-05-11T08:29:22+03:00",
+              "description": "Изготавливаем картонные, магнитные, пластиковые и деревянные пазлы различных размеров, пазлы с гравировкой, уф-печатью и сублимацией. Изготовление в Екатеринбурге в сжатые сроки по отличной цене! Доставка по всей России.",
+              "breadcrumb": {
+                "@id": "https://insain.ru/catalog/kalkulyator-pazlov/#breadcrumb"
+              },
+              "inLanguage": "ru-RU",
+              "potentialAction": [
+                {
+                  "@type": "ReadAction",
+                  "target": [
+                    "https://insain.ru/catalog/kalkulyator-pazlov/"
+                  ]
+                }
+              ]
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": "https://insain.ru/catalog/kalkulyator-pazlov/#breadcrumb",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная страница",
+                  "item": "https://insain.ru/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Каталог",
+                  "item": "https://insain.ru/catalog/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Калькулятор пазлов"
+                }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://insain.ru/#website",
+              "url": "https://insain.ru/",
+              "name": "insain.ru",
+              "description": "Инсайн. Изготовление рекламных сувениров и наградной продукции",
+              "publisher": {
+                "@id": "https://insain.ru/#organization"
+              },
+              "potentialAction": [
+                {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "https://insain.ru/?s={search_term_string}"
+                  },
+                  "query-input": {
+                    "@type": "PropertyValueSpecification",
+                    "valueRequired": true,
+                    "valueName": "search_term_string"
+                  }
+                }
+              ],
+              "inLanguage": "ru-RU"
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://insain.ru/#organization",
+              "name": "Инсайн",
+              "url": "https://insain.ru/",
+              "logo": {
+                "@type": "ImageObject",
+                "inLanguage": "ru-RU",
+                "@id": "https://insain.ru/#/schema/logo/image/",
+                "url": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "contentUrl": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "width": 300,
+                "height": 109,
+                "caption": "Инсайн"
+              },
+              "image": {
+                "@id": "https://insain.ru/#/schema/logo/image/"
+              },
+              "sameAs": [
+                "https://vk.com/insain_ru",
+                "https://t.me/insainbot"
+              ],
+              "foundingDate": "2008",
+              "areaServed": [
+                {
+                  "@type": "City",
+                  "name": "Екатеринбург"
+                },
+                {
+                  "@type": "City",
+                  "name": "Снежинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Челябинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Пермь"
+                },
+                {
+                  "@type": "City",
+                  "name": "Тюмень"
+                }
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+7 (343) 383-02-73",
+                "email": "ekb@insain.ru"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5583,
+      "sku": "INS6448",
+      "url": "https://insain.ru/catalog/listovki-pod-zakaz/",
+      "ezfc_form_id": 6,
+      "_price": "10",
+      "http": 200,
+      "h1": [
+        "Листовки под заказ"
+      ],
+      "h1_count": 1,
+      "title": "Листовки под заказ - insain.ru",
+      "meta_description_present": false,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "custom_tab1",
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "add_to_cart",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 2,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": true,
+      "wc_offer_summary": {
+        "price": "10.00",
+        "priceCurrency": "RUB",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "insain.ru",
+          "url": "https://insain.ru"
+        },
+        "brand": null,
+        "sku": "INS6448",
+        "description_len": 0
+      },
+      "jsonld_raw": null
+    },
+    {
+      "id": 4887,
+      "sku": "INS5724",
+      "url": "https://insain.ru/catalog/magnity-pvh/",
+      "ezfc_form_id": null,
+      "_price": null,
+      "http": 200,
+      "h1": [
+        "Магниты ПВХ"
+      ],
+      "h1_count": 1,
+      "title": "Магниты ПВХ - insain.ru",
+      "meta_description_present": false,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "reviews"
+      ],
+      "short_description_block": true,
+      "order_in_summary": [
+        "h1",
+        "price",
+        "short_description",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 1,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": false,
+      "wc_offer_summary": null,
+      "jsonld_raw": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": "https://insain.ru/catalog/magnity-pvh/",
+              "url": "https://insain.ru/catalog/magnity-pvh/",
+              "name": "Магниты ПВХ - insain.ru",
+              "isPartOf": {
+                "@id": "https://insain.ru/#website"
+              },
+              "primaryImageOfPage": {
+                "@id": "https://insain.ru/catalog/magnity-pvh/#primaryimage"
+              },
+              "image": {
+                "@id": "https://insain.ru/catalog/magnity-pvh/#primaryimage"
+              },
+              "thumbnailUrl": "https://insain.ru/wp-content/uploads/magnit_pvh-yugra.jpg",
+              "datePublished": "2020-06-24T09:23:32+03:00",
+              "dateModified": "2021-02-21T17:11:37+03:00",
+              "breadcrumb": {
+                "@id": "https://insain.ru/catalog/magnity-pvh/#breadcrumb"
+              },
+              "inLanguage": "ru-RU",
+              "potentialAction": [
+                {
+                  "@type": "ReadAction",
+                  "target": [
+                    "https://insain.ru/catalog/magnity-pvh/"
+                  ]
+                }
+              ]
+            },
+            {
+              "@type": "ImageObject",
+              "inLanguage": "ru-RU",
+              "@id": "https://insain.ru/catalog/magnity-pvh/#primaryimage",
+              "url": "https://insain.ru/wp-content/uploads/magnit_pvh-yugra.jpg",
+              "contentUrl": "https://insain.ru/wp-content/uploads/magnit_pvh-yugra.jpg",
+              "width": 720,
+              "height": 720,
+              "caption": "магнит пвх югра"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": "https://insain.ru/catalog/magnity-pvh/#breadcrumb",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная страница",
+                  "item": "https://insain.ru/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Каталог",
+                  "item": "https://insain.ru/catalog/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Магниты ПВХ"
+                }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://insain.ru/#website",
+              "url": "https://insain.ru/",
+              "name": "insain.ru",
+              "description": "Инсайн. Изготовление рекламных сувениров и наградной продукции",
+              "publisher": {
+                "@id": "https://insain.ru/#organization"
+              },
+              "potentialAction": [
+                {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "https://insain.ru/?s={search_term_string}"
+                  },
+                  "query-input": {
+                    "@type": "PropertyValueSpecification",
+                    "valueRequired": true,
+                    "valueName": "search_term_string"
+                  }
+                }
+              ],
+              "inLanguage": "ru-RU"
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://insain.ru/#organization",
+              "name": "Инсайн",
+              "url": "https://insain.ru/",
+              "logo": {
+                "@type": "ImageObject",
+                "inLanguage": "ru-RU",
+                "@id": "https://insain.ru/#/schema/logo/image/",
+                "url": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "contentUrl": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "width": 300,
+                "height": 109,
+                "caption": "Инсайн"
+              },
+              "image": {
+                "@id": "https://insain.ru/#/schema/logo/image/"
+              },
+              "sameAs": [
+                "https://vk.com/insain_ru",
+                "https://t.me/insainbot"
+              ],
+              "foundingDate": "2008",
+              "areaServed": [
+                {
+                  "@type": "City",
+                  "name": "Екатеринбург"
+                },
+                {
+                  "@type": "City",
+                  "name": "Снежинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Челябинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Пермь"
+                },
+                {
+                  "@type": "City",
+                  "name": "Тюмень"
+                }
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+7 (343) 383-02-73",
+                "email": "ekb@insain.ru"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5610,
+      "sku": "INS5832",
+      "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+      "ezfc_form_id": null,
+      "_price": "35",
+      "http": 200,
+      "h1": [
+        "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ"
+      ],
+      "h1_count": 1,
+      "title": "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "reviews"
+      ],
+      "short_description_block": true,
+      "order_in_summary": [
+        "h1",
+        "price",
+        "short_description",
+        "add_to_cart",
+        "tabs"
+      ],
+      "tables": 1,
+      "jsonld_blocks": 2,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": true,
+      "wc_offer_summary": {
+        "price": "35.00",
+        "priceCurrency": "RUB",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "insain.ru",
+          "url": "https://insain.ru"
+        },
+        "brand": null,
+        "sku": "INS5832",
+        "description_len": 465
+      },
+      "jsonld_raw": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+              "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+              "name": "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ - insain.ru",
+              "isPartOf": {
+                "@id": "https://insain.ru/#website"
+              },
+              "primaryImageOfPage": {
+                "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#primaryimage"
+              },
+              "image": {
+                "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#primaryimage"
+              },
+              "thumbnailUrl": "https://insain.ru/wp-content/uploads/shokolad_5g_1.jpg",
+              "datePublished": "2021-03-18T06:23:55+03:00",
+              "dateModified": "2021-03-18T16:48:29+03:00",
+              "description": "Размер плитки 35х35х2 мм Предлагаем следующие виды шоколада: 60% какао (темный) — по умолчанию 42% какао (молочный) — под заказ от 5000 шт Срок хранения готовой продукции – 12 месяцев с даты упаковки. Температура хранения: 18+/- 2 С Производитель: Бельгийский Концерн BarryCollebaut Цена указана с учетом индивидуальной этикетки на шоколад, для иногородних заказчиков транспортные расходы рассчитываются отдельно Срок изготовления от 3 рабочих дней",
+              "breadcrumb": {
+                "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#breadcrumb"
+              },
+              "inLanguage": "ru-RU",
+              "potentialAction": [
+                {
+                  "@type": "ReadAction",
+                  "target": [
+                    "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/"
+                  ]
+                }
+              ]
+            },
+            {
+              "@type": "ImageObject",
+              "inLanguage": "ru-RU",
+              "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#primaryimage",
+              "url": "https://insain.ru/wp-content/uploads/shokolad_5g_1.jpg",
+              "contentUrl": "https://insain.ru/wp-content/uploads/shokolad_5g_1.jpg",
+              "width": 1440,
+              "height": 1440,
+              "caption": "Shokolad 5g 1"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#breadcrumb",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная страница",
+                  "item": "https://insain.ru/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Каталог",
+                  "item": "https://insain.ru/catalog/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ"
+                }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://insain.ru/#website",
+              "url": "https://insain.ru/",
+              "name": "insain.ru",
+              "description": "Инсайн. Изготовление рекламных сувениров и наградной продукции",
+              "publisher": {
+                "@id": "https://insain.ru/#organization"
+              },
+              "potentialAction": [
+                {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "https://insain.ru/?s={search_term_string}"
+                  },
+                  "query-input": {
+                    "@type": "PropertyValueSpecification",
+                    "valueRequired": true,
+                    "valueName": "search_term_string"
+                  }
+                }
+              ],
+              "inLanguage": "ru-RU"
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://insain.ru/#organization",
+              "name": "Инсайн",
+              "url": "https://insain.ru/",
+              "logo": {
+                "@type": "ImageObject",
+                "inLanguage": "ru-RU",
+                "@id": "https://insain.ru/#/schema/logo/image/",
+                "url": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "contentUrl": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "width": 300,
+                "height": 109,
+                "caption": "Инсайн"
+              },
+              "image": {
+                "@id": "https://insain.ru/#/schema/logo/image/"
+              },
+              "sameAs": [
+                "https://vk.com/insain_ru",
+                "https://t.me/insainbot"
+              ],
+              "foundingDate": "2008",
+              "areaServed": [
+                {
+                  "@type": "City",
+                  "name": "Екатеринбург"
+                },
+                {
+                  "@type": "City",
+                  "name": "Снежинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Челябинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Пермь"
+                },
+                {
+                  "@type": "City",
+                  "name": "Тюмень"
+                }
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+7 (343) 383-02-73",
+                "email": "ekb@insain.ru"
+              }
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org/",
+          "@type": "Product",
+          "@id": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/#product",
+          "name": "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ",
+          "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+          "description": "Размер плитки 35х35х2 мм\r\n\r\nПредлагаем следующие виды шоколада:\r\n\r\n60% какао (темный) — по умолчанию\r\n42% какао (молочный) — под заказ от 5000 шт\r\nСрок хранения готовой продукции – 12 месяцев с даты упаковки. Температура хранения: 18+/- 2 С\r\n\r\nПроизводитель: Бельгийский Концерн BarryCollebaut\r\n\r\nЦена указана с учетом индивидуальной этикетки на шоколад, для иногородних заказчиков транспортные расходы рассчитываются отдельно\r\n\r\nСрок изготовления от 3 рабочих дней",
+          "image": "https://insain.ru/wp-content/uploads/shokolad_5g_1.jpg",
+          "sku": "INS5832",
+          "offers": [
+            {
+              "@type": "Offer",
+              "priceSpecification": [
+                {
+                  "@type": "UnitPriceSpecification",
+                  "price": "35.00",
+                  "priceCurrency": "RUB",
+                  "valueAddedTaxIncluded": false,
+                  "validThrough": "2027-12-31"
+                }
+              ],
+              "priceValidUntil": "2027-12-31",
+              "availability": "https://schema.org/InStock",
+              "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+              "seller": {
+                "@type": "Organization",
+                "name": "insain.ru",
+                "url": "https://insain.ru"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5594,
+      "sku": "INS8967",
+      "url": "https://insain.ru/catalog/vizitki/",
+      "ezfc_form_id": 19,
+      "_price": "1",
+      "http": 200,
+      "h1": [
+        "Визитки"
+      ],
+      "h1_count": 1,
+      "title": "Визитки - insain.ru",
+      "meta_description_present": false,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "custom_tab1",
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "add_to_cart",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 2,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": true,
+      "wc_offer_summary": {
+        "price": "1.00",
+        "priceCurrency": "RUB",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "insain.ru",
+          "url": "https://insain.ru"
+        },
+        "brand": null,
+        "sku": "INS8967",
+        "description_len": 0
+      },
+      "jsonld_raw": null
+    },
+    {
+      "id": 3141,
+      "sku": "INS8573",
+      "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+      "ezfc_form_id": 34,
+      "_price": "100",
+      "http": 200,
+      "h1": [
+        "Значки металлические с эмалями"
+      ],
+      "h1_count": 1,
+      "title": "Изготовление металлических значков с эмалями в Екатеринбурге - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "description",
+        "custom_tab1",
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "add_to_cart",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 2,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": true,
+      "wc_offer_summary": {
+        "price": "100.00",
+        "priceCurrency": "RUB",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "insain.ru",
+          "url": "https://insain.ru"
+        },
+        "brand": null,
+        "sku": "INS8573",
+        "description_len": 3077
+      },
+      "jsonld_raw": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+              "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+              "name": "Изготовление металлических значков с эмалями в Екатеринбурге - insain.ru",
+              "isPartOf": {
+                "@id": "https://insain.ru/#website"
+              },
+              "primaryImageOfPage": {
+                "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#primaryimage"
+              },
+              "image": {
+                "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#primaryimage"
+              },
+              "thumbnailUrl": "https://insain.ru/wp-content/uploads/znachok_metallicheskij-shtampovka-emali-greatexpress.jpg",
+              "datePublished": "2020-04-06T20:34:53+03:00",
+              "dateModified": "2024-03-05T18:29:00+03:00",
+              "description": "Изготовление металлических значков с эмалями по индивидуальному эскизу по лучшей цене в России. Сроки от 40 дней. Доставка по России.",
+              "breadcrumb": {
+                "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#breadcrumb"
+              },
+              "inLanguage": "ru-RU",
+              "potentialAction": [
+                {
+                  "@type": "ReadAction",
+                  "target": [
+                    "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/"
+                  ]
+                }
+              ]
+            },
+            {
+              "@type": "ImageObject",
+              "inLanguage": "ru-RU",
+              "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#primaryimage",
+              "url": "https://insain.ru/wp-content/uploads/znachok_metallicheskij-shtampovka-emali-greatexpress.jpg",
+              "contentUrl": "https://insain.ru/wp-content/uploads/znachok_metallicheskij-shtampovka-emali-greatexpress.jpg",
+              "width": 720,
+              "height": 720,
+              "caption": "значок металлический штамповка эмали Greatexpress"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#breadcrumb",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная страница",
+                  "item": "https://insain.ru/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Каталог",
+                  "item": "https://insain.ru/catalog/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Значки металлические с эмалями"
+                }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://insain.ru/#website",
+              "url": "https://insain.ru/",
+              "name": "insain.ru",
+              "description": "Инсайн. Изготовление рекламных сувениров и наградной продукции",
+              "publisher": {
+                "@id": "https://insain.ru/#organization"
+              },
+              "potentialAction": [
+                {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "https://insain.ru/?s={search_term_string}"
+                  },
+                  "query-input": {
+                    "@type": "PropertyValueSpecification",
+                    "valueRequired": true,
+                    "valueName": "search_term_string"
+                  }
+                }
+              ],
+              "inLanguage": "ru-RU"
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://insain.ru/#organization",
+              "name": "Инсайн",
+              "url": "https://insain.ru/",
+              "logo": {
+                "@type": "ImageObject",
+                "inLanguage": "ru-RU",
+                "@id": "https://insain.ru/#/schema/logo/image/",
+                "url": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "contentUrl": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "width": 300,
+                "height": 109,
+                "caption": "Инсайн"
+              },
+              "image": {
+                "@id": "https://insain.ru/#/schema/logo/image/"
+              },
+              "sameAs": [
+                "https://vk.com/insain_ru",
+                "https://t.me/insainbot"
+              ],
+              "foundingDate": "2008",
+              "areaServed": [
+                {
+                  "@type": "City",
+                  "name": "Екатеринбург"
+                },
+                {
+                  "@type": "City",
+                  "name": "Снежинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Челябинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Пермь"
+                },
+                {
+                  "@type": "City",
+                  "name": "Тюмень"
+                }
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+7 (343) 383-02-73",
+                "email": "ekb@insain.ru"
+              }
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org/",
+          "@type": "Product",
+          "@id": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/#product",
+          "name": "Значки металлические с эмалями",
+          "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+          "description": "Значки и медали изготовленные штамповкой или литьем с последующим нанесением мягких и твердых эмалей это наиболее красивый и эффектный вариант как для корпоративного стиля, так и для награждения по случаю юбилея, спортивного мероприятия и другого яркого события.\r\nПреимущества металлических значков\r\nМеталлические значки долговечны, прочны, эмали не выцветают.\r\n\r\nОни солидно выглядят, для металлической основы существует множество возможных покрытий:  золото, серебро, чернение и др.\r\n\r\nШирокий выбор эмалей позволяет наносить изображения привлекающие внимание, а также в цветах корпоративной или государственной символики.\r\n\r\nЗначки могут иметь произвольную форму, сложный трёхмерный рельеф.\r\n\r\nМеталлические значки недороги при тиражах от 100 шт.\r\nТехнологии изготовления металлических значков\r\nКомпания «Инсайн» применяет при изготовлении металлических значков, медалей, брелоков наиболее подходящие в каждом случае технологии.\r\n\r\nДля металлической основы используется штамповка или литьё. Базовый металл основы обычно латунь, сталь или сплав на основе цинка. Существует множество вариантов гальванического покрытия, как традиционные золото, серебро, так и искусственно состаренные «античные» варианты, чернение и др. Поверхность полируется, либо подвергается пескоструйной обработке для придания шероховатости.\r\n\r\nЦветные элементы наносятся по технологии мягкой эмали либо эпола. Возможно использование полупрозрачных эмалей, глянцевых и матовых эмалей, заливки прозрачной эпоксидной смолой.\r\n\r\nВ некоторых случаях возможно нанесение сложных изображений (с градиентами, с очень мелкими элементами) офсетной или УФ-печатью, шелкографией.\r\n\r\nИзделие оборудуется различными видами креплений: цанга-бабочка, булавка, магнит, кольцо с цепочкой и др.\r\nПодготовка макета для изготовления металлических значков\r\nМакет для изготовления металлических значков предоставляется в векторном формате и должен соответствовать техническим требованиям для каждой из используемых технологий. Если Вы не уверены, что сможете подготовить макет самостоятельно, Вы можете заказать подготовку макета в компании «Инсайн».\r\nСтоимость изготовления металлических значков\r\nДля расчета стоимости изготовления металлических значков необходимо указать размеры, тираж, тип крепления и хотя бы приблизительный макет.\r\n\r\nПредварительный расчет можно сделать с помощью калькулятора на сайте, однако окончательную стоимость необходимо уточнять у менеджера, поскольку значок может иметь особенности, влияющие на сложность изготовления.\r\n\r\nВ стоимость металлического значка входит изготовление штамповочной или литейной формы. Формы используются для всего тиража, поэтому с увеличением количества значков их средняя цена снижается. Минимальная рекомендуемая партия металлических значков, брелоков, медалей - 100 шт. Срок хранения форм 2 года, в течение этого времени могут быть изготовлены дополнительные партии значков по сниженной цене\r\nКак заказать?\r\nЗаказать металлические значки в компании \"Инсайн\" вы можете через запрос на электронную почту, форму на сайте, либо позвонив по указанным на сайте телефонам.",
+          "image": "https://insain.ru/wp-content/uploads/znachok_metallicheskij-shtampovka-emali-greatexpress.jpg",
+          "sku": "INS8573",
+          "offers": [
+            {
+              "@type": "Offer",
+              "priceSpecification": [
+                {
+                  "@type": "UnitPriceSpecification",
+                  "price": "100.00",
+                  "priceCurrency": "RUB",
+                  "valueAddedTaxIncluded": false,
+                  "validThrough": "2027-12-31"
+                }
+              ],
+              "priceValidUntil": "2027-12-31",
+              "availability": "https://schema.org/InStock",
+              "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+              "seller": {
+                "@type": "Organization",
+                "name": "insain.ru",
+                "url": "https://insain.ru"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4818,
+      "sku": "INS1555",
+      "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+      "ezfc_form_id": 12,
+      "_price": "1",
+      "http": 200,
+      "h1": [
+        "Значки закатные круглые"
+      ],
+      "h1_count": 1,
+      "title": "Закатные значки на заказ в Екатеринбурге - insain.ru",
+      "meta_description_present": true,
+      "og_type": [
+        "article"
+      ],
+      "wc_tabs": [
+        "description",
+        "reviews"
+      ],
+      "short_description_block": false,
+      "order_in_summary": [
+        "h1",
+        "ezfc_form",
+        "price",
+        "add_to_cart",
+        "tabs"
+      ],
+      "tables": 0,
+      "jsonld_blocks": 2,
+      "yoast_graph_types": [
+        "WebPage",
+        "ImageObject",
+        "BreadcrumbList",
+        "WebSite",
+        "Organization"
+      ],
+      "wc_product_block": true,
+      "wc_offer_summary": {
+        "price": "1.00",
+        "priceCurrency": "RUB",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Organization",
+          "name": "insain.ru",
+          "url": "https://insain.ru"
+        },
+        "brand": null,
+        "sku": "INS1555",
+        "description_len": 1768
+      },
+      "jsonld_raw": [
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+              "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+              "name": "Закатные значки на заказ в Екатеринбурге - insain.ru",
+              "isPartOf": {
+                "@id": "https://insain.ru/#website"
+              },
+              "primaryImageOfPage": {
+                "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#primaryimage"
+              },
+              "image": {
+                "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#primaryimage"
+              },
+              "thumbnailUrl": "https://insain.ru/wp-content/uploads/znachok_zakatnoj-mes_urala.jpg",
+              "datePublished": "2020-06-09T03:47:50+03:00",
+              "dateModified": "2022-08-17T18:51:27+03:00",
+              "description": "Закатные значки наиболее дешевый и быстрый вариант изготовления, размеры стандартные от 25мм до 78мм. Изготовление закатных значков в Екатеринбурге в сжатые сроки по отличной цене!",
+              "breadcrumb": {
+                "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#breadcrumb"
+              },
+              "inLanguage": "ru-RU",
+              "potentialAction": [
+                {
+                  "@type": "ReadAction",
+                  "target": [
+                    "https://insain.ru/catalog/znachki-zakatnye-kruglye/"
+                  ]
+                }
+              ]
+            },
+            {
+              "@type": "ImageObject",
+              "inLanguage": "ru-RU",
+              "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#primaryimage",
+              "url": "https://insain.ru/wp-content/uploads/znachok_zakatnoj-mes_urala.jpg",
+              "contentUrl": "https://insain.ru/wp-content/uploads/znachok_zakatnoj-mes_urala.jpg",
+              "width": 720,
+              "height": 720,
+              "caption": "значок закатной мэс урала"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#breadcrumb",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Главная страница",
+                  "item": "https://insain.ru/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Каталог",
+                  "item": "https://insain.ru/catalog/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "Значки закатные круглые"
+                }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://insain.ru/#website",
+              "url": "https://insain.ru/",
+              "name": "insain.ru",
+              "description": "Инсайн. Изготовление рекламных сувениров и наградной продукции",
+              "publisher": {
+                "@id": "https://insain.ru/#organization"
+              },
+              "potentialAction": [
+                {
+                  "@type": "SearchAction",
+                  "target": {
+                    "@type": "EntryPoint",
+                    "urlTemplate": "https://insain.ru/?s={search_term_string}"
+                  },
+                  "query-input": {
+                    "@type": "PropertyValueSpecification",
+                    "valueRequired": true,
+                    "valueName": "search_term_string"
+                  }
+                }
+              ],
+              "inLanguage": "ru-RU"
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://insain.ru/#organization",
+              "name": "Инсайн",
+              "url": "https://insain.ru/",
+              "logo": {
+                "@type": "ImageObject",
+                "inLanguage": "ru-RU",
+                "@id": "https://insain.ru/#/schema/logo/image/",
+                "url": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "contentUrl": "https://insain.ru/wp-content/uploads/2020/03/logo.png",
+                "width": 300,
+                "height": 109,
+                "caption": "Инсайн"
+              },
+              "image": {
+                "@id": "https://insain.ru/#/schema/logo/image/"
+              },
+              "sameAs": [
+                "https://vk.com/insain_ru",
+                "https://t.me/insainbot"
+              ],
+              "foundingDate": "2008",
+              "areaServed": [
+                {
+                  "@type": "City",
+                  "name": "Екатеринбург"
+                },
+                {
+                  "@type": "City",
+                  "name": "Снежинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Челябинск"
+                },
+                {
+                  "@type": "City",
+                  "name": "Пермь"
+                },
+                {
+                  "@type": "City",
+                  "name": "Тюмень"
+                }
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "customer service",
+                "telephone": "+7 (343) 383-02-73",
+                "email": "ekb@insain.ru"
+              }
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org/",
+          "@type": "Product",
+          "@id": "https://insain.ru/catalog/znachki-zakatnye-kruglye/#product",
+          "name": "Значки закатные круглые",
+          "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+          "description": "Закатные значки - самый распространенный и узнаваемый вид значков. Он недорогие, простые в изготовлении, но при этом обеспечивают значительное поле для индивидуализации. Подобные значки наиболее эффективны при проведении промо-акций, мероприятий, а также в случаях, когда в значке играет первостепенное значение именно графическое решение, а не форма.\r\nТехнологии и материалы\r\nИспользуемые материалы:\r\n\r\n \tжестяная/пластиковая основа,\r\n \tбумага с полноцветной печатью и ламинацией;\r\n\r\nТехнология изготовления:\r\n\r\n \tцифровая печать,\r\n \tламинирование,\r\n \tвырубка,\r\n \tсборка значка;\r\n\r\nВарианты креплений: булавка.\r\n\r\nОриентировочные технические параметры:\r\n\r\nДля изготовления значков используются стандартные основы следующих размеров:\r\n\r\n \t25мм,\r\n \t38мм,\r\n \t56мм,\r\n \t78мм;\r\n\r\nВ силу технических ограничений изготовление других размеров закатных значков невозможно, однако в нашем ассортименте существуют другие варианты значков, которые могут удовлетворить любые требования по их размерам и форме.\r\nОбласть применения\r\nЗакатные значки - это наиболее ходовые промо-сувениры. Подобные значки вы можете увидеть у школьников и студентов, на продавцах магазинов и кафе, в качестве раздаточного материала на различных мероприятиях. Благодаря большой площади нанесения эти яркие жетоны привлекают внимание и эффективно доносят изображенную на них информацию.\r\nСтоимость закатных значков\r\nЦена на закатные значки формируется в зависимости от выбранного диаметра и тиража.\r\n\r\nИзготовление значков - одно из приоритетных направлений нашей деятельности, которым фирма занимается практически с её основания.\r\nКак заказать?\r\nЗаказать закатные значки вы можете через запрос на электронную почту, чат на сайте, либо позвонив по указанным на сайте телефонам для первичной консультации.",
+          "image": "https://insain.ru/wp-content/uploads/znachok_zakatnoj-mes_urala.jpg",
+          "sku": "INS1555",
+          "offers": [
+            {
+              "@type": "Offer",
+              "priceSpecification": [
+                {
+                  "@type": "UnitPriceSpecification",
+                  "price": "1.00",
+                  "priceCurrency": "RUB",
+                  "valueAddedTaxIncluded": false,
+                  "validThrough": "2027-12-31"
+                }
+              ],
+              "priceValidUntil": "2027-12-31",
+              "availability": "https://schema.org/InStock",
+              "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+              "seller": {
+                "@type": "Organization",
+                "name": "insain.ru",
+                "url": "https://insain.ru"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pilot": [
+    {
+      "id": 2586792,
+      "sku": "INS7277",
+      "post_title": "Калькулятор пазлов",
+      "url": "https://insain.ru/catalog/kalkulyator-pazlov/",
+      "kind": "калькуляторная, боевой API",
+      "ezfc_form_id": 79,
+      "calc_slug": "puzzle",
+      "_price": null,
+      "_regular_price": null,
+      "yoast": {
+        "title": "Пазлы от производителя | Заказать изготовление пазлов по доступным ценам в {region_name_prepositional} %%sep%% %%sitename%%",
+        "metadesc": "Изготавливаем картонные, магнитные, пластиковые и деревянные пазлы различных размеров, пазлы с гравировкой, уф-печатью и сублимацией. Изготовление в {region_name_prepositional} в сжатые сроки по отличной цене! Доставка по всей России.",
+        "focuskw": "пазлы"
+      },
+      "thumbnail_url": null,
+      "custom_tabs": {},
+      "note": "форма 79 на insaincalc.calcApi; пустой post_content/excerpt, нет _price и миниатюры → нет WC Product вообще",
+      "post_content": "",
+      "post_excerpt": ""
+    },
+    {
+      "id": 3141,
+      "sku": "INS8573",
+      "post_title": "Значки металлические с эмалями",
+      "url": "https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/",
+      "kind": "калькуляторная, порт в calc_service",
+      "ezfc_form_id": 34,
+      "calc_slug": "metal_pins",
+      "_price": "100",
+      "_regular_price": "100",
+      "yoast": {
+        "title": "Изготовление металлических значков с эмалями в {region_name_prepositional} %%sep%% %%sitename%%",
+        "metadesc": "Изготовление металлических значков с эмалями по индивидуальному эскизу по лучшей цене в России. Сроки от 40 дней. Доставка по России.",
+        "focuskw": "металлические значки"
+      },
+      "thumbnail_url": "https://insain.ru/wp-content/uploads/znachok_metallicheskij-shtampovka-emali-greatexpress.jpg",
+      "custom_tabs": {
+        "custom_tab_title1": "Требования к макету",
+        "custom_tab_content1": "<a href=\"https://insain.ru/wp-content/uploads/trebovaniya-k-maketu-znachki-metallicheskie.pdf\" target=\"\">Требования к макету (pdf)</a>"
+      },
+      "note": "форма 34 на старом JS, копия 113 принята; богатый post_content (h2), _price=100 → WC Offer 100 ₽ InStock (некорректный ориентир); вкладка «Требования к макету»",
+      "post_content": "Значки и медали изготовленные штамповкой или литьем с последующим нанесением мягких и твердых эмалей это наиболее красивый и эффектный вариант как для корпоративного стиля, так и для награждения по случаю юбилея, спортивного мероприятия и другого яркого события.\r\n<h2>Преимущества металлических значков</h2>\r\nМеталлические значки долговечны, прочны, эмали не выцветают.\r\n\r\nОни солидно выглядят, для металлической основы существует множество возможных <a href=\"/pokrytiya\">покрытий</a>:  золото, серебро, чернение и др.\r\n\r\nШирокий выбор <a href=\"/emali/\">эмалей</a> позволяет наносить изображения привлекающие внимание, а также в цветах корпоративной или государственной символики.\r\n\r\nЗначки могут иметь произвольную форму, сложный трёхмерный рельеф.\r\n\r\nМеталлические значки недороги при тиражах от 100 шт.\r\n<h2>Технологии изготовления металлических значков</h2>\r\nКомпания «Инсайн» применяет при изготовлении металлических значков, медалей, брелоков наиболее подходящие в каждом случае технологии.\r\n\r\nДля металлической основы используется штамповка или литьё. Базовый металл основы обычно латунь, сталь или сплав на основе цинка. Существует множество вариантов <a href=\"/pokrytiya/\">гальванического покрытия</a>, как традиционные золото, серебро, так и искусственно состаренные «античные» варианты, чернение и др. Поверхность полируется, либо подвергается пескоструйной обработке для придания шероховатости.\r\n\r\nЦветные элементы наносятся по технологии <a href=\"/emali/\">мягкой эмали</a> либо <a href=\"/emali/\">эпола</a>. Возможно использование <a href=\"/emali/\">полупрозрачных эмалей</a>, глянцевых и матовых <a href=\"/emali/\">эмалей</a>, заливки прозрачной эпоксидной смолой.\r\n\r\nВ некоторых случаях возможно нанесение сложных изображений (с градиентами, с очень мелкими элементами) офсетной или УФ-печатью, шелкографией.\r\n\r\nИзделие оборудуется различными видами <a href=\"/vidy-kreplenij-dlya-znachkov-i-medalej\">креплений</a>: цанга-бабочка, булавка, магнит, кольцо с цепочкой и др.\r\n<h2>Подготовка макета для изготовления металлических значков</h2>\r\nМакет для изготовления металлических значков предоставляется в векторном формате и должен соответствовать техническим требованиям для каждой из используемых технологий. Если Вы не уверены, что сможете подготовить макет самостоятельно, Вы можете заказать подготовку макета в компании «Инсайн».\r\n<h2>Стоимость изготовления металлических значков</h2>\r\nДля расчета стоимости изготовления металлических значков необходимо указать размеры, тираж, тип крепления и хотя бы приблизительный макет.\r\n\r\nПредварительный расчет можно сделать с помощью калькулятора на сайте, однако окончательную стоимость необходимо уточнять у менеджера, поскольку значок может иметь особенности, влияющие на сложность изготовления.\r\n\r\nВ стоимость металлического значка входит изготовление штамповочной или литейной формы. Формы используются для всего тиража, поэтому с увеличением количества значков их средняя цена снижается. Минимальная рекомендуемая партия металлических значков, брелоков, медалей - 100 шт. Срок хранения форм 2 года, в течение этого времени могут быть изготовлены дополнительные партии значков по сниженной цене\r\n<h2>Как заказать?</h2>\r\nЗаказать металлические значки в компании \"Инсайн\" вы можете через запрос на электронную почту, форму на сайте, либо позвонив по указанным на сайте телефонам.",
+      "post_excerpt": ""
+    },
+    {
+      "id": 4818,
+      "sku": "INS1555",
+      "post_title": "Значки закатные круглые",
+      "url": "https://insain.ru/catalog/znachki-zakatnye-kruglye/",
+      "kind": "калькуляторная, порт в calc_service",
+      "ezfc_form_id": 12,
+      "calc_slug": "button_pins",
+      "_price": "1",
+      "_regular_price": "1",
+      "yoast": {
+        "title": "Закатные значки на заказ в {region_name_prepositional} %%sep%% %%sitename%%",
+        "metadesc": "Закатные значки наиболее дешевый и быстрый вариант изготовления, размеры стандартные от 25мм до 78мм. Изготовление закатных значков в {region_name_prepositional} в сжатые сроки по отличной цене!",
+        "focuskw": "Значки закатные"
+      },
+      "thumbnail_url": "https://insain.ru/wp-content/uploads/znachok_zakatnoj-mes_urala.jpg",
+      "custom_tabs": {},
+      "note": "форма 12 на старом JS, копия 101 принята; post_content с h3/списками, _price=1 (заглушка) → WC Offer 1 ₽",
+      "post_content": "Закатные значки - самый распространенный и узнаваемый вид значков. Он недорогие, простые в изготовлении, но при этом обеспечивают значительное поле для индивидуализации. Подобные значки наиболее эффективны при проведении промо-акций, мероприятий, а также в случаях, когда в значке играет первостепенное значение именно графическое решение, а не форма.\r\n<h3>Технологии и материалы</h3>\r\nИспользуемые материалы:\r\n<ul>\r\n \t<li>жестяная/пластиковая основа,</li>\r\n \t<li>бумага с полноцветной печатью и ламинацией;</li>\r\n</ul>\r\nТехнология изготовления:\r\n<ol>\r\n \t<li>цифровая печать,</li>\r\n \t<li>ламинирование,</li>\r\n \t<li>вырубка,</li>\r\n \t<li>сборка значка;</li>\r\n</ol>\r\nВарианты креплений: булавка.\r\n\r\nОриентировочные технические параметры:\r\n\r\nДля изготовления значков используются стандартные основы следующих размеров:\r\n<ul>\r\n \t<li>25мм,</li>\r\n \t<li>38мм,</li>\r\n \t<li>56мм,</li>\r\n \t<li>78мм;</li>\r\n</ul>\r\nВ силу технических ограничений изготовление других размеров закатных значков невозможно, однако в нашем ассортименте существуют другие варианты значков, которые могут удовлетворить любые требования по их размерам и форме.\r\n<h3>Область применения</h3>\r\nЗакатные значки - это наиболее ходовые промо-сувениры. Подобные значки вы можете увидеть у школьников и студентов, на продавцах магазинов и кафе, в качестве раздаточного материала на различных мероприятиях. Благодаря большой площади нанесения эти яркие жетоны привлекают внимание и эффективно доносят изображенную на них информацию.\r\n<h3>Стоимость закатных значков</h3>\r\nЦена на закатные значки формируется в зависимости от выбранного диаметра и тиража.\r\n\r\nИзготовление значков - одно из приоритетных направлений нашей деятельности, которым фирма занимается практически с её основания.\r\n<h3>Как заказать?</h3>\r\nЗаказать закатные значки вы можете через запрос на электронную почту, чат на сайте, либо позвонив по указанным на сайте телефонам для первичной консультации.",
+      "post_excerpt": ""
+    },
+    {
+      "id": 4887,
+      "sku": "INS5724",
+      "post_title": "Магниты ПВХ",
+      "url": "https://insain.ru/catalog/magnity-pvh/",
+      "kind": "не-калькуляторная, без _price",
+      "ezfc_form_id": null,
+      "calc_slug": null,
+      "_price": null,
+      "_regular_price": null,
+      "yoast": {
+        "title": null,
+        "metadesc": null,
+        "focuskw": null
+      },
+      "thumbnail_url": "https://insain.ru/wp-content/uploads/magnit_pvh-yugra.jpg",
+      "custom_tabs": {},
+      "note": "пустой post_content; excerpt = [porto_block name=\"getprice\"] (кнопка «Узнать стоимость») — сохранить; нет WC Product; ориентир цены только от владельца (заблокировано: человек)",
+      "post_content": "",
+      "post_excerpt": "[porto_block name=\"getprice\"]"
+    },
+    {
+      "id": 5610,
+      "sku": "INS5832",
+      "post_title": "ШОКОЛАД 5 ГР. С ЛОГОТИПОМ",
+      "url": "https://insain.ru/catalog/shokolad-5-gr-s-logotipom/",
+      "kind": "не-калькуляторная, с _price",
+      "ezfc_form_id": null,
+      "calc_slug": null,
+      "_price": "35",
+      "_regular_price": "35",
+      "yoast": {
+        "title": null,
+        "metadesc": null,
+        "focuskw": null
+      },
+      "thumbnail_url": "https://insain.ru/wp-content/uploads/shokolad_5g_1.jpg",
+      "custom_tabs": {},
+      "note": "_price=35 → WC Offer 35 ₽; post_content пуст, всё описание в excerpt (plain text); цену 35 ₽ подтвердить у владельца как актуальную",
+      "post_content": "",
+      "post_excerpt": "Размер плитки 35х35х2 мм\r\n\r\nПредлагаем следующие виды шоколада:\r\n\r\n60% какао (темный) — по умолчанию\r\n42% какао (молочный) — под заказ от 5000 шт\r\nСрок хранения готовой продукции – 12 месяцев с даты упаковки. Температура хранения: 18+/- 2 С\r\n\r\nПроизводитель: Бельгийский Концерн BarryCollebaut\r\n\r\nЦена указана с учетом индивидуальной этикетки на шоколад, для иногородних заказчиков транспортные расходы рассчитываются отдельно\r\n\r\nСрок изготовления от 3 рабочих дней"
+    }
+  ]
+}

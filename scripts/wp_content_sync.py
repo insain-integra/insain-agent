@@ -28,9 +28,11 @@ PHP_APPLY_PATH = ROOT / "scripts" / "wp_content_apply.php"
 DEFAULT_SSH_HOST = "insain-prod"
 WP_PATH = "/var/www/insain.ru"
 YOAST_META_KEYS = ("_yoast_wpseo_title", "_yoast_wpseo_metadesc", "_yoast_wpseo_focuskw")
+PRODUCT_PRICE_META_KEYS = ("_insain_price_from", "_insain_price_to", "_insain_offer_count")
 
 SHORTCODE_START_RE = re.compile(r"\[(/?)((?:vc|porto)_[a-z0-9_]+)\b", re.IGNORECASE)
 SUPPLIER_SKU_RE = re.compile(r"^(?:prg|dbp)", re.IGNORECASE)
+PRICE_VALUE_RE = re.compile(r"^\d+(?:\.\d+)?$")
 
 
 def _stdout_utf8() -> None:
@@ -162,9 +164,22 @@ def _resolve_manifest_file(raw_path: str, base_dir: Path | None) -> Path:
     return (ROOT / p).resolve()
 
 
+def _normalize_price_value(raw: Any, field: str) -> str:
+    if isinstance(raw, bool):
+        raise ValueError(f"поле {field!r} должно быть положительным числом, получено: {raw!r}")
+    text = re.sub(r"\s+", "", str(raw)).replace(",", ".")
+    if not PRICE_VALUE_RE.match(text):
+        raise ValueError(f"поле {field!r} должно быть положительным числом, получено: {raw!r}")
+    val = float(text)
+    if val <= 0:
+        raise ValueError(f"поле {field!r} должно быть больше 0, получено: {raw!r}")
+    formatted = f"{val:.2f}".rstrip("0").rstrip(".")
+    return formatted
+
+
 def _normalize_meta_fields(src: dict[str, Any]) -> dict[str, str]:
     meta: dict[str, str] = {}
-    mapping = (
+    yoast_mapping = (
         ("title", "_yoast_wpseo_title"),
         ("_yoast_wpseo_title", "_yoast_wpseo_title"),
         ("metadesc", "_yoast_wpseo_metadesc"),
@@ -172,9 +187,32 @@ def _normalize_meta_fields(src: dict[str, Any]) -> dict[str, str]:
         ("focuskw", "_yoast_wpseo_focuskw"),
         ("_yoast_wpseo_focuskw", "_yoast_wpseo_focuskw"),
     )
-    for src_key, meta_key in mapping:
+    for src_key, meta_key in yoast_mapping:
         if src.get(src_key) is not None:
             meta[meta_key] = str(src[src_key])
+
+    price_mapping = (
+        ("price_from", "_insain_price_from"),
+        ("_insain_price_from", "_insain_price_from"),
+        ("price_to", "_insain_price_to"),
+        ("_insain_price_to", "_insain_price_to"),
+    )
+    for src_key, meta_key in price_mapping:
+        if src.get(src_key) is not None:
+            meta[meta_key] = _normalize_price_value(src[src_key], src_key)
+
+    for src_key in ("offer_count", "_insain_offer_count"):
+        if src.get(src_key) is not None:
+            meta["_insain_offer_count"] = str(_require_positive_int(src[src_key], src_key))
+
+    if "_insain_price_to" in meta:
+        if "_insain_price_from" not in meta:
+            raise ValueError("price_to нельзя указывать без price_from")
+        if float(meta["_insain_price_to"]) <= float(meta["_insain_price_from"]):
+            raise ValueError("price_to должен быть больше price_from")
+    if "_insain_offer_count" in meta and "_insain_price_to" not in meta:
+        raise ValueError("offer_count используется только вместе с price_from и price_to")
+
     return meta
 
 
@@ -302,6 +340,9 @@ def build_push_package(
     title: str | None = None,
     metadesc: str | None = None,
     focuskw: str | None = None,
+    price_from: str | float | int | None = None,
+    price_to: str | float | int | None = None,
+    offer_count: int | None = None,
     apply: bool = False,
     allow_supplier: bool = False,
     tag: str | None = None,
@@ -313,11 +354,20 @@ def build_push_package(
         op["excerpt"] = excerpt
     if post_title is not None:
         op["post_title"] = post_title
-    meta = _normalize_meta_fields({"title": title, "metadesc": metadesc, "focuskw": focuskw})
+    meta = _normalize_meta_fields(
+        {
+            "title": title,
+            "metadesc": metadesc,
+            "focuskw": focuskw,
+            "price_from": price_from,
+            "price_to": price_to,
+            "offer_count": offer_count,
+        }
+    )
     if meta:
         op["meta"] = meta
     if not any(k in op for k in ("content", "excerpt", "post_title", "meta")):
-        raise ValueError("нужно указать хотя бы одно поле для обновления (--file, --excerpt-file, --title, --metadesc, --focuskw, --post-title)")
+        raise ValueError("нужно указать хотя бы одно поле для обновления (--file, --excerpt-file, --title, --metadesc, --focuskw, --price-from, --post-title)")
     return {
         "schema_version": 1,
         "action": "apply_ops",
@@ -335,6 +385,9 @@ def build_replace_package(
     title: str | None = None,
     metadesc: str | None = None,
     focuskw: str | None = None,
+    price_from: str | float | int | None = None,
+    price_to: str | float | int | None = None,
+    offer_count: int | None = None,
     apply: bool = False,
     allow_supplier: bool = False,
     tag: str | None = None,
@@ -350,7 +403,16 @@ def build_replace_package(
         "post_id": _require_positive_int(post_id, "post_id"),
         "pairs": norm_pairs,
     }
-    meta = _normalize_meta_fields({"title": title, "metadesc": metadesc, "focuskw": focuskw})
+    meta = _normalize_meta_fields(
+        {
+            "title": title,
+            "metadesc": metadesc,
+            "focuskw": focuskw,
+            "price_from": price_from,
+            "price_to": price_to,
+            "offer_count": offer_count,
+        }
+    )
     if meta:
         op["meta"] = meta
     return {
@@ -522,6 +584,9 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--title", default=None, help="новый _yoast_wpseo_title")
     p_push.add_argument("--metadesc", default=None, help="новый _yoast_wpseo_metadesc")
     p_push.add_argument("--focuskw", default=None, help="новый _yoast_wpseo_focuskw")
+    p_push.add_argument("--price-from", default=None, help="ориентир цены «от» (_insain_price_from, RUB)")
+    p_push.add_argument("--price-to", default=None, help="верхний ориентир цены (_insain_price_to, RUB)")
+    p_push.add_argument("--offer-count", type=int, default=None, help="число вариантов для AggregateOffer")
     p_push.add_argument("--allow-supplier", action="store_true", help="разрешить правку товаров с SKU prg/dbp")
     p_push.add_argument("--tag", default=None, help="метка имени бэкапа")
     _add_common_flags(p_push)
@@ -532,6 +597,9 @@ def main(argv: list[str] | None = None) -> int:
     p_repl.add_argument("--title", default=None, help="новый _yoast_wpseo_title")
     p_repl.add_argument("--metadesc", default=None, help="новый _yoast_wpseo_metadesc")
     p_repl.add_argument("--focuskw", default=None, help="новый _yoast_wpseo_focuskw")
+    p_repl.add_argument("--price-from", default=None, help="ориентир цены «от» (_insain_price_from, RUB)")
+    p_repl.add_argument("--price-to", default=None, help="верхний ориентир цены (_insain_price_to, RUB)")
+    p_repl.add_argument("--offer-count", type=int, default=None, help="число вариантов для AggregateOffer")
     p_repl.add_argument("--allow-supplier", action="store_true", help="разрешить правку товаров с SKU prg/dbp")
     p_repl.add_argument("--tag", default=None, help="метка имени бэкапа")
     _add_common_flags(p_repl)
@@ -566,6 +634,9 @@ def main(argv: list[str] | None = None) -> int:
                 title=args.title,
                 metadesc=args.metadesc,
                 focuskw=args.focuskw,
+                price_from=args.price_from,
+                price_to=args.price_to,
+                offer_count=args.offer_count,
                 apply=bool(args.apply),
                 allow_supplier=bool(args.allow_supplier),
                 tag=args.tag,
@@ -578,6 +649,9 @@ def main(argv: list[str] | None = None) -> int:
                 title=args.title,
                 metadesc=args.metadesc,
                 focuskw=args.focuskw,
+                price_from=args.price_from,
+                price_to=args.price_to,
+                offer_count=args.offer_count,
                 apply=bool(args.apply),
                 allow_supplier=bool(args.allow_supplier),
                 tag=args.tag,

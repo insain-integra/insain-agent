@@ -163,6 +163,24 @@ function wp_content_yoast_keys() {
     return array('_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_focuskw');
 }
 
+function wp_content_product_meta_keys() {
+    return array('_insain_price_from', '_insain_price_to', '_insain_offer_count');
+}
+
+function wp_content_validate_price_meta($key, $val) {
+    $str = trim((string) $val);
+    if (!preg_match('/^\d+(?:\.\d+)?$/', $str) || (float) $str <= 0.0) {
+        wp_content_stop("некорректное значение {$key}: «{$val}» (ожидается положительное число)");
+    }
+}
+
+function wp_content_validate_offer_count_meta($key, $val) {
+    $str = trim((string) $val);
+    if (!preg_match('/^\d+$/', $str) || (int) $str <= 0) {
+        wp_content_stop("некорректное значение {$key}: «{$val}» (ожидается положительное целое)");
+    }
+}
+
 function wp_content_snapshot_meta($post_id, $keys) {
     $snap = array();
     foreach ($keys as $key) {
@@ -366,7 +384,20 @@ function wp_content_run_apply_ops($package) {
             }
 
             $meta_updates = isset($op['meta']) && is_array($op['meta']) ? $op['meta'] : array();
-            $meta_keys = array_values(array_unique(array_merge(wp_content_yoast_keys(), array_keys($meta_updates))));
+            foreach ($meta_updates as $mk => $mv) {
+                if (in_array($mk, wp_content_product_meta_keys(), true)) {
+                    if ($post->post_type !== 'product') {
+                        wp_content_stop("мета {$mk} допускается только для товаров product (post {$pid}: {$post->post_type})");
+                    }
+                    if ($mk === '_insain_offer_count') {
+                        wp_content_validate_offer_count_meta($mk, $mv);
+                    } else {
+                        wp_content_validate_price_meta($mk, $mv);
+                    }
+                }
+            }
+            $extra_keys = $post->post_type === 'product' ? wp_content_product_meta_keys() : array();
+            $meta_keys = array_values(array_unique(array_merge(wp_content_yoast_keys(), $extra_keys, array_keys($meta_updates))));
             $meta_before = wp_content_snapshot_meta($pid, $meta_keys);
 
             if (!isset($backup_posts[$pid])) {

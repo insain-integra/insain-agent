@@ -250,3 +250,61 @@ def test_php_apply_syntax_if_local_php_exists():
         pytest.skip("локальный php не установлен (синтаксис проверяется на VDS)")
     res = subprocess.run([php_bin, "-l", str(PHP_APPLY)], capture_output=True, text=True)
     assert res.returncode == 0, res.stderr + res.stdout
+
+
+def test_price_meta_fields_validation_and_packaging(tmp_path):
+    html_file = tmp_path / "product.html"
+    html_file.write_text("<h2>Характеристики</h2><table><tr><td>Цена</td><td>от 448 ₽</td></tr></table>", encoding="utf-8")
+
+    manifest = {
+        "schema_version": 1,
+        "tag": "ins-pilot",
+        "operations": [
+            {
+                "op": "push",
+                "post_id": 2586792,
+                "sku": "INS7277",
+                "url": "https://insain.ru/catalog/kalkulyator-pazlov/",
+                "file": "product.html",
+                "price_from": 448,
+            },
+            {
+                "op": "push",
+                "post_id": 3141,
+                "file": "product.html",
+                "price_from": "80.00",
+                "price_to": "355",
+                "offer_count": 4,
+            },
+        ],
+    }
+    pkg = sync.build_batch_package(manifest, base_dir=tmp_path, apply=True)
+    assert pkg["operations"][0]["meta"] == {"_insain_price_from": "448"}
+    assert pkg["operations"][1]["meta"] == {
+        "_insain_price_from": "80",
+        "_insain_price_to": "355",
+        "_insain_offer_count": "4",
+    }
+    assert not sync.package_has_yoast(pkg)
+    cmd, _ = sync.build_ssh_invocation(pkg, "<?php")
+    assert "wp yoast index" not in cmd[2]
+    assert "wp cache flush" in cmd[2]
+
+    for bad_price in ("TBD", "", "0", "-5", "abc", True):
+        with pytest.raises(ValueError, match="price_from"):
+            sync.validate_manifest(
+                {"operations": [{"op": "push", "post_id": 4887, "price_from": bad_price}]}
+            )
+
+    with pytest.raises(ValueError, match="без price_from"):
+        sync.validate_manifest(
+            {"operations": [{"op": "push", "post_id": 4887, "price_to": 200}]}
+        )
+
+    with pytest.raises(ValueError, match="больше price_from"):
+        sync.validate_manifest(
+            {"operations": [{"op": "push", "post_id": 4887, "price_from": 200, "price_to": 100}]}
+        )
+
+    push_pkg = sync.build_push_package(post_id=5610, price_from=35)
+    assert push_pkg["operations"][0]["meta"] == {"_insain_price_from": "35"}
