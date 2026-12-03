@@ -250,3 +250,7 @@
 - Из `ai-seo-faq-and-facts`: Упоминания `info@insain.ru` / `+7 904 ...` остаются на юридических страницах (`agreement` 2975, `payment` 3095, `usloviya-vozvrata-tovara` 5561) и в `woocommerce_tinkoff_settings` — вынесено в Не-scope.
 - Из `ai-seo-faq-and-facts`: Время WP на проде опережает реальное: `current_time("mysql", true)` = 22:31 при `date -u` 19:31, поэтому `wp_insert_post` без явной даты ставит `future` (так вышло с `/faq/`, исправлено явной `post_date_gmt`).
 - Из `site-content-speedup`: В `docs/vision.md` счётчик G2 всё ещё «0 из 4», хотя skill `site-page-seo` уже обкатан на 3 задачах (`ai-seo-h1-structure`, `ai-seo-rekvizity-geo`, `ai-seo-faq-and-facts`); обновить при ревизии `vision.md` владельцем.
+- Из `ai-seo-ins-products`: Дубли SKU у опубликованных `INS…`: `INS2932` (2586663, 5531), `INS2941` (2586724, 5553), `INS8859` (2195356, 4932), `INS8915` (2195343, 4931) — `sku` в `Product` не уникален; разобрать до массовой волны.
+- Из `ai-seo-ins-products`: `_price=1` (заглушка) у 22 калькуляторных карточек → WooCommerce публикует в JSON-LD `Offer` 1 ₽ `InStock`; закрывается mu-plugin для всех `INS…`, но в пилоте — только 4 карточки.
+- Из `ai-seo-ins-products`: У части карточек без Yoast `metadesc` (например `canvas`) Yoast отдаёт `description` из отрывка целиком (длинный текст с `&nbsp;`).
+- Из `ai-seo-ins-products`: Калькулятор для магнитов из мягкого ПВХ (карточка `4887`, `INS5724`): в `calc_service` нет калькулятора и расчёта цен — оформить отдельной задачей после пилота.

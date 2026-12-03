@@ -16,4 +16,4 @@
 
 ## Порядок
 
-`site-content-guardrails` (2026-11-16) и `site-content-speedup` (2026-12-03, `docs/history/log.md`) закрыты: ускорены тесты/чекеры, добавлен пакетный `wp_content_sync.py` и каркас `site-woo-product`. Дальше — задачи `todo/EPIC-ai-seo.md` (включая обкатку `site-woo-product` на `ai-seo-ins-products`) параллельно с G1 при отсутствии пересечений в `## Файлы`.
+`site-content-guardrails` (2026-11-16), `site-content-speedup` (2026-12-03) и пилот `ai-seo-ins-products` (2026-12-04, `docs/history/log.md`) закрыты: ускорены тесты/чекеры, добавлен пакетный `wp_content_sync.py`, skill `site-woo-product` обкатан на пилоте (4 карточки `INS…`) и снят со статуса «каркас». Дальше — массовая волна `INS…` и остальные задачи `todo/EPIC-ai-seo.md` параллельно с G1 при отсутствии пересечений в `## Файлы`.
