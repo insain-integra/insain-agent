@@ -1,9 +1,5 @@
 calcBadge option isAdhesiveLayer
-calcBadge option isMetalBlank
-calcBadge option isEpoxySticker
 calcBadge call calcManualRoll
-calcBadge call calcPolySticker
-calcBadge call calcSetSticker
 calcCalendarFlip option isLamination
 calcCanvas call calcBaguette
 calcBaguette module

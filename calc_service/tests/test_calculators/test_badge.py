@@ -612,3 +612,125 @@ def test_form31_js_keeps_form64_ids():
     assert "is_print: false" in text
     assert "is_print: true" in text
     assert "querySelector" not in text
+
+
+# ── Эталон дефолта формы 60 (CalcPolyPin) ────────────────────────────
+# Эталоны форм 31 и 64 выше не сдвигать.
+
+# JS, 04.12.2026 — дефолт формы 60: 100 шт, 50×50, сложность 1, PET07,
+# печать и смола, крепление Magnet4513, упаковка, режим 0.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"PET07",{"isAttachment":"Magnet4513","isPacking":"","isEpoxy":"","isPrint":"","isCutLaser":""},0]'
+# time_hours раннера 3.13; порт 3.14 — тот же зазор print_sheet, что у формы 31.
+REF_FORM60_DEFAULT = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "difficulty": 1.0,
+    "material_id": "PET07",
+    "is_print": True,
+    "color": "4+0",
+    "is_epoxy": True,
+    "is_packing": True,
+    "attachment_id": "Magnet4513",
+    "mode": 0,
+}
+EXPECTED_FORM60_DEFAULT = {
+    "cost": 10165,
+    "price": 19015.25,
+    "time_hours": 3.13,
+    "time_ready": 61.26,
+    "time_tol": 0.011,
+}
+
+# JS, 04.12.2026 — режимы 0, 1, 2 на дефолте формы 60.
+# На форме радио только 0 и 1. mode=2 time_hours раннер 5.53, порт 5.52.
+EXPECTED_FORM60_MODES = {
+    0: EXPECTED_FORM60_DEFAULT,
+    1: {"cost": 11719, "price": 21820.1, "time_hours": 4.07, "time_ready": 46.24, "time_tol": 0.001},
+    2: {"cost": 14532, "price": 27157.25, "time_hours": 5.53, "time_ready": 32.08, "time_tol": 0.011},
+}
+
+
+def test_form60_default(calc):
+    """JS, 04.12.2026: дефолт формы 60 сходится с раннером по cost/price/time_ready."""
+    r = calc.execute(REF_FORM60_DEFAULT)
+    _assert_form31(r, EXPECTED_FORM60_DEFAULT)
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form60_modes(calc, mode):
+    """JS, 04.12.2026: режимы 0/1/2 на дефолте формы 60. На форме радио только 0 и 1."""
+    r = calc.execute({**REF_FORM60_DEFAULT, "mode": mode})
+    _assert_form31(r, EXPECTED_FORM60_MODES[mode])
+
+
+# JS, 04.12.2026 — форма 60, материал MetalBlank, заготовка MetalPins13 (круг 13 мм),
+# стикер 50×50 сложности 1, крепление Magnet4513, упаковка, режим 0.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"MetalBlank",{"isMetalBlank":"MetalPins13","isEpoxySticker":{"size":[50,50],"difficulty":1,"materialID":"RaflatacMW"},"isAttachment":"Magnet4513","isPacking":""},0]'
+REF_FORM60_METAL = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "difficulty": 1.0,
+    "material_id": "MetalBlank",
+    "is_print": False,
+    "is_epoxy": False,
+    "metal_blank_id": "MetalPins13",
+    "is_epoxy_sticker": True,
+    "attachment_id": "Magnet4513",
+    "is_packing": True,
+    "mode": 0,
+}
+EXPECTED_FORM60_METAL = {
+    0: {"cost": 11412, "price": 22965.5, "time_hours": 2.94, "time_ready": 61.13, "time_tol": 0.001},
+    1: {"cost": 11861, "price": 23830.3, "time_hours": 3.22, "time_ready": 45.49, "time_tol": 0.001},
+    2: {"cost": 13038, "price": 26257.95, "time_hours": 3.85, "time_ready": 30.54, "time_tol": 0.001},
+}
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form60_metal_blank(calc, mode):
+    """JS, 04.12.2026: металлическая заготовка формы 60. Без порта тест падает."""
+    r = calc.execute({**REF_FORM60_METAL, "mode": mode})
+    _assert_form31(r, EXPECTED_FORM60_METAL[mode])
+    codes = {item["code"] for item in r["materials"]}
+    assert "MetalPins13" in codes
+
+
+# JS, 04.12.2026 — флаг 27×20, сложность стикера 1.5 с заготовки, не с поля формы (1).
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"MetalBlank",{"isMetalBlank":"MetalPinsFlag2720","isEpoxySticker":{"size":[50,50],"difficulty":1.5,"materialID":"RaflatacMW"},"isAttachment":"Magnet4513","isPacking":""},0]'
+EXPECTED_FORM60_METAL_FLAG = {
+    "cost": 13673,
+    "price": 27666.7,
+    "time_hours": 4.16,
+    "time_ready": 63.56,
+    "time_tol": 0.001,
+}
+
+
+def test_form60_metal_flag_difficulty(calc):
+    """JS, 04.12.2026: сложность стикера берётся с заготовки. Без неё time_hours остаётся 2.94."""
+    r = calc.execute({**REF_FORM60_METAL, "metal_blank_id": "MetalPinsFlag2720"})
+    _assert_form31(r, EXPECTED_FORM60_METAL_FLAG)
+
+
+def test_form60_js_keeps_other_forms():
+    """Форма 60 в том же badge.js: свои id, развилка по MetalBlank, блоки 31 и 64 на месте."""
+    js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
+    text = js_path.read_text(encoding="utf-8")
+    assert "function formHasMetalBlank" in text
+    assert "value === 'MetalBlank'" in text
+    assert "querySelector" not in text
+    start = text.index("/* form 60 */")
+    end = text.index("/* /form */", start)
+    block = text[start:end]
+    assert "insaincalc.calcApi('badge'" in text
+    assert "insaincalc.syncUrl(" in block
+    for el_id in (2444, 2440, 2464, 2441, 2442, 2445, 2460):
+        assert f"get_value_from({el_id}" in block
+    assert "metal_blank_id" in block
+    assert "is_epoxy_sticker" in block
+    assert "get_value_from(2566" not in block
+    assert "/* form 31 */" in text
+    assert "/* form 64 */" in text
+    assert "get_value_from(2566, true)[0]" in text

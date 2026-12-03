@@ -37,7 +37,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **23**. В работе/ревью: нет. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **23**. В работе/ревью: `form-poly-pin.md`. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-pins.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -48,7 +48,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 | `form-calendar-table.md` | заблокировано: ждёт todo/form-calendar-flip.md |
 | `form-magnet-poly.md` | черновик |
 | `form-pins.md` | заблокировано: ждёт todo/form-poly-pin.md |
-| `form-poly-pin.md` | черновик |
+| `form-poly-pin.md` | закрытие |
 | `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
 | `form-tabs-9may.md` | черновик |
 | `forms-batch-switch.md` | черновик |

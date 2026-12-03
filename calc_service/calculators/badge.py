@@ -3,21 +3,26 @@
 
 Мигрировано из js_legacy/calc/calcBadge.js.
 Поддерживает печать, лазерную резку и гравировку, УФ-печать,
-полимерную заливку смолой, крепление, карман для имени и упаковку.
+полимерную заливку смолой, металлическую заготовку со стикером,
+крепление, карман для имени и упаковку.
 
 Список «не перенесено» (scripts/js_port_gaps_allowed.txt):
-- опции: option_isAdhesiveLayer, option_isMetalBlank, option_isEpoxySticker;
-- вызовы: calcManualRoll, calcPolySticker, calcSetSticker.
+- опции: option_isAdhesiveLayer;
+- вызовы: calcManualRoll.
 """
 
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Mapping
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional
+
+import json5
 
 from calculators.base import BaseCalculator, ProductionMode, apply_mode_defects, parse_mode
 from calculators.print_sheet import PrintSheetCalculator
 from calculators.laser import LaserCalculator
+from calculators.poly_sticker import PolyStickerCalculator
 from calculators.uv_print import UVPrintCalculator
 from common.helpers import calc_weight
 from common.layout import layout_on_sheet
@@ -28,13 +33,40 @@ from common.process_tools import (
     calc_lamination_roll,
     calc_packing,
     calc_pocket,
+    calc_set_sticker,
 )
 from equipment import tools as tools_catalog
-from materials import get_material, hardsheet as hardsheet_catalog, sheet as sheet_catalog
+from materials import get_material, hardsheet as hardsheet_catalog, pins as pins_catalog, sheet as sheet_catalog
 
 DEFAULT_PRINT_MATERIAL = "RaflatacMW"
 DEFAULT_LAMINATION = "Laminat32G"
 SIZE_SHEET_BADGE = [320, 450]
+_PINS_PATH = Path(__file__).resolve().parent.parent / "data" / "materials" / "pins.json"
+_PIN_DIFFICULTY: Optional[Dict[str, float]] = None
+
+
+def _metal_blank_difficulty(code: str) -> float:
+    """Сложность стикера заготовки: Default группы MetalBlankPins, своё поле важнее."""
+    global _PIN_DIFFICULTY
+    if _PIN_DIFFICULTY is None:
+        raw = json5.loads(_PINS_PATH.read_text(encoding="utf-8"))
+        group = raw.get("MetalBlankPins") or {}
+        default_raw = (group.get("Default") or {}).get("difficulty", 1)
+        try:
+            default = float(default_raw)
+        except (TypeError, ValueError):
+            default = 1.0
+        found: Dict[str, float] = {}
+        for key, item in group.items():
+            if key == "Default" or not isinstance(item, dict):
+                continue
+            value = item.get("difficulty", default)
+            try:
+                found[key] = float(value)
+            except (TypeError, ValueError):
+                found[key] = default
+        _PIN_DIFFICULTY = found
+    return _PIN_DIFFICULTY.get(code, 1.0)
 
 
 def _ensure_size_mm(materials: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -79,6 +111,8 @@ class BadgeCalculator(BaseCalculator):
                 {"name": "is_grave_fill", "type": "array", "required": False, "title": "Область сплошной гравировки [w, h] (мм)"},
                 {"name": "is_grave_contur", "type": "array", "required": False, "title": "Область контурной гравировки [w, l] (мм)"},
                 {"name": "is_epoxy", "type": "boolean", "required": False, "default": False, "title": "Полимерная заливка смолой"},
+                {"name": "metal_blank_id", "type": "string", "required": False, "title": "Металлическая заготовка"},
+                {"name": "is_epoxy_sticker", "type": "boolean", "required": False, "default": False, "title": "Полимерный стикер на заготовку"},
                 {"name": "attachment_id", "type": "string", "required": False, "title": "Крепление"},
                 {"name": "pocket_id", "type": "string", "required": False, "title": "Карман (окошко для имени)"},
                 {"name": "is_pocket", "type": "boolean", "required": False, "default": False, "title": "Окошко для имени (Pocket)"},
@@ -92,7 +126,7 @@ class BadgeCalculator(BaseCalculator):
                 "processing": [
                     "is_print", "color", "is_uv_print",
                     "is_grave", "is_grave_fill", "is_grave_contur",
-                    "is_epoxy", "attachment_id", "pocket_id", "is_pocket",
+                    "is_epoxy", "metal_blank_id", "is_epoxy_sticker", "attachment_id", "pocket_id", "is_pocket",
                     "is_packing", "packing_id",
                 ],
                 "mode": ["mode"],
@@ -148,6 +182,12 @@ class BadgeCalculator(BaseCalculator):
                         "description": "Размер области контурной гравировки [w, l] в мм",
                     },
                     "is_epoxy": {"type": "boolean", "default": False, "description": "Полимерная заливка смолой"},
+                    "metal_blank_id": {"type": "string", "description": "Код металлической заготовки MetalBlankPins"},
+                    "is_epoxy_sticker": {
+                        "type": "boolean",
+                        "default": False,
+                        "description": "Полимерный стикер на заготовку",
+                    },
                     "attachment_id": {"type": "string", "description": "Код крепления"},
                     "pocket_id": {"type": "string", "description": "Код кармана (например, 'Pocket')"},
                     "is_pocket": {"type": "boolean", "default": False, "description": "Окошко для имени (Pocket)"},
@@ -186,11 +226,21 @@ class BadgeCalculator(BaseCalculator):
             is_packing = True
             packing_id = ""
         mode = parse_mode(params.get("mode"))
+        metal_blank_id = str(params.get("metal_blank_id") or "").strip()
+        is_metal_blank = bool(metal_blank_id)
+        raw_epoxy_sticker = params.get("is_epoxy_sticker")
+        is_epoxy_sticker = raw_epoxy_sticker not in (None, False, "", 0, "0")
 
-        if not material_id:
+        if is_metal_blank:
+            try:
+                blank = pins_catalog.get(metal_blank_id)
+            except KeyError as exc:
+                raise ValueError(f"Неизвестная металлическая заготовка: {metal_blank_id}") from exc
+        elif not material_id:
             raise ValueError("material_id обязателен")
-
-        material = hardsheet_catalog.get(material_id)
+        else:
+            blank = None
+            hardsheet_catalog.get(material_id)
 
         # Брак полимерной заливки увеличивает тираж для печати и лазерной резки/гравировки
         n_items = n
@@ -216,7 +266,7 @@ class BadgeCalculator(BaseCalculator):
 
         materials_out: List[Dict[str, Any]] = []
 
-        if is_print:
+        if is_print and not is_metal_blank:
             # Печать (без резки — no_cut)
             print_calc = PrintSheetCalculator()
             print_params = {
@@ -277,47 +327,54 @@ class BadgeCalculator(BaseCalculator):
         # Пустой isCutLaser в calcBadge.js ставит difficulty лазера в 1.
         # При печати сложность формы остаётся у смолы. Без печати (форма 64)
         # сложность по-прежнему множит периметр.
-        cut_difficulty = 1.0 if is_print else difficulty
-        laser_calc = LaserCalculator()
-        laser_params2: Dict[str, Any] = {
-            "quantity": n_items,
-            "width": size[0],
-            "height": size[1],
-            "material_id": material_id,
-            "is_cut_laser": {
-                "size_item": size[0] * size[1],
-                "density": 0,
-                "difficulty": cut_difficulty,
-                "len_cut": 0,
-            },
-            "mode": mode.value,
-        }
-        if isinstance(raw_grave, bool):
-            if raw_grave:
-                laser_params2["is_grave"] = 2
+        # Металлическая заготовка в JS не режется, пока нет isCutLaser или isGrave.
+        cost_laser2 = 0.0
+        price_laser2 = 0.0
+        time_laser2 = 0.0
+        time_ready_laser2 = 0.0
+        weight_laser2 = 0.0
+        if not is_metal_blank:
+            cut_difficulty = 1.0 if is_print else difficulty
+            laser_calc = LaserCalculator()
+            laser_params2: Dict[str, Any] = {
+                "quantity": n_items,
+                "width": size[0],
+                "height": size[1],
+                "material_id": material_id,
+                "is_cut_laser": {
+                    "size_item": size[0] * size[1],
+                    "density": 0,
+                    "difficulty": cut_difficulty,
+                    "len_cut": 0,
+                },
+                "mode": mode.value,
+            }
+            if isinstance(raw_grave, bool):
+                if raw_grave:
+                    laser_params2["is_grave"] = 2
+                    if is_grave_fill is not None:
+                        laser_params2["is_grave_fill"] = [float(x) for x in is_grave_fill]
+                    elif is_grave_contur is None:
+                        laser_params2["is_grave_fill"] = list(size)
+                    if is_grave_contur is not None:
+                        laser_params2["is_grave_contur"] = [float(x) for x in is_grave_contur]
+            elif raw_grave is not None and raw_grave != "":
+                laser_params2["is_grave"] = int(raw_grave)
                 if is_grave_fill is not None:
                     laser_params2["is_grave_fill"] = [float(x) for x in is_grave_fill]
-                elif is_grave_contur is None:
-                    laser_params2["is_grave_fill"] = list(size)
                 if is_grave_contur is not None:
                     laser_params2["is_grave_contur"] = [float(x) for x in is_grave_contur]
-        elif raw_grave is not None and raw_grave != "":
-            laser_params2["is_grave"] = int(raw_grave)
-            if is_grave_fill is not None:
-                laser_params2["is_grave_fill"] = [float(x) for x in is_grave_fill]
-            if is_grave_contur is not None:
-                laser_params2["is_grave_contur"] = [float(x) for x in is_grave_contur]
 
-        if is_print:
-            laser_params2["material_mode"] = "noMaterial"
-        laser_result2 = laser_calc.calculate(laser_params2)
-        cost_laser2 = float(laser_result2.get("cost", 0))
-        price_laser2 = float(laser_result2.get("price", 0))
-        time_laser2 = float(laser_result2.get("time_hours", 0))
-        time_ready_laser2 = float(laser_result2.get("time_ready", 0))
-        weight_laser2 = float(laser_result2.get("weight_kg", 0))
-        if not is_print:
-            materials_out.extend(laser_result2.get("materials") or [])
+            if is_print:
+                laser_params2["material_mode"] = "noMaterial"
+            laser_result2 = laser_calc.calculate(laser_params2)
+            cost_laser2 = float(laser_result2.get("cost", 0))
+            price_laser2 = float(laser_result2.get("price", 0))
+            time_laser2 = float(laser_result2.get("time_hours", 0))
+            time_ready_laser2 = float(laser_result2.get("time_ready", 0))
+            weight_laser2 = float(laser_result2.get("weight_kg", 0))
+            if not is_print:
+                materials_out.extend(laser_result2.get("materials") or [])
 
         # УФ-печать (в JS calcBadge передаёт modeProduction = 1 прямо в аргументе,
         # поэтому УФ-печать и последующие шаги работают в стандартном режиме 1)
@@ -347,13 +404,13 @@ class BadgeCalculator(BaseCalculator):
             time_ready_uv = float(uv_result.get("time_ready", 0))
             materials_out.extend(uv_result.get("materials") or [])
 
-        # Полимерная заливка смолой
+        # Полимерная заливка смолой. В JS isEpoxySticker затирает costEpoxy.
         cost_epoxy = 0.0
         price_epoxy = 0.0
         time_epoxy = 0.0
         time_ready_epoxy = 0.0
         weight_epoxy = 0.0
-        if is_epoxy:
+        if is_epoxy and not is_epoxy_sticker:
             epoxy_result = calc_epoxy(n, size, difficulty, {"isLayout": True}, post_uv_mode)
             cost_epoxy = epoxy_result.cost
             price_epoxy = epoxy_result.price
@@ -361,6 +418,68 @@ class BadgeCalculator(BaseCalculator):
             time_ready_epoxy = epoxy_result.time_ready
             weight_epoxy = epoxy_result.weight_kg
             materials_out.extend(epoxy_result.materials)
+
+        # Металлическая заготовка. JS пишет cost и price, вес в result.weight не кладёт.
+        cost_blank = 0.0
+        price_blank = 0.0
+        if is_metal_blank:
+            cost_blank = float(blank.cost or 0) * n
+            price_blank = cost_blank * (1 + MARGIN_MATERIAL)
+            size_mm = [float(x) for x in blank.sizes[0]] if blank.sizes else None
+            materials_out.append({
+                "code": metal_blank_id,
+                "name": blank.description,
+                "title": blank.title,
+                "quantity": n,
+                "unit": "шт",
+                "size_mm": size_mm,
+            })
+
+        # Полимерный стикер на заготовку и его наклейка.
+        cost_set = 0.0
+        price_set = 0.0
+        time_set = 0.0
+        time_ready_set = 0.0
+        if is_epoxy_sticker:
+            sticker_w = float(size[0])
+            sticker_h = float(size[1])
+            sticker_diff = _metal_blank_difficulty(metal_blank_id) if is_metal_blank else difficulty
+            sticker_mat = DEFAULT_PRINT_MATERIAL
+            if isinstance(raw_epoxy_sticker, dict):
+                raw_size = raw_epoxy_sticker.get("size")
+                if isinstance(raw_size, (list, tuple)) and len(raw_size) >= 2:
+                    sticker_w = float(raw_size[0])
+                    sticker_h = float(raw_size[1])
+                if raw_epoxy_sticker.get("width") is not None:
+                    sticker_w = float(raw_epoxy_sticker["width"])
+                if raw_epoxy_sticker.get("height") is not None:
+                    sticker_h = float(raw_epoxy_sticker["height"])
+                if raw_epoxy_sticker.get("difficulty") is not None:
+                    sticker_diff = float(raw_epoxy_sticker["difficulty"])
+                mat = raw_epoxy_sticker.get("material_id") or raw_epoxy_sticker.get("materialID")
+                if mat:
+                    sticker_mat = str(mat)
+            poly = PolyStickerCalculator().calculate({
+                "quantity": n,
+                "width": sticker_w,
+                "height": sticker_h,
+                "difficulty": sticker_diff,
+                "material_id": sticker_mat,
+                "size_item": sticker_w,
+                "density": 0,
+                "mode": mode.value,
+            })
+            cost_epoxy = float(poly.get("cost", 0))
+            price_epoxy = float(poly.get("price", 0))
+            time_epoxy = float(poly.get("time_hours", 0))
+            time_ready_epoxy = float(poly.get("time_ready", 0))
+            weight_epoxy = float(poly.get("weight_kg", 0))
+            materials_out.extend(poly.get("materials") or [])
+            set_result = calc_set_sticker(n, [sticker_w, sticker_h], mode.value)
+            cost_set = set_result.cost
+            price_set = set_result.price
+            time_set = set_result.time_hours
+            time_ready_set = set_result.time_ready
 
         # Крепление
         cost_attach = 0.0
@@ -406,24 +525,27 @@ class BadgeCalculator(BaseCalculator):
         # Итог
         cost_total = (
             cost_print + cost_laser1 + cost_roll + cost_laser2
-            + cost_uv + cost_epoxy + cost_attach + cost_pocket + cost_pack
+            + cost_uv + cost_epoxy + cost_blank + cost_set
+            + cost_attach + cost_pocket + cost_pack
         )
         price_total = (
             price_print + price_laser1 + price_roll + price_laser2
-            + price_uv + price_epoxy + price_attach + price_pocket + price_pack
+            + price_uv + price_epoxy + price_blank + price_set
+            + price_attach + price_pocket + price_pack
         )
         margin_badge = get_margin("marginBadge")
         price_total = math.ceil(price_total * (1 + margin_badge))
 
         time_hours = (
             time_print + time_laser1 + time_roll + time_laser2
-            + time_uv + time_epoxy + time_attach + time_pocket + time_pack
+            + time_uv + time_epoxy + time_set
+            + time_attach + time_pocket + time_pack
         )
         time_hours = math.ceil(time_hours * 100) / 100.0
 
         time_ready_list = [
             time_ready_print, time_ready_laser1, time_ready_laser2,
-            time_ready_uv, time_ready_epoxy, time_ready_pocket,
+            time_ready_uv, time_ready_epoxy, time_ready_set, time_ready_pocket,
         ]
         base_ready = get_time_ready("baseTimeReady")
         idx = max(0, min(len(base_ready) - 1, mode.value))

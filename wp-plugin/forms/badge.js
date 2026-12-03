@@ -1,7 +1,26 @@
-// Две формы одного slug badge. Развилка по набору полей, не по id формы:
-// dpdMetallBlank есть у CalcPolyBadge (боевая 31 и её копия) и нет у формы 64.
+// Три формы одного slug badge. Развилка по набору полей, не по id формы.
+// У формы 60 в dpdMaterial есть option value MetalBlank, у формы 31 нет.
+// dpdMetallBlank есть у форм 60 и 31 и нет у формы 64.
 // Имена полей гравировки без фигурных скобок: ezFC ищет их во всём тексте,
 // на форме 31 этих полей нет и заменяет весь расчёт на return 0.
+function formHasMetalBlank(formId) {
+    var elId = ezfc_functions.get_element_id_by_name(formId, 'dpdMaterial');
+    var vars = (typeof ezfc_vars !== 'undefined' && ezfc_vars.element_vars)
+        ? ezfc_vars.element_vars[formId]
+        : null;
+    var el = (vars && elId != null) ? vars[elId] : null;
+    var options = el && el.options;
+    if (!options || !options.length) {
+        return false;
+    }
+    for (var i = 0; i < options.length; i++) {
+        if (options[i] && options[i].value === 'MetalBlank') {
+            return true;
+        }
+    }
+    return false;
+}
+var isPolyPin = formHasMetalBlank(__form_id__);
 var isPolyBadge = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdMetallBlank');
 
 function optionIndex(raw) {
@@ -11,7 +30,73 @@ function optionIndex(raw) {
     return raw[0];
 }
 
-if (isPolyBadge) {
+if (isPolyPin) {
+/* form 60 */
+// Форма 60 CalcPolyPin, элемент cjsCalc (2447). Id полей — боевой формы 60.
+// Пока материал не MetalBlank: печать, смола и пустой рез, как у формы 31.
+// MetalBlank: заготовка и полимерный стикер. Сложность стикера считает порт по pins.json.
+// dpdMetallBlank на других материалах в calcApi не уходит, только в URL.
+var qty = {{numN}};
+var width = Number(String({{numW}}).replace(',', '.')) || 0;
+var height = Number(String({{numH}}).replace(',', '.')) || 0;
+var materialId = ezfc_functions.get_value_from(2444, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(2444, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(2440, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2440, true, false, { return_value: 'index' }));
+var difficultyNum = Number(difficultyRaw);
+var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+var metalBlankId = ezfc_functions.get_value_from(2464, true)[0];
+var metalIndex = optionIndex(ezfc_functions.get_value_from(2464, true, false, { return_value: 'index' }));
+var hasPocket = ezfc_functions.get_value_from(2441, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(2442, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(2445, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2445, true, false, { return_value: 'index' }));
+// 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+// У формы 60 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(2460, true)[0];
+var modeNum = Number(modeRaw);
+var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+var isMetal = materialId === 'MetalBlank';
+
+insaincalc.syncUrl({
+    numN: qty,
+    numW: width,
+    numH: height,
+    dpdMaterial: materialIndex,
+    dpdDifficulty: difficultyIndex,
+    dpdMetallBlank: metalIndex,
+    chkPocket: hasPocket ? 0 : '',
+    chkPacking: isPacking ? 0 : '',
+    dpdAttachment: attachmentIndex,
+    rdoModeProduction: mode
+});
+
+var params = {
+    quantity: Number(qty) || 1,
+    width: width,
+    height: height,
+    difficulty: difficulty,
+    material_id: materialId,
+    is_print: !isMetal,
+    is_epoxy: !isMetal,
+    is_packing: isPacking,
+    mode: mode
+};
+if (!isMetal) {
+    params.color = '4+0';
+}
+if (isMetal) {
+    params.metal_blank_id = metalBlankId;
+    params.is_epoxy_sticker = true;
+}
+if (hasPocket) {
+    params.pocket_id = 'Pocket';
+}
+if (attachmentId && attachmentId !== 'No') {
+    params.attachment_id = attachmentId;
+}
+/* /form */
+} else if (isPolyBadge) {
 /* form 31 */
 // Форма 31 CalcPolyBadge, элемент cjsCalc (2576). Id полей — боевой формы 31.
 // Боевой cjsCalc всегда ставит isEpoxy, isPrint и пустой isCutLaser, пока материал не MetalBlank.
