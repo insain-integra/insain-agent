@@ -1,6 +1,6 @@
 # form-pins
 
-Статус: заблокировано: ждёт todo/form-poly-pin.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
