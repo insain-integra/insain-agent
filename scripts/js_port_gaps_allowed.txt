@@ -1,6 +1,5 @@
 calcBadge option isAdhesiveLayer
 calcBadge call calcManualRoll
-calcCalendarFlip option isLamination
 calcCanvas call calcBaguette
 calcBaguette module
 calcPlasticCards option isMagneticStripeHiCo

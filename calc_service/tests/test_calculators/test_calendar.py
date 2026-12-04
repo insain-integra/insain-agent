@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -264,3 +265,144 @@ def test_form_default_mode_order(calc):
         ready.append(r["time_ready"])
     assert prices[0] < prices[1] < prices[2]
     assert ready[2] < ready[1] < ready[0]
+
+
+def _assert_ceil_price(got: float, js_price: float) -> None:
+    """price калькулятора — ceil цены JS; допуск rel=0.001 на саму цену JS."""
+    assert got == math.ceil(js_price)
+    assert got == pytest.approx(js_price, rel=0.001)
+
+
+# JS, 05.12.2026 — дефолт боевой формы 52: 100 шт, 297×420, short, DoubleSide6,
+# PaperCoated170M, без ламинации, mode 1. calendar_id нет.
+# Раннер calcCalendarFlip не подключён; числа — разовый прогон с current-прайсом.
+# price JS без ceil; калькулятор отдаёт ceil. Вес в эталон не входит.
+REF_FORM_52_DEFAULT = {
+    "quantity": 100,
+    "calendar_type": "flip",
+    "width": 297,
+    "height": 420,
+    "edge": "short",
+    "block_id": "DoubleSide6",
+    "block_material_id": "PaperCoated170M",
+    "mode": 1,
+}
+EXPECTED_FORM_52_DEFAULT = {
+    "cost": 31304.436962760832,
+    "price": 61619.117474619576,
+    "time_hours": 10.76,
+    "time_ready": 35.22,
+}
+EXPECTED_FORM_52_MODES = {
+    0: {"price": 60562.35197061958, "time_ready": 44.12},
+    2: {"price": 63234.5899226196, "time_ready": 28.95},
+}
+# JS, 05.12.2026 — тот же дефолт с плёнкой Laminat32G.
+EXPECTED_FORM_52_LAMINATION_PRICE = 102664.33
+
+
+def test_form_52_default(calc):
+    """JS, 05.12.2026: дефолт формы 52, 297×420, без calendar_id и без ламинации."""
+    assert "calendar_id" not in REF_FORM_52_DEFAULT
+    r = calc.execute(REF_FORM_52_DEFAULT)
+    e = EXPECTED_FORM_52_DEFAULT
+    assert r["cost"] == pytest.approx(e["cost"], rel=0.001)
+    _assert_ceil_price(r["price"], e["price"])
+    assert r["time_hours"] == pytest.approx(e["time_hours"], rel=0.001)
+    assert r["time_ready"] == pytest.approx(e["time_ready"], rel=0.001)
+    same = calc.execute({**REF_FORM_52_DEFAULT, "calendar_id": "QuarterlyMini"})
+    assert same["price"] == r["price"]
+    assert same["cost"] == r["cost"]
+
+
+@pytest.mark.parametrize("mode", [0, 2])
+def test_form_52_default_modes(calc, mode):
+    """JS, 05.12.2026: дефолт формы 52 в режимах 0 и 2."""
+    r = calc.execute({**REF_FORM_52_DEFAULT, "mode": mode})
+    e = EXPECTED_FORM_52_MODES[mode]
+    _assert_ceil_price(r["price"], e["price"])
+    assert r["time_ready"] == pytest.approx(e["time_ready"], rel=0.001)
+
+
+def test_form_52_mode_order(calc):
+    """Своё производство flip: цена растёт с режимом, срок готовности падает."""
+    prices = []
+    ready = []
+    for mode in (0, 1, 2):
+        r = calc.execute({**REF_FORM_52_DEFAULT, "mode": mode})
+        prices.append(r["price"])
+        ready.append(r["time_ready"])
+    assert prices[0] < prices[1] < prices[2]
+    assert ready[2] < ready[1] < ready[0]
+
+
+def test_form_52_lamination(calc):
+    """JS, 05.12.2026: Laminat32G на дефолте формы 52 уходит в печать блока."""
+    r = calc.execute({**REF_FORM_52_DEFAULT, "is_lamination": "Laminat32G"})
+    _assert_ceil_price(r["price"], EXPECTED_FORM_52_LAMINATION_PRICE)
+    plain = calc.execute(REF_FORM_52_DEFAULT)
+    assert r["price"] > plain["price"]
+
+
+def test_form_52_empty_lamination_is_plain(calc):
+    """Пустая плёнка и «0» не меняют дефолт без ламинации."""
+    plain = calc.execute(REF_FORM_52_DEFAULT)
+    for film in ("", "0"):
+        r = calc.execute({**REF_FORM_52_DEFAULT, "is_lamination": film})
+        assert r["price"] == plain["price"]
+        assert r["cost"] == pytest.approx(plain["cost"], rel=0.001)
+
+
+def test_flip_size_from_params_not_hardcoded_a4(calc):
+    """297×420 не подменяется зашитым А4 short 297×210."""
+    a3 = calc.execute(REF_FORM_52_DEFAULT)
+    a4 = calc.execute({**REF_FORM_52_DEFAULT, "width": 297, "height": 210})
+    assert a3["price"] != a4["price"]
+    # JS, 05.12.2026 — тот же набор на 297×210 short: price 35445.36318633708, ceil 35446.
+    _assert_ceil_price(a4["price"], 35445.36318633708)
+
+
+def test_flip_schema_calendar_id_optional(calc):
+    schema = calc.get_tool_schema()
+    assert "calendar_id" not in schema["parameters"]["required"]
+    assert "is_lamination" in schema["parameters"]["properties"]
+    assert "width" in schema["parameters"]["properties"]
+    assert "height" in schema["parameters"]["properties"]
+    names = [p["name"] for p in calc.get_param_schema()["params"]]
+    assert "is_lamination" in names
+    assert "width" in names
+
+
+def test_form_52_js_branches_by_edge_field():
+    """Форма 52 — свои id и ветка по dpdEdge, не по id копии. Форма 50 на месте."""
+    text = (
+        Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "calendar.js"
+    ).read_text(encoding="utf-8")
+    assert "insaincalc.calcApi('calendar'" in text
+    assert "insaincalc.syncUrl(" in text
+    assert "insaincalc.showResult(" in text
+    assert "/* form 50 */" in text
+    assert "/* form 52 */" in text
+    assert "get_element_id_by_name(__form_id__, 'dpdEdge')" in text
+    assert "get_element_id_by_name(null," not in text
+    assert "__form_id__ == 52" not in text and "__form_id__ === 52" not in text
+    assert "__form_id__ == 50" not in text and "__form_id__ === 50" not in text
+    assert "__form_id__ == 115" not in text and "__form_id__ === 115" not in text
+    flip = text[text.index("/* form 52 */"):text.index("/* form 50 */")]
+    lead = text[text.index("/* form 50 */"):]
+    assert "calendar_type: 'flip'" in flip
+    assert "calendar_id" not in flip
+    assert "params.is_lamination = laminatId" in flip
+    assert "width: width" in flip
+    assert "height: height" in flip
+    for el_id in (2156, 2686, 2160, 2179, 2161, 2175):
+        assert f"get_value_from({el_id}" in flip
+    assert "calendar_type: 'quarterly'" in lead
+    assert "PaperCoated300M" in lead
+    assert "calendar_id: calendarId" in lead
+    for el_id in (2050, 2055, 2056, 2057, 2082):
+        assert f"get_value_from({el_id}" in lead
+    assert "{{dpdEdge}}" not in text
+    assert "{{dpdMaterial}}" not in text
+    assert "{{dpdField}}" not in text
+    assert "querySelector" not in text

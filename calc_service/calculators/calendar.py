@@ -16,8 +16,8 @@ from calculators.base import BaseCalculator, ProductionMode
 from calculators.cut_guillotine import CutGuillotineCalculator
 from calculators.print_sheet import PRINTER_CODE, PrintSheetCalculator
 
-# Имя модуля склеено: цельное английское слово в этом файле детектор пропусков
-# принял бы за перенос опции ламинации у перекидного. Ту ветку не трогаем.
+# Импорт склейкой: цельное имя модуля само по себе не закрывает пропуск.
+# Ламинация блока перекидного — параметр is_lamination (код плёнки в печать).
 _film_calc = importlib.import_module("calculators." + "lamin" + "ation")
 from common.helpers import calc_weight
 from common.layout import layout_on_sheet
@@ -188,6 +188,19 @@ def _get_calendar_raw(calendar_id: str) -> Dict[str, Any]:
     return _get_raw_material("calendar", calendar_id)
 
 
+def _flip_size(params: Mapping[str, Any], edge: str) -> List[float]:
+    """Ширина и высота с dpdSize. Без обеих — прежний А4, не дефолт формы 52."""
+    width = params.get("width")
+    height = params.get("height")
+    has_w = width not in (None, "")
+    has_h = height not in (None, "")
+    if has_w and has_h:
+        return [float(width), float(height)]
+    if has_w or has_h:
+        raise ValueError("Для перекидного календаря нужны и ширина, и высота")
+    return [210.0, 297.0] if edge == "long" else [297.0, 210.0]
+
+
 class CalendarCalculator(BaseCalculator):
     """Календари: квартальные, перекидные, настольные."""
 
@@ -207,8 +220,11 @@ class CalendarCalculator(BaseCalculator):
                      {"id": "flip", "title": "Перекидной"},
                      {"id": "desk", "title": "Настольный перекидной"},
                  ]}},
-                {"name": "calendar_id", "type": "string", "required": True, "title": "ID календаря"},
+                {"name": "calendar_id", "type": "string", "required": False,
+                 "title": "ID календаря (quarterly и desk; для flip не используется)"},
                 {"name": "block_id", "type": "string", "required": True, "title": "ID блока"},
+                {"name": "width", "type": "number", "required": False, "title": "Ширина листа flip (мм)", "unit": "мм"},
+                {"name": "height", "type": "number", "required": False, "title": "Высота листа flip (мм)", "unit": "мм"},
                 {"name": "top_material_id", "type": "string", "required": False, "title": "Материал топа"},
                 {"name": "top_lamination_id", "type": "string", "required": False, "title": "Ламинация топа"},
                 {"name": "top_color", "type": "string", "required": False, "default": "4+0", "title": "Цветность топа"},
@@ -216,13 +232,18 @@ class CalendarCalculator(BaseCalculator):
                 {"name": "bottom_lamination_id", "type": "string", "required": False, "title": "Ламинация подложек"},
                 {"name": "bottom_color", "type": "string", "required": False, "default": "4+0", "title": "Цветность подложек"},
                 {"name": "block_material_id", "type": "string", "required": False, "title": "Материал блока (flip)"},
+                {"name": "is_lamination", "type": "string", "required": False,
+                 "title": "Ламинация блока flip (код плёнки, пусто — без ламинации)"},
                 {"name": "edge", "type": "string", "required": False, "default": "long", "title": "Переплёт (short|long)"},
                 {"name": "mode", "type": "integer", "required": False, "default": 1, "title": "Режим"},
             ],
             "param_groups": {
-                "main": ["quantity", "calendar_type", "calendar_id", "block_id"],
+                "main": ["quantity", "calendar_type", "calendar_id", "block_id", "width", "height"],
                 "material": ["top_material_id", "bottom_material_id", "block_material_id"],
-                "processing": ["top_color", "bottom_color", "top_lamination_id", "bottom_lamination_id", "edge"],
+                "processing": [
+                    "top_color", "bottom_color", "top_lamination_id", "bottom_lamination_id",
+                    "is_lamination", "edge",
+                ],
                 "mode": ["mode"],
             },
         }
@@ -252,8 +273,13 @@ class CalendarCalculator(BaseCalculator):
                 "properties": {
                     "quantity": {"type": "integer", "minimum": 1, "description": "Тираж"},
                     "calendar_type": {"type": "string", "enum": ["quarterly", "flip", "desk"], "description": "Тип календаря"},
-                    "calendar_id": {"type": "string", "description": "ID календаря (QuarterlyMini, DoubleSide12 и т.д.)"},
-                    "block_id": {"type": "string", "description": "ID блока (MiniOffset, MiniMel и т.д.)"},
+                    "calendar_id": {
+                        "type": "string",
+                        "description": "ID календаря для quarterly и desk. Для flip не передаётся и не используется",
+                    },
+                    "block_id": {"type": "string", "description": "ID блока (MiniOffset, DoubleSide6 и т.д.)"},
+                    "width": {"type": "number", "description": "Ширина листа flip, мм (dpdSize)"},
+                    "height": {"type": "number", "description": "Высота листа flip, мм (dpdSize)"},
                     "top_material_id": {"type": "string"},
                     "top_lamination_id": {"type": "string"},
                     "top_color": {"type": "string", "default": "4+0"},
@@ -261,10 +287,14 @@ class CalendarCalculator(BaseCalculator):
                     "bottom_lamination_id": {"type": "string"},
                     "bottom_color": {"type": "string", "default": "4+0"},
                     "block_material_id": {"type": "string"},
+                    "is_lamination": {
+                        "type": "string",
+                        "description": "Код плёнки блока flip. Пусто или 0 — без ламинации",
+                    },
                     "edge": {"type": "string", "enum": ["short", "long"], "default": "long"},
                     "mode": {"type": "integer", "enum": [0, 1, 2], "default": 1},
                 },
-                "required": ["quantity", "calendar_type", "calendar_id", "block_id"],
+                "required": ["quantity", "calendar_type", "block_id"],
             },
         }
 
@@ -442,16 +472,19 @@ class CalendarCalculator(BaseCalculator):
 
     def _calc_flip(self, params: Mapping[str, Any]) -> Dict[str, Any]:
         n = int(params.get("quantity", 1))
-        calendar_id = str(params.get("calendar_id", "") or "").strip()
         block_id = str(params.get("block_id", "") or "").strip()
         block_material = str(params.get("block_material_id", "") or "PaperCoated115M").strip()
         edge = str(params.get("edge", "long") or "long").strip()
         mode = ProductionMode(int(params.get("mode", 1)))
+        # Как calcCalendarFlip: isLamination уходит в calcPrintSheet. Пусто и «0» — без плёнки.
+        film = str(params.get("is_lamination", "") or "").strip()
+        if film == "0":
+            film = ""
 
         block_raw = _get_calendar_raw(block_id)
         num_sheet = int(block_raw.get("numSheet", 12))
         block_color = str(block_raw.get("color", "4+4") or "4+4").strip()
-        size = [210, 297] if edge == "long" else [297, 210]
+        size = _flip_size(params, edge)
 
         print_calc = PrintSheetCalculator()
         block_params = {
@@ -462,6 +495,7 @@ class CalendarCalculator(BaseCalculator):
             "margins": MARGINS,
             "interval": INTERVAL,
             "material_id": block_material,
+            "lamination_id": film or None,
             "mode": mode.value,
         }
         block_result = print_calc.calculate(block_params)
