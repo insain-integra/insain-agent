@@ -930,3 +930,190 @@ def test_form61_js_keeps_other_forms():
     assert "/* form 60 */" in text
     assert "/* form 31 */" in text
     assert "/* form 64 */" in text
+
+
+# ── Эталон дефолта формы 84 (CalcBadgeLamination) ────────────────────
+# Эталоны форм 31, 60, 61 и 64 выше не сдвигать.
+
+# JS, 05.12.2026 — дефолт формы 84: 100 шт, 50×50, сложность 1, PET07,
+# печать с ламинацией, крепление Magnet4513, без кармана и упаковки, режим 0.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"PET07",{"isAttachment":"Magnet4513","isPrint":"","isCutLaser":""},0]'
+# time_hours раннера 0.72; порт 0.73 — тот же зазор print_sheet на mode=0, что у формы 31.
+# price раннера 9604.8, порт 9606 — внутри rel 0.001, showResult округляет оба в 9700.
+REF_FORM84_DEFAULT = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "difficulty": 1.0,
+    "material_id": "PET07",
+    "is_print": True,
+    "color": "4+0",
+    "is_packing": False,
+    "attachment_id": "Magnet4513",
+    "mode": 0,
+}
+EXPECTED_FORM84_DEFAULT = {
+    "cost": 5101,
+    "price": 9604.8,
+    "time_hours": 0.72,
+    "time_ready": 40.95,
+    "time_tol": 0.011,
+}
+
+# JS, 05.12.2026 — режимы 0, 1, 2 на дефолте формы 84.
+# На форме радио только 0 и 1. mode=1 и mode=2 time_hours совпадают с раннером.
+EXPECTED_FORM84_MODES = {
+    0: EXPECTED_FORM84_DEFAULT,
+    1: {
+        "cost": 6444,
+        "price": 12020.95,
+        "time_hours": 1.52,
+        "time_ready": 17.95,
+        "time_tol": 0.001,
+    },
+    2: {
+        "cost": 7861,
+        "price": 14753.35,
+        "time_hours": 2.37,
+        "time_ready": 11.01,
+        "time_tol": 0.001,
+    },
+}
+
+
+def _assert_form84(result: dict, expected: dict) -> None:
+    """cost, price и time_ready — раннер (rel 0.001). time_hours — с зазором print_sheet на mode=0."""
+    assert _cmp(result["cost"], expected["cost"], 0.001)
+    assert _cmp(result["price"], expected["price"], 0.001)
+    assert _cmp(result["time_ready"], expected["time_ready"], 0.001)
+    assert abs(result["time_hours"] - expected["time_hours"]) <= expected.get("time_tol", 0.011)
+
+
+def test_form84_default(calc):
+    """JS, 05.12.2026: дефолт формы 84 CalcBadgeLamination сходится с раннером."""
+    r = calc.execute(REF_FORM84_DEFAULT)
+    _assert_form84(r, EXPECTED_FORM84_DEFAULT)
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form84_modes(calc, mode):
+    """JS, 05.12.2026: режимы 0/1/2 на дефолте формы 84. На форме радио только 0 и 1."""
+    r = calc.execute({**REF_FORM84_DEFAULT, "mode": mode})
+    _assert_form84(r, EXPECTED_FORM84_MODES[mode])
+
+
+def test_form84_materials_size_mm(calc):
+    """Дефолт формы 84: состав, размеры и количества как у раннера."""
+    r = calc.execute(REF_FORM84_DEFAULT)
+    by_code = {m["code"]: m for m in r["materials"]}
+    assert set(by_code) == {"RaflatacMW", "Laminat32G", "PET07", "Magnet4513"}
+    assert by_code["RaflatacMW"]["size_mm"] == [320.0, 450.0]
+    assert by_code["RaflatacMW"]["quantity"] == 5
+    assert by_code["Laminat32G"]["size_mm"] == [330.0, 0.0]
+    assert by_code["Laminat32G"]["quantity"] == pytest.approx(3.384)
+    assert by_code["PET07"]["size_mm"] == [2050.0, 1250.0]
+    assert by_code["PET07"]["quantity"] == pytest.approx(0.25)
+    assert by_code["Magnet4513"]["size_mm"] == [45.0, 13.0]
+    assert by_code["Magnet4513"]["quantity"] == 100
+
+
+# JS, 05.12.2026 — матрица опций формы 84 (дефолт + одна опция, mode=0).
+# Чекбоксы оба, крепления все, сложность 1.3, материал — дефолт PET07 и PET10.
+# Сложность при печати без смолы цену не меняет.
+REF_FORM84_OPTIONS = [
+    (
+        "difficulty-1.3",
+        {"difficulty": 1.3},
+        {"cost": 5101, "price": 9604.8, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "material-PET10",
+        {"material_id": "PET10"},
+        {"cost": 5208, "price": 9789.95, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "pocket",
+        {"pocket_id": "Pocket"},
+        {"cost": 5976, "price": 11249.3, "time_hours": 0.97, "time_ready": 41.2},
+    ),
+    (
+        "packing",
+        {"is_packing": True},
+        {"cost": 5526, "price": 10390.25, "time_hours": 0.97, "time_ready": 41.2},
+    ),
+    (
+        "attachment-No",
+        {"attachment_id": ""},
+        {"cost": 1726, "price": 3187.8, "time_hours": 0.47, "time_ready": 40.7},
+    ),
+    (
+        "attachment-BC",
+        {"attachment_id": "BC"},
+        {"cost": 2501, "price": 4641.4, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "attachment-PinMetall20",
+        {"attachment_id": "PinMetall20"},
+        {"cost": 2401, "price": 4450.5, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "attachment-PinMetall25",
+        {"attachment_id": "PinMetall25"},
+        {"cost": 2501, "price": 4641.4, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "attachment-PinMetall30",
+        {"attachment_id": "PinMetall30"},
+        {"cost": 2601, "price": 4832.3, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "attachment-PinPlastic",
+        {"attachment_id": "PinPlastic"},
+        {"cost": 2901, "price": 5405, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+    (
+        "attachment-Magnet17",
+        {"attachment_id": "Magnet17"},
+        {"cost": 3601, "price": 6741.3, "time_hours": 0.72, "time_ready": 40.95},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "name, extra, expected",
+    REF_FORM84_OPTIONS,
+    ids=[row[0] for row in REF_FORM84_OPTIONS],
+)
+def test_form84_options(calc, name, extra, expected):
+    """JS, 05.12.2026: опции формы 84 сходятся с раннером по cost/price/time_ready."""
+    r = calc.execute({**REF_FORM84_DEFAULT, **extra})
+    _assert_form84(r, expected)
+
+
+def test_form84_js_keeps_other_forms():
+    """Форма 84 в том же badge.js: свои id, развилка до формы 61, блоки 60, 31, 61 и 64 на месте."""
+    js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
+    text = js_path.read_text(encoding="utf-8")
+    assert "function formHasMaterialOption" in text
+    assert "var isLamination = formHasMaterialOption(__form_id__, 'PET07')" in text
+    assert "chkUVPrint" in text
+    assert "querySelector" not in text
+    assert "{{numGraveW}}" not in text
+    start = text.index("/* form 84 */")
+    end = text.index("/* /form */", start)
+    block = text[start:end]
+    assert "insaincalc.calcApi('badge'" in text
+    assert "insaincalc.syncUrl(" in block
+    assert "insaincalc.showResult(" in text
+    for el_id in (3249, 3252, 3254, 3255, 3257, 3272):
+        assert f"get_value_from({el_id}" in block
+    assert "is_print: true" in block
+    assert "get_value_from(2468" not in block
+    assert "get_value_from(2566" not in block
+    assert "get_value_from(2444" not in block
+    assert "get_value_from(2598" not in block
+    assert text.index("/* form 84 */") < text.index("/* form 61 */")
+    assert "/* form 60 */" in text
+    assert "/* form 31 */" in text
+    assert "/* form 61 */" in text
+    assert "/* form 64 */" in text

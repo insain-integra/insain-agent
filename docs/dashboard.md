@@ -37,13 +37,13 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **21**. В работе/ревью: нет. Заблокировано: `form-calendar-table.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **21**. В работе/ревью: `form-badge-lamination.md`. Заблокировано: `form-calendar-table.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
 | `ezfc-options-source-reset.md` | черновик |
-| `form-badge-lamination.md` | черновик |
+| `form-badge-lamination.md` | закрытие |
 | `form-calendar-flip.md` | черновик |
 | `form-calendar-table.md` | заблокировано: ждёт todo/form-calendar-flip.md |
 | `form-magnet-poly.md` | черновик |

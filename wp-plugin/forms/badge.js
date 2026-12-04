@@ -1,8 +1,9 @@
-// Четыре формы одного slug badge. Развилка по набору полей, не по id формы.
+// Пять форм одного slug badge. Развилка по набору полей, не по id формы.
 // У формы 60 в dpdMaterial есть option value MetalBlank, у формы 31 нет.
-// dpdMetallBlank есть у форм 60 и 31 и нет у форм 61 и 64.
-// Форма 61 — после них: в dpdMaterial есть PET07. У формы 60 PET07 тоже есть,
-// но её забирает MetalBlank. У формы 64 PET07 нет.
+// dpdMetallBlank есть у форм 60 и 31 и нет у форм 61, 64 и 84.
+// Форма 84 — ламинация: в dpdMaterial есть PET07 и нет chkUVPrint.
+// Форма 61 — после неё: в dpdMaterial есть PET07 и есть chkUVPrint.
+// У формы 60 PET07 тоже есть, но её забирает MetalBlank. У формы 64 PET07 нет.
 // Имена полей гравировки без фигурных скобок: ezFC ищет их во всём тексте,
 // на форме 31 этих полей нет и заменяет весь расчёт на return 0.
 function formHasMetalBlank(formId) {
@@ -41,6 +42,8 @@ function formHasMaterialOption(formId, materialValue) {
 }
 var isPolyPin = formHasMetalBlank(__form_id__);
 var isPolyBadge = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdMetallBlank');
+var isLamination = formHasMaterialOption(__form_id__, 'PET07')
+    && !ezfc_functions.get_element_id_by_name(__form_id__, 'chkUVPrint');
 var isPins = formHasMaterialOption(__form_id__, 'PET07');
 
 function optionIndex(raw) {
@@ -164,6 +167,60 @@ var params = {
     is_print: true,
     color: '4+0',
     is_epoxy: true,
+    is_packing: isPacking,
+    mode: mode
+};
+if (hasPocket) {
+    params.pocket_id = 'Pocket';
+}
+if (attachmentId && attachmentId !== 'No') {
+    params.attachment_id = attachmentId;
+}
+/* /form */
+} else if (isLamination) {
+/* form 84 */
+// Форма 84 CalcBadgeLamination, элемент cjsCalc (3259). Id полей — боевой формы 84.
+// Боевой cjsCalc всегда ставит isPrint и пустой isCutLaser. Смолы и УФ нет.
+// Сложность уходит в API: при печати без смолы цену не меняет.
+// У формы 84 в радио только 0 и 1.
+var qty = {{numN}};
+var width = Number(String({{numW}}).replace(',', '.')) || 0;
+var height = Number(String({{numH}}).replace(',', '.')) || 0;
+var materialId = ezfc_functions.get_value_from(3249, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(3249, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(3252, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(3252, true, false, { return_value: 'index' }));
+var difficultyNum = Number(difficultyRaw);
+var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+var hasPocket = ezfc_functions.get_value_from(3254, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(3255, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(3257, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(3257, true, false, { return_value: 'index' }));
+// 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+var modeRaw = ezfc_functions.get_value_from(3272, true)[0];
+var modeNum = Number(modeRaw);
+var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+insaincalc.syncUrl({
+    numN: qty,
+    numW: width,
+    numH: height,
+    dpdMaterial: materialIndex,
+    dpdDifficulty: difficultyIndex,
+    chkPocket: hasPocket ? 0 : '',
+    chkPacking: isPacking ? 0 : '',
+    dpdAttachment: attachmentIndex,
+    rdoModeProduction: mode
+});
+
+var params = {
+    quantity: Number(qty) || 1,
+    width: width,
+    height: height,
+    difficulty: difficulty,
+    material_id: materialId,
+    is_print: true,
+    color: '4+0',
     is_packing: isPacking,
     mode: mode
 };
