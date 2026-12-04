@@ -1,6 +1,6 @@
 # form-badge-lamination
 
-Статус: заблокировано: ждёт todo/form-pins.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto

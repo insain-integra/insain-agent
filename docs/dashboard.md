@@ -2,7 +2,7 @@
 
 # Дашборд insain.ru
 
-Состояние на последнюю запись журнала: **04.12.2026**.
+Состояние на последнюю запись журнала: **05.12.2026**.
 
 Собрано из `docs/vision.md`, `todo/`, `docs/site/forms.md`, `docs/history/log.md`. Обновляет
 `python scripts/dev.py dashboard` и `python scripts/dev.py close <задача>`.
@@ -37,17 +37,16 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **22**. В работе/ревью: `form-pins.md`. Заблокировано: `form-badge-lamination.md`, `form-calendar-table.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **21**. В работе/ревью: нет. Заблокировано: `form-calendar-table.md`, `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
 | `ezfc-options-source-reset.md` | черновик |
-| `form-badge-lamination.md` | заблокировано: ждёт todo/form-pins.md |
+| `form-badge-lamination.md` | черновик |
 | `form-calendar-flip.md` | черновик |
 | `form-calendar-table.md` | заблокировано: ждёт todo/form-calendar-flip.md |
 | `form-magnet-poly.md` | черновик |
-| `form-pins.md` | закрытие |
 | `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
 | `form-tabs-9may.md` | черновик |
 | `forms-batch-switch.md` | черновик |
@@ -72,8 +71,8 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Журнал (последние 5)
 
+- 2026-12-05 — form-pins
 - 2026-12-04 — form-poly-pin
 - 2026-12-04 — ai-seo-ins-products
 - 2026-12-03 — site-content-speedup
 - 2026-12-03 — ai-seo-faq-and-facts
-- 2026-12-01 — ai-seo-rekvizity-geo
