@@ -265,3 +265,7 @@
 - Из `form-pins`: `wp litespeed-purge all` вернул `Error: Something went wrong! Got 400`. `wp cache flush` — Success. Превью отдало новый JS.
 - Из `form-badge-lamination`: `time_hours` на mode=0 у формы 84 на 0.01 выше раннера: тот же зазор `PrintSheetCalculator`, что уже принят у формы 31. Цена и `time_ready` внутри rel 0.001. `badge.py` не менялся.
 - Из `form-badge-lamination`: Консоль превью копии: `TypeError` в `insainParse/scrtp.js` (`options` / `querySelector` на null). Ошибок `insaincalc` и `ezfc` нет, цену копии не сдвинуло.
+- Из `form-calendar-flip`: `scripts/run_js_calc.mjs` не грузит `calcCalendar.js` и `js_legacy/material/calendar.json`. Дописка раннера — в «Результат», файл не менялся.
+- Из `form-calendar-flip`: На А4 short (то, что порт уже считает) cost совпал с JS, вес нет: JS 9.134 кг, Python 8.16 кг. Цена дефолта А3 из-за этого не расходилась.
+- Из `form-calendar-flip`: У боевой формы 52 поля `GET` пустые, у `rdoModeProduction` сейчас `GET_check=index`. Это шаг копии, не этой сессии.
+- Из `form-calendar-flip`: Боевой HTML https://insain.ru/catalog/kalkulyator-perekidnyh-kalendarej/ содержит `calcCalendarFlip`, `calcApi` нет. Страницу не переключал.

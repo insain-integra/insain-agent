@@ -1,6 +1,6 @@
 # form-calendar-table
 
-Статус: заблокировано: ждёт todo/form-calendar-flip.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -73,6 +73,7 @@ Site ops: Grok 4.7
 
 27.11.2026 — человек — завести задачи на оставшиеся формы, реализацию не начинать — дальше Analyst
 27.11.2026 — Analyst, Grok 4.7 — задача формы 66, ждёт `form-calendar-flip` — дальше человек
+05.12.2026 — человек — закрыт `form-calendar-flip`, ожидание снято — дальше Implementer
 
 ## Найдено вне scope
 
