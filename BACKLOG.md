@@ -263,3 +263,5 @@
 - Из `form-pins`: `chkPocket` («Окошко для имени») на форме 61 и на копии 125: `hidden=1`, `calculate_when_hidden=0`. В интерфейсе чекбокса нет. Ветку JS проверили временным показом в DOM, в базу это не писалось.
 - Из `form-pins`: В консоли превью ошибки `insainParse/scrtp.js`, не `insaincalc` и не `ezfc`.
 - Из `form-pins`: `wp litespeed-purge all` вернул `Error: Something went wrong! Got 400`. `wp cache flush` — Success. Превью отдало новый JS.
+- Из `form-badge-lamination`: `time_hours` на mode=0 у формы 84 на 0.01 выше раннера: тот же зазор `PrintSheetCalculator`, что уже принят у формы 31. Цена и `time_ready` внутри rel 0.001. `badge.py` не менялся.
+- Из `form-badge-lamination`: Консоль превью копии: `TypeError` в `insainParse/scrtp.js` (`options` / `querySelector` на null). Ошибок `insaincalc` и `ezfc` нет, цену копии не сдвинуло.
