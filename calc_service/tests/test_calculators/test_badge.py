@@ -734,3 +734,199 @@ def test_form60_js_keeps_other_forms():
     assert "/* form 31 */" in text
     assert "/* form 64 */" in text
     assert "get_value_from(2566, true)[0]" in text
+
+
+# ── Эталон дефолта формы 61 (CalcPins) ───────────────────────────────
+# Эталоны форм 31, 60 и 64 выше не сдвигать.
+
+# JS, 05.12.2026 — дефолт формы 61: 100 шт, 50×50, сложность 1, PET07,
+# без печати, крепление Magnet4513, упаковка, режим 0.
+# node scripts/run_js_calc.mjs calcBadge --data current --args '[100,[50,50],1,"PET07",{"isAttachment":"Magnet4513","isPacking":"","isCutLaser":{"sizeItem":50,"density":0,"difficulty":1,"lenCut":0}},0]'
+# price раннера 7948.8, порт 7949 — внутри rel 0.001, showResult округляет оба в 8000.
+REF_FORM61_DEFAULT = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "difficulty": 1.0,
+    "material_id": "PET07",
+    "is_print": False,
+    "color": "4+0",
+    "is_packing": True,
+    "attachment_id": "Magnet4513",
+    "mode": 0,
+}
+EXPECTED_FORM61_DEFAULT = {
+    "cost": 4201,
+    "price": 7948.8,
+    "time_hours": 0.73,
+    "time_ready": 40.96,
+}
+
+# JS, 05.12.2026 — режимы 0, 1, 2 на дефолте формы 61.
+# На форме радио только 0 и 1.
+EXPECTED_FORM61_MODES = {
+    0: EXPECTED_FORM61_DEFAULT,
+    1: {"cost": 4801, "price": 9052.8, "time_hours": 1.13, "time_ready": 17.56},
+    2: {"cost": 5420, "price": 10191.3, "time_hours": 1.54, "time_ready": 10.18},
+}
+
+
+def _assert_form61(result: dict, expected: dict) -> None:
+    """cost, price, time_hours и time_ready — раннер, rel 0.001."""
+    assert _cmp(result["cost"], expected["cost"], 0.001)
+    assert _cmp(result["price"], expected["price"], 0.001)
+    assert _cmp(result["time_hours"], expected["time_hours"], 0.001)
+    assert _cmp(result["time_ready"], expected["time_ready"], 0.001)
+
+
+def test_form61_default(calc):
+    """JS, 05.12.2026: дефолт формы 61 CalcPins сходится с раннером по cost/price/time."""
+    r = calc.execute(REF_FORM61_DEFAULT)
+    _assert_form61(r, EXPECTED_FORM61_DEFAULT)
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form61_modes(calc, mode):
+    """JS, 05.12.2026: режимы 0/1/2 на дефолте формы 61. На форме радио только 0 и 1."""
+    r = calc.execute({**REF_FORM61_DEFAULT, "mode": mode})
+    _assert_form61(r, EXPECTED_FORM61_MODES[mode])
+
+
+def test_form61_materials_size_mm(calc):
+    """Дефолт формы 61: состав, размеры и количества как у раннера."""
+    r = calc.execute(REF_FORM61_DEFAULT)
+    by_code = {m["code"]: m for m in r["materials"]}
+    assert set(by_code) == {"PET07", "Magnet4513", "ZipLock0812"}
+    assert by_code["PET07"]["size_mm"] == [2050.0, 1250.0]
+    assert by_code["PET07"]["quantity"] == pytest.approx(0.12916666666666668)
+    assert by_code["Magnet4513"]["size_mm"] == [45.0, 13.0]
+    assert by_code["Magnet4513"]["quantity"] == 100
+    assert by_code["ZipLock0812"]["size_mm"] == [80.0, 120.0]
+    assert by_code["ZipLock0812"]["quantity"] == 100
+
+
+# JS, 05.12.2026 — матрица опций формы 61 (дефолт + одна опция, mode=0).
+# Чекбоксы все, крепления все, цветность УФ все три, сложность 1.3,
+# материал — дефолт PET07 и один альтернативный Plywood4.
+# Цветность без УФ и размеры гравировки без гравировки цену не меняют.
+# УФ 1+0 и 4+0 на 50×50 дают одну цену.
+REF_FORM61_OPTIONS = [
+    (
+        "pocket",
+        {"pocket_id": "Pocket"},
+        {"cost": 5076, "price": 9593.3, "time_hours": 0.98, "time_ready": 41.21},
+    ),
+    (
+        "no-packing",
+        {"is_packing": False},
+        {"cost": 3776, "price": 7163.35, "time_hours": 0.48, "time_ready": 40.71},
+    ),
+    (
+        "epoxy",
+        {"is_epoxy": True},
+        {"cost": 8859, "price": 16611.75, "time_hours": 2.89, "time_ready": 61.02},
+    ),
+    (
+        "grave",
+        {"is_grave": 2, "is_grave_fill": [50, 50]},
+        {"cost": 23397, "price": 43269.9, "time_hours": 22.6, "time_ready": 84.7},
+    ),
+    (
+        "uv-4+0",
+        {"is_uv_print": True, "color": "4+0"},
+        {"cost": 6464, "price": 12112.95, "time_hours": 2.23, "time_ready": 42.46},
+    ),
+    (
+        "uv-4+1",
+        {"is_uv_print": True, "color": "4+1"},
+        {"cost": 7821, "price": 14609.6, "time_hours": 3.27, "time_ready": 43.5},
+    ),
+    (
+        "uv-1+0",
+        {"is_uv_print": True, "color": "1+0"},
+        {"cost": 6464, "price": 12112.95, "time_hours": 2.23, "time_ready": 42.46},
+    ),
+    (
+        "difficulty-1.3",
+        {"difficulty": 1.3},
+        {"cost": 4267, "price": 8069.55, "time_hours": 0.78, "time_ready": 41.06},
+    ),
+    (
+        "attachment-No",
+        {"attachment_id": ""},
+        {"cost": 826, "price": 1531.8, "time_hours": 0.48, "time_ready": 40.71},
+    ),
+    (
+        "attachment-BC",
+        {"attachment_id": "BC"},
+        {"cost": 1601, "price": 2985.4, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "attachment-PinMetall20",
+        {"attachment_id": "PinMetall20"},
+        {"cost": 1501, "price": 2794.5, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "attachment-PinMetall25",
+        {"attachment_id": "PinMetall25"},
+        {"cost": 1601, "price": 2985.4, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "attachment-PinMetall30",
+        {"attachment_id": "PinMetall30"},
+        {"cost": 1701, "price": 3176.3, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "attachment-PinPlastic",
+        {"attachment_id": "PinPlastic"},
+        {"cost": 2001, "price": 3749, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "attachment-Magnet17",
+        {"attachment_id": "Magnet17"},
+        {"cost": 2701, "price": 5085.3, "time_hours": 0.73, "time_ready": 40.96},
+    ),
+    (
+        "material-Plywood4",
+        {"material_id": "Plywood4"},
+        {"cost": 4685, "price": 8851.55, "time_hours": 0.97, "time_ready": 41.44},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "name, extra, expected",
+    REF_FORM61_OPTIONS,
+    ids=[row[0] for row in REF_FORM61_OPTIONS],
+)
+def test_form61_options(calc, name, extra, expected):
+    """JS, 05.12.2026: опции формы 61 сходятся с раннером по cost/price/time."""
+    r = calc.execute({**REF_FORM61_DEFAULT, **extra})
+    _assert_form61(r, expected)
+
+
+def test_form61_js_keeps_other_forms():
+    """Форма 61 в том же badge.js: свои id, развилка по PET07, блоки 60, 31 и 64 на месте."""
+    js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
+    text = js_path.read_text(encoding="utf-8")
+    assert "function formHasMaterialOption" in text
+    assert "formHasMaterialOption(__form_id__, 'PET07')" in text
+    assert "function formHasMetalBlank" in text
+    assert "querySelector" not in text
+    assert "{{numGraveW}}" not in text
+    assert "{{numGraveH}}" not in text
+    start = text.index("/* form 61 */")
+    end = text.index("/* /form */", start)
+    block = text[start:end]
+    assert "insaincalc.calcApi('badge'" in text
+    assert "insaincalc.syncUrl(" in block
+    assert "insaincalc.showResult(" in text
+    for el_id in (2468, 2471, 2473, 2474, 2476, 2491, 2495, 2496, 2497, 2498, 2499, 2500):
+        assert f"get_value_from({el_id}" in block
+    assert "is_print: false" in block
+    assert "get_value_from(2598" not in block
+    assert "get_value_from(2566" not in block
+    assert "get_value_from(2444" not in block
+    assert "/* form 60 */" in text
+    assert "/* form 31 */" in text
+    assert "/* form 64 */" in text

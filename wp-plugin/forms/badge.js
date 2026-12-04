@@ -1,6 +1,8 @@
-// Три формы одного slug badge. Развилка по набору полей, не по id формы.
+// Четыре формы одного slug badge. Развилка по набору полей, не по id формы.
 // У формы 60 в dpdMaterial есть option value MetalBlank, у формы 31 нет.
-// dpdMetallBlank есть у форм 60 и 31 и нет у формы 64.
+// dpdMetallBlank есть у форм 60 и 31 и нет у форм 61 и 64.
+// Форма 61 — после них: в dpdMaterial есть PET07. У формы 60 PET07 тоже есть,
+// но её забирает MetalBlank. У формы 64 PET07 нет.
 // Имена полей гравировки без фигурных скобок: ezFC ищет их во всём тексте,
 // на форме 31 этих полей нет и заменяет весь расчёт на return 0.
 function formHasMetalBlank(formId) {
@@ -20,8 +22,26 @@ function formHasMetalBlank(formId) {
     }
     return false;
 }
+function formHasMaterialOption(formId, materialValue) {
+    var elId = ezfc_functions.get_element_id_by_name(formId, 'dpdMaterial');
+    var vars = (typeof ezfc_vars !== 'undefined' && ezfc_vars.element_vars)
+        ? ezfc_vars.element_vars[formId]
+        : null;
+    var el = (vars && elId != null) ? vars[elId] : null;
+    var options = el && el.options;
+    if (!options || !options.length) {
+        return false;
+    }
+    for (var i = 0; i < options.length; i++) {
+        if (options[i] && options[i].value === materialValue) {
+            return true;
+        }
+    }
+    return false;
+}
 var isPolyPin = formHasMetalBlank(__form_id__);
 var isPolyBadge = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdMetallBlank');
+var isPins = formHasMaterialOption(__form_id__, 'PET07');
 
 function optionIndex(raw) {
     if (raw == null || typeof raw !== 'object' || raw[0] == null || raw[0] === '') {
@@ -149,6 +169,82 @@ var params = {
 };
 if (hasPocket) {
     params.pocket_id = 'Pocket';
+}
+if (attachmentId && attachmentId !== 'No') {
+    params.attachment_id = attachmentId;
+}
+/* /form */
+} else if (isPins) {
+/* form 61 */
+// Форма 61 CalcPins, элемент cjsCalc (2478). Id полей — боевой формы 61.
+// Одна форма на трёх товарах. Боевой cjsCalc не ставит isPrint:
+// лазерная резка, крепление и упаковка. isAdhesiveLayer на форме нет.
+// Размер гравировки читается по id: плейсхолдера этих полей на форме 31 нет.
+var qty = {{numN}};
+var width = Number(String({{numW}}).replace(',', '.')) || 0;
+var height = Number(String({{numH}}).replace(',', '.')) || 0;
+var materialId = ezfc_functions.get_value_from(2468, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(2468, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(2471, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2471, true, false, { return_value: 'index' }));
+var difficultyNum = Number(difficultyRaw);
+var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+var hasPocket = ezfc_functions.get_value_from(2473, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(2474, true) == 'isPacking';
+var isEpoxy = ezfc_functions.get_value_from(2495, true) == 'isEpoxy';
+var isGrave = ezfc_functions.get_value_from(2496, true) == 'isGrave';
+var graveWRaw = ezfc_functions.get_value_from(2498, true);
+var graveHRaw = ezfc_functions.get_value_from(2499, true);
+var graveW = Number(String(graveWRaw == null ? '' : graveWRaw).replace(',', '.')) || 0;
+var graveH = Number(String(graveHRaw == null ? '' : graveHRaw).replace(',', '.')) || 0;
+var isUvPrint = ezfc_functions.get_value_from(2497, true) == 'isUVPrint';
+var color = ezfc_functions.get_value_from(2500, true)[0] || '4+0';
+var colorIndex = optionIndex(ezfc_functions.get_value_from(2500, true, false, { return_value: 'index' }));
+var attachmentId = ezfc_functions.get_value_from(2476, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2476, true, false, { return_value: 'index' }));
+// 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+// У формы 61 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(2491, true)[0];
+var modeNum = Number(modeRaw);
+var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+insaincalc.syncUrl({
+    numN: qty,
+    numW: width,
+    numH: height,
+    dpdMaterial: materialIndex,
+    dpdDifficulty: difficultyIndex,
+    chkPocket: hasPocket ? 0 : '',
+    chkPacking: isPacking ? 0 : '',
+    dpdAttachment: attachmentIndex,
+    chkGrave: isGrave ? 0 : '',
+    numGraveW: graveW,
+    numGraveH: graveH,
+    chkUVPrint: isUvPrint ? 0 : '',
+    dpdColor: colorIndex,
+    chkEpoxy: isEpoxy ? 0 : '',
+    rdoModeProduction: mode
+});
+
+var params = {
+    quantity: Number(qty) || 1,
+    width: width,
+    height: height,
+    difficulty: difficulty,
+    material_id: materialId,
+    is_print: false,
+    is_uv_print: isUvPrint,
+    color: color,
+    is_epoxy: isEpoxy,
+    is_packing: isPacking,
+    mode: mode
+};
+if (hasPocket) {
+    params.pocket_id = 'Pocket';
+}
+if (isGrave) {
+    params.is_grave = 2;
+    params.is_grave_fill = [graveW, graveH];
 }
 if (attachmentId && attachmentId !== 'No') {
     params.attachment_id = attachmentId;
