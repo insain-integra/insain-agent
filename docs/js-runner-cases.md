@@ -175,6 +175,9 @@ node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],\"P
 
 node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],\"PVC5\",{\"isCutManual\":\"KeencutEvolutionE2\",\"isFilm\":{\"materialID\":\"Oracal352\",\"size\":[50,50],\"sizeItem\":50,\"density\":0.25,\"difficulty\":1,\"color\":1,\"isDoubleApplication\":false},\"isBackgroundFilm\":{\"materialID\":\"Avery500c\",\"isEdge\":\"isCutEdge\"},\"Material\":\"isMaterial\"},1]'
 
+# 05.12.2026, --data current. Дефолт формы 76: у ORAJET3640 size [1260, 0], длина 0.6017 м. Цена 2423.184 уже в таблице (form 76 shaft).
+node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],\"PVC5\",{\"Material\":\"isMaterial\",\"isCutManual\":\"KeencutEvolutionE2\",\"isPrint\":{\"printerID\":\"Technojet160ECO\",\"resolution\":1,\"surface\":\"isPlain\",\"color\":\"4+0\"},\"isShaft\":{\"shaftID\":\"PlasticShaft\",\"length\":1}},1]'
+
 node scripts/run_js_calc.mjs calcLaser --data current --args '[50,[40,80],\"AcrylColor3\",{\"isCutLaser\":{\"lenCut\":0,\"sizeItem\":0,\"density\":0,\"difficulty\":1},\"isGrave\":1,\"isGraveFill\":[30,40]},1]'
 
 node scripts/run_js_calc.mjs calcLaser --data current --args '[100,[50,50],\"AcrylWhite3\",{\"isCutLaser\":{\"sizeItem\":50,\"density\":25,\"difficulty\":1,\"lenCut\":0},\"isFindMark\":false,\"Material\":\"isMaterial\"},1]'

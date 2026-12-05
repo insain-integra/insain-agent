@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Mapping, Optional
 
-from calculators.base import BaseCalculator, ProductionMode
+from calculators.base import BaseCalculator, ProductionMode, material_line
 from calculators.lamination_wide import LaminationWideCalculator
 from calculators.print_wide import PrintWideCalculator
 from common.helpers import calc_weight, find_in_table
@@ -347,13 +347,17 @@ class PrintRollCalculator(BaseCalculator):
         )
         weight_kg = math.ceil((weight_kg + weight_opt) * 100) / 100.0
 
-        materials_out: List[Dict[str, Any]] = [{
-            "code": material.code,
-            "name": material.description,
-            "title": material.title,
-            "quantity": round(len_with_defects / 1000.0, 2),
-            "unit": "м",
-        }]
+        # JS calcPrintRoll: [name, sizeMaterial, lenMaterial/1000] без round до 0.01 м.
+        materials_out: List[Dict[str, Any]] = [
+            material_line(
+                code=material.code,
+                name=material.description,
+                title=material.title,
+                quantity=len_with_defects / 1000.0,
+                unit="м",
+                size_mm=[float(best_size_material[0]), float(best_size_material[1])],
+            )
+        ]
         materials_out.extend(materials_extra)
 
         return {

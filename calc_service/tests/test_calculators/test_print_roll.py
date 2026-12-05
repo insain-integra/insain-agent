@@ -15,6 +15,7 @@ if _calc_service.name == "calc_service" and str(_calc_service) not in sys.path:
 
 from calculators.base import ProductionMode
 from calculators.print_roll import PrintRollCalculator
+from calculators.tablets import TabletsCalculator
 
 
 @pytest.fixture(scope="module")
@@ -579,6 +580,48 @@ def test_form_default_print_roll(calc):
     assert "ORAJET" in (mat.get("name") or "")
     assert mat.get("title")
     assert mat.get("quantity") == pytest.approx(1.2, rel=rel)
+
+
+# Дефолт формы 76: tablets вызывает calcPrintRoll на 297×420, ORAJET3640, Technojet160ECO.
+# JS, 05.12.2026
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":1}},1]'
+# Плёнка: size [1260, 0], длина 0.6017. Цена и срок — весь расчёт таблички, не строка рулона.
+REF_FORM76_SHAFT = {
+    "quantity": 1,
+    "width": 297,
+    "height": 420,
+    "material_id": "PVC5",
+    "material_mode": "isMaterial",
+    "is_cut_manual": "KeencutEvolutionE2",
+    "is_print": {
+        "printer_id": "Technojet160ECO",
+        "resolution": 1,
+        "surface": "plain",
+        "color": "4+0",
+    },
+    "is_shaft": {"shaft_id": "PlasticShaft", "length": 1},
+    "mode": 1,
+}
+EXPECTED_FORM76_SHAFT = {
+    "cost": 1497.74,
+    "price": 2423.184,
+    "time_ready": 16.99,
+}
+
+
+def test_form76_orajet_size_mm():
+    """JS, 05.12.2026: дефолт формы 76 — size_mm выбранного рулона и длина без округления."""
+    r = TabletsCalculator().execute(REF_FORM76_SHAFT)
+    e = EXPECTED_FORM76_SHAFT
+    rel = 0.001
+    assert r["cost"] == pytest.approx(e["cost"], rel=rel)
+    assert r["price"] == pytest.approx(e["price"], rel=rel)
+    assert r["time_ready"] == pytest.approx(e["time_ready"], rel=rel)
+    mat = next(m for m in r["materials"] if m.get("code") == "ORAJET3640")
+    assert mat.get("size_mm") == [1260.0, 0.0]
+    assert mat.get("quantity") == pytest.approx(0.6017, rel=rel)
+    assert mat.get("name")
+    assert mat.get("title")
 
 
 # Дефолт формы 23 + ламинация. Плёнка внутри calcLaminationWide — LaminatDLCLAM.
