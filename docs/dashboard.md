@@ -37,14 +37,13 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **17**. В работе/ревью: `form-tabs-9may.md`. Заблокировано: `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **16**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
 | `ezfc-options-source-reset.md` | черновик |
-| `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
-| `form-tabs-9may.md` | закрытие |
+| `form-shields.md` | черновик |
 | `forms-batch-switch.md` | черновик |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
@@ -67,8 +66,8 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Журнал (последние 5)
 
+- 2026-12-06 — form-tabs-9may
 - 2026-12-06 — print-roll-size-mm
 - 2026-12-05 — tablets-isshaft-port
 - 2026-12-05 — form-magnet-poly
 - 2026-12-05 — form-calendar-table
-- 2026-12-05 — form-calendar-flip

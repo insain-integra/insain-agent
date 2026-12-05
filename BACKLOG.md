@@ -275,3 +275,6 @@
 - Из `tablets-isshaft-port`: `calc_set_shaft` — другая операция (флажок), см. журнал `form-tabs-9may`.
 - Из `tablets-isshaft-port`: На входе `n=5` без `is_shaft` (PVC5, KeencutEvolutionE2, Technojet160ECO) `time_hours` в Python 0.88 ч против 0.89 ч в JS (при этом `time_ready` укладывается в `rel <= 0.001`).
 - Из `print-roll-size-mm`: Пусто.
+- Из `form-tabs-9may`: Подпись поля 3042 на боевой странице: «Длинна пластивого древка,м».
+- Из `form-tabs-9may`: `calc_set_shaft` в `process_tools.py` — не формула `isShaft` таблички.
+- Из `form-tabs-9may`: На превью копии консоль: `TypeError` в `insainParse` (`scrtp.js`), не в `insaincalc` и не в `ezfc`. Расчёт от этого не останавливается.

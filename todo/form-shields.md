@@ -1,6 +1,6 @@
 # form-shields
 
-Статус: заблокировано: ждёт todo/form-tabs-9may.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
