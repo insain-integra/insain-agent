@@ -6,8 +6,11 @@
 // 1936, 1937, 1938, 1940, 1941, 1942, 1943, 1946, 1947, 1948, 1949, 1987, 2008,
 // 2009, 2318, 2871, 2872, 2873, 2959, 2960, 2961).
 // Форма 51 CalcHashtags — третий набор (2099, 2100, 2101, 2102, 2106, 2109, 2111, 2143, 2148).
-// Развилка по именам полей, не по id копии: dpdProfile — форма 48, inpText — форма 51.
+// Форма 76 CalcTabs9May — четвёртый набор (3012, 3042, 3058, 3062). Материал PVC5, резка
+// KeencutEvolutionE2, экосольвент Technojet160ECO и древко PlasticShaft зашиты, как в боевом cjsCalc.
+// Развилка по именам полей, не по id копии: dpdFormat — форма 76, dpdProfile — форма 48, inpText — форма 51.
 // Плейсхолдеры полей только формы 48 или 51 в файле нельзя: на форме 36 ezFC заменит весь расчёт на return 0.
+// Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 48 и 51, ezFC заменит весь расчёт на return 0.
 // Резка формы 48 в боевом cjsCalc зашита: isCutManual / KeencutEvolutionE2, материал — isMaterial.
 // Рамка, подвесы, EVA и карманы уходят в calcApi. Подвес меняет цену только вместе с рамкой, как calcFrame.
 // Резка формы 51 — лазер или фрезер. Длина реза букв: (высота + ширина / длина текста) * 2 * длина текста * 1.3.
@@ -24,11 +27,70 @@ function numFrom(raw) {
     return isNaN(n) ? 0 : n;
 }
 
+var isTabs9May = typeof ezfc_functions.get_element_id_by_name === 'function'
+    && ezfc_functions.get_element_id_by_name(__form_id__, 'dpdFormat');
 var isStands = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'dpdProfile');
 var isHashtags = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'inpText');
-if (isStands) {
+if (isTabs9May) {
+/* form 76 */
+    var qty = {{numN}};
+    var formatRaw = ezfc_functions.get_value_from(3062, true);
+    var formatIndex = optionIndex(ezfc_functions.get_value_from(3062, true, false, { return_value: 'index' }));
+    // Значение dpdFormat — «ширина, высота» в мм, например «297,420».
+    var formatText = formatRaw;
+    if (Array.isArray(formatRaw)) {
+        formatText = formatRaw[0];
+    } else if (formatRaw != null && typeof formatRaw === 'object') {
+        formatText = formatRaw[0];
+    }
+    var formatParts = String(formatText == null ? '' : formatText).split(',');
+    var width = parseInt(formatParts[0], 10);
+    var height = parseInt(formatParts.length > 1 ? formatParts[1] : '', 10);
+    if (isNaN(width)) width = 0;
+    if (isNaN(height)) height = 0;
+    var shaftLen = numFrom(ezfc_functions.get_value_from(3042, true)) || 1;
+    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+    // У формы 76 в радио только 1 и 2.
+    var modeRaw = ezfc_functions.get_value_from(3058, true)[0];
+    var modeNum = Number(modeRaw);
+    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+    insaincalc.syncUrl({
+        numN: qty,
+        dpdFormat: formatIndex,
+        numLengthShaft: shaftLen,
+        rdoModeProduction: mode
+    });
+
+    var params = {
+        quantity: Number(qty) || 1,
+        width: width,
+        height: height,
+        material_id: 'PVC5',
+        material_mode: 'isMaterial',
+        is_cut_manual: 'KeencutEvolutionE2',
+        is_print: {
+            printer_id: 'Technojet160ECO',
+            resolution: 1,
+            surface: 'plain',
+            color: '4+0'
+        },
+        is_shaft: {
+            shaft_id: 'PlasticShaft',
+            length: shaftLen
+        },
+        mode: mode
+    };
+
+    insaincalc.calcApi('tablets', params).then(function (calcCost) {
+        insaincalc.showResult(calcCost, qty, __form_id__);
+    }).catch(function (err) {
+        insaincalc.showError(err, __form_id__);
+    });
+/* /form */
+} else if (isStands) {
 /* form 48 */
     var qty = numFrom(ezfc_functions.get_value_from(1924));
     var width = numFrom(ezfc_functions.get_value_from(1925, true));

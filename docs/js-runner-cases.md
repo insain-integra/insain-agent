@@ -57,6 +57,8 @@ PowerShell 5.1: кавычки JSON внутри `--args` экранируютс
 | `calcTablets` form 36 applique Avery500w | `tablets` | 13760.42 |
 | `calcTablets` form 36 applique + background film | `tablets` | 20538.15 |
 | `calcTablets` form 76 shaft | `tablets` | 2423.184 |
+| `calcTablets` form 76 A4 shaft | `tablets` | 2173.288 |
+| `calcTablets` form 76 shaft 2m | `tablets` | 2589.184 |
 | `calcLaser` номерки | `laser` | 5631 |
 | `calcLaser` простая резка AcrylWhite3 | `laser` | 23638 |
 | `calcLaser` без резки AcrylWhite3 | `laser` | 1404 |
@@ -177,6 +179,10 @@ node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],\"P
 
 # 05.12.2026, --data current. Дефолт формы 76: у ORAJET3640 size [1260, 0], длина 0.6017 м. Цена 2423.184 уже в таблице (form 76 shaft).
 node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],\"PVC5\",{\"Material\":\"isMaterial\",\"isCutManual\":\"KeencutEvolutionE2\",\"isPrint\":{\"printerID\":\"Technojet160ECO\",\"resolution\":1,\"surface\":\"isPlain\",\"color\":\"4+0\"},\"isShaft\":{\"shaftID\":\"PlasticShaft\",\"length\":1}},1]'
+
+# 06.12.2026, --data current. Форма 76: А4 price 2173.288; древко 2 м price 2589.184.
+node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[210,297],\"PVC5\",{\"Material\":\"isMaterial\",\"isCutManual\":\"KeencutEvolutionE2\",\"isPrint\":{\"printerID\":\"Technojet160ECO\",\"resolution\":1,\"surface\":\"isPlain\",\"color\":\"4+0\"},\"isShaft\":{\"shaftID\":\"PlasticShaft\",\"length\":1}},1]'
+node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],\"PVC5\",{\"Material\":\"isMaterial\",\"isCutManual\":\"KeencutEvolutionE2\",\"isPrint\":{\"printerID\":\"Technojet160ECO\",\"resolution\":1,\"surface\":\"isPlain\",\"color\":\"4+0\"},\"isShaft\":{\"shaftID\":\"PlasticShaft\",\"length\":2}},1]'
 
 node scripts/run_js_calc.mjs calcLaser --data current --args '[50,[40,80],\"AcrylColor3\",{\"isCutLaser\":{\"lenCut\":0,\"sizeItem\":0,\"density\":0,\"difficulty\":1},\"isGrave\":1,\"isGraveFill\":[30,40]},1]'
 

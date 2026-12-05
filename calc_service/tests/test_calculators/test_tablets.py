@@ -1838,3 +1838,171 @@ def test_shaft_camelcase_and_noop_and_errors(calc):
         calc.execute({**no_shaft_params, "is_shaft": {"shaft_id": "PlasticShaft", "length": 0}})
 
 
+# ── Дефолт формы 76 CalcTabs9May: JS, 06.12.2026 ──
+# Повтор сверки 05.12.2026: А3 297×420, PVC5, экосольвент, древко 1 м, mode=1.
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":1}},1]'
+# Боевой API 06.12.2026: price 2423.184, time_ready 16.99, ORAJET3640 size_mm [1260, 0], quantity 0.6017.
+REF_FORM76_DEFAULT = REF_FORM76_SHAFT
+EXPECTED_FORM76_DEFAULT = EXPECTED_FORM76_SHAFT_BY_MODE[1]
+
+# JS, 06.12.2026. Матрица формы 76 (аналог REF_FORM_OPTIONS): второй формат А4 и длина древка 2 м.
+# Радио формы — только mode 1 («стандарт») и 2 («быстрее»); mode 0 на форме нет, эталон режима уже в EXPECTED_FORM76_SHAFT_BY_MODE.
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[210,297],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":1}},1]'
+REF_FORM76_A4 = {**REF_FORM76_DEFAULT, "width": 210, "height": 297}
+EXPECTED_FORM76_A4 = {
+    "cost": 1345.555,
+    "price": 2173.288,
+    "time_hours": 0.61,
+    "time_ready": 16.97,
+    "weight_kg": 0.36,
+}
+# JS, 06.12.2026: node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":2}},1]'
+REF_FORM76_SHAFT_LEN2 = {
+    **REF_FORM76_DEFAULT,
+    "is_shaft": {"shaft_id": "PlasticShaft", "length": 2},
+}
+EXPECTED_FORM76_SHAFT_LEN2 = {
+    "cost": 1597.74,
+    "price": 2589.184,
+    "time_hours": 0.63,
+    "time_ready": 16.99,
+    "weight_kg": 0.7,
+}
+REF_FORM76_OPTIONS = (
+    (REF_FORM76_A4, EXPECTED_FORM76_A4),
+    (REF_FORM76_SHAFT_LEN2, EXPECTED_FORM76_SHAFT_LEN2),
+    ({**REF_FORM76_DEFAULT, "mode": 2}, EXPECTED_FORM76_SHAFT_BY_MODE[2]),
+)
+
+
+def test_form76_default_matches_js(calc):
+    """JS, 06.12.2026: дефолт формы 76 (А3, экосольвент, древко 1 м, mode=1)."""
+    r = calc.execute(REF_FORM76_DEFAULT)
+    _assert_js(r, EXPECTED_FORM76_DEFAULT)
+    materials = {m.get("code"): m for m in r.get("materials") or []}
+    assert materials["ORAJET3640"]["size_mm"] == [1260.0, 0.0]
+    assert materials["ORAJET3640"]["quantity"] == pytest.approx(0.6017, rel=JS_REL_TOL)
+    assert materials["PlasticShaft"]["quantity"] == pytest.approx(0.5, rel=JS_REL_TOL)
+    for m in materials.values():
+        assert m.get("title")
+        assert m.get("name") != m.get("code")
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    REF_FORM76_OPTIONS,
+    ids=["a4", "shaft-2m", "mode-2"],
+)
+def test_form76_options_match_js(calc, params, expected):
+    """JS, 06.12.2026: А4, древко 2 м и режим «быстрее» формы 76."""
+    _assert_js(calc.execute(params), expected)
+
+
+def test_tablets_js_form76_posts_default():
+    """Форма 76: дефолт А3 уходит в calc/tablets, ветки 36, 48 и 51 не исполняются."""
+    import json
+    import subprocess
+
+    js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
+    src = js_path.read_text(encoding="utf-8")
+    assert "/* form 76 */" in src
+    assert "/* form 36 */" in src
+    assert "/* form 48 */" in src
+    assert "/* form 51 */" in src
+    assert "get_element_id_by_name(__form_id__, 'dpdFormat')" in src
+    assert "__form_id__ == 76" not in src and "__form_id__ === 76" not in src
+    assert "{{numLengthShaft}}" not in src
+    assert "{{numW}}" not in src
+    assert "{{numH}}" not in src
+    assert "ezfc_functions.get_value_from(3062, true)" in src
+    assert "ezfc_functions.get_value_from(3042, true)" in src
+    assert "ezfc_functions.get_value_from(3058, true)[0]" in src
+    assert "ezfc_functions.get_value_from(1337, true)" in src
+    assert "ezfc_functions.get_value_from(1924)" in src
+    assert "insaincalc.calcApi('tablets'" in src
+    assert "insaincalc.syncUrl(" in src
+    assert "insaincalc.showResult(" in src
+
+    def run_form(values: dict) -> dict:
+        filled = src.replace("{{numN}}", str(values.get("qty", 1)))
+        harness = (
+            "var vals = " + json.dumps(values) + ";\n"
+            "var __form_id__ = 76;\n"
+            "var ezfc_functions = {\n"
+            "  get_element_id_by_name: function (formId, name) {\n"
+            "    return name === 'dpdFormat' ? 3062 : 0;\n"
+            "  },\n"
+            "  get_value_from: function (id, calc, third, opts) {\n"
+            "    if (opts && opts.return_value === 'index') {\n"
+            "      return [id === 3062 ? vals.formatIndex : 0];\n"
+            "    }\n"
+            "    if (id === 3062) return [vals.format];\n"
+            "    if (id === 3042) return vals.shaftLen;\n"
+            "    if (id === 3058) return [vals.mode];\n"
+            "    return [''];\n"
+            "  }\n"
+            "};\n"
+            "var posted = null, synced = null;\n"
+            "var insaincalc = {\n"
+            "  syncUrl: function (obj) { synced = obj; },\n"
+            "  calcApi: function (slug, body) {\n"
+            "    posted = { slug: slug, body: body };\n"
+            "    return { then: function () { return { catch: function () {} }; } };\n"
+            "  },\n"
+            "  showResult: function () {},\n"
+            "  showError: function () {}\n"
+            "};\n"
+            + filled
+            + "\nprocess.stdout.write(JSON.stringify({ posted: posted, synced: synced }));\n"
+        )
+        proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, encoding="utf-8")
+        assert proc.returncode == 0, proc.stderr
+        return json.loads(proc.stdout)
+
+    default = run_form({"format": "297,420", "formatIndex": 1, "shaftLen": 1, "mode": "1"})
+    assert default["posted"]["slug"] == "tablets"
+    assert default["posted"]["body"] == {
+        "quantity": 1,
+        "width": 297,
+        "height": 420,
+        "material_id": "PVC5",
+        "material_mode": "isMaterial",
+        "is_cut_manual": "KeencutEvolutionE2",
+        "is_print": {
+            "printer_id": "Technojet160ECO",
+            "resolution": 1,
+            "surface": "plain",
+            "color": "4+0",
+        },
+        "is_shaft": {"shaft_id": "PlasticShaft", "length": 1},
+        "mode": 1,
+    }
+    assert default["synced"] == {
+        "numN": 1,
+        "dpdFormat": 1,
+        "numLengthShaft": 1,
+        "rdoModeProduction": 1,
+    }
+    assert "numW" not in default["synced"]
+    assert "ckbShaft" not in default["synced"]
+
+    alt = run_form({"format": "210,297", "formatIndex": 0, "shaftLen": 2, "mode": "2", "qty": 3})
+    assert alt["posted"]["body"]["quantity"] == 3
+    assert alt["posted"]["body"]["width"] == 210
+    assert alt["posted"]["body"]["height"] == 297
+    assert alt["posted"]["body"]["is_shaft"]["length"] == 2
+    assert alt["posted"]["body"]["mode"] == 2
+    assert alt["synced"]["dpdFormat"] == 0
+    assert alt["synced"]["numLengthShaft"] == 2
+    assert alt["synced"]["rdoModeProduction"] == 2
+    assert alt["synced"]["numN"] == 3
+
+    zero_mode = run_form({"format": "297,420", "formatIndex": 1, "shaftLen": 1, "mode": "0"})
+    assert zero_mode["posted"]["body"]["mode"] == 0
+    assert zero_mode["synced"]["rdoModeProduction"] == 0
+
+    empty_mode = run_form({"format": "297,420", "formatIndex": 1, "shaftLen": 1, "mode": ""})
+    assert empty_mode["posted"]["body"]["mode"] == 1
+    assert empty_mode["synced"]["rdoModeProduction"] == 1
+
+
