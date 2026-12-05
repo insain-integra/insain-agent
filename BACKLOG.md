@@ -272,3 +272,5 @@
 - Из `form-magnet-poly`: Сложность на форме 57: 1 / 1.5 / 2. В API enum 1 / 1.3 / 1.7. Дефолт 1 совпал. На прямоугольнике заливка в Python считает difficulty=1; JS при 1.5 и 2 берёт другую скорость calcEpoxy.
 - Из `form-magnet-poly`: mode=2 того же входа: JS time_hours 3.56, time_ready 30.11, price 14970.7; Python 3.57, 30.12, 14973. Срок вне rel 0.001. Дефолт mode=1 дальше не трогал.
 - Из `form-magnet-poly`: EpoxyPoly в ответе API без size_mm (в JS размер 0).
+- Из `tablets-isshaft-port`: `calc_set_shaft` — другая операция (флажок), см. журнал `form-tabs-9may`.
+- Из `tablets-isshaft-port`: На входе `n=5` без `is_shaft` (PVC5, KeencutEvolutionE2, Technojet160ECO) `time_hours` в Python 0.88 ч против 0.89 ч в JS (при этом `time_ready` укладывается в `rel <= 0.001`).

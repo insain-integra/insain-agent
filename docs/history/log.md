@@ -6,6 +6,15 @@
 `docs/archive/`. Число сессий агентов — файлы чатов Cursor за период, включая субагентов.
 Часы человека — оценка по правилу 1 ч на коммит. Вне этапов — 1 коммит (`cd640ec`, правило ролей, 1 ч).
 
+## 2026-12-05 — tablets-isshaft-port
+
+- Период: 2026-12-05 — 2026-12-05 (1 дн.)
+- Часы человека: 7 сообщ. в чатах Cursor; активно 0.6 ч (ходы агента > 30 мин — с коэфф. 0.5)
+- Работа агентов: 5 чатов Cursor, 7 сообщ. человека, 0.6 ч активных; Implementer — Gemini 4 Hydrogen High; Reviewer — Auto; Site ops — Grok 4.7
+- Было / стало: `tablets.py` не считал опцию древка `isShaft` (`calcTablets option isShaft` в `js_port_gaps_allowed.txt`), в `/* form 36 */` `wp-plugin/forms/tablets.js` использовались плейсхолдеры `{{numW}}`/`{{numH}}` → портирована ветка `_shaft_part` по `calcTablets.js` (139–158), снят пропуск `isShaft`, в `/* form 36 */` `{{numW}}`/`{{numH}}` заменены на `numFrom(ezfc_functions.get_value_from(1337, true))` / `1373`.
+- Эффект: —
+- Источник: задача `todo/tablets-isshaft-port.md`, коммиты 9d4a11b d61eae9
+
 ## 2026-12-05 — form-magnet-poly
 
 - Период: 2026-12-05 — 2026-12-05 (1 дн.)

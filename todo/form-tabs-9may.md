@@ -1,6 +1,6 @@
 # form-tabs-9may
 
-Статус: заблокировано: ждёт todo/tablets-isshaft-port.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -18,7 +18,7 @@ Site ops: Grok 4.7
 - `docs/site/forms.md` — строка формы 76, только читать.
 - `wp-plugin/forms/tablets.js` и `test_tablets.py` — блоки и эталоны уже принятых форм не сдвигать.
 - `js_legacy/calc/calcTablets.js` — эталон. На сверке лида дефолт формы 76 включал экосольвент и древко.
-- `todo/tablets-isshaft-port.md` — порт `isShaft` и замена `{{numW}}`/`{{numH}}` в блоке form 36; форму 76 не продолжать, пока не закрыта.
+- `tablets-isshaft-port` (закрыто 2026-12-05, `docs/history/log.md`) — порт `isShaft` и замена `{{numW}}`/`{{numH}}` в блоке form 36; форму 76 не продолжать, пока не закрыта.
 - `todo/EPIC-forms-to-api.md` — пачка 6.
 - Остальное не открывать.
 
@@ -40,7 +40,7 @@ Site ops: Grok 4.7
 ## Не-scope
 
 - `todo/forms-batch-switch.md`, `docs/site/forms.md`, `docs/js-runner-cases.md`
-- Порт `isShaft` и правка плейсхолдеров form 36 — `todo/tablets-isshaft-port.md`
+- Порт `isShaft` и правка плейсхолдеров form 36 — `tablets-isshaft-port` (закрыто 2026-12-05, `docs/history/log.md`)
 - Копия 120 / 2586916, боевые 36, 48, 51, 68 и их копии (кроме общего файла `tablets.js` после предпосылки)
 - `shild.py`, JSON цен, выкладка плагина, шаги 17–24
 
@@ -77,7 +77,8 @@ Site ops: Grok 4.7
 27.11.2026 — Analyst, Grok 4.7 — задача формы 76, ждёт `form-hashtags` — дальше человек
 05.12.2026 — Implementer, Grok 4.7 — дефолт формы 76: нет порта `isShaft`, плейсхолдеры `numW`/`numH` — дальше Analyst
 05.12.2026 — человек — вариант 1: предпосылка `tablets-isshaft-port` — дальше Analyst
-05.12.2026 — Analyst, Grok 4.7 — оформлена `todo/tablets-isshaft-port.md`, задача ждёт её закрытия; форму 76 не продолжать — дальше Implementer (`tablets-isshaft-port`)
+05.12.2026 — Analyst, Grok 4.7 — оформлена `tablets-isshaft-port` (закрыто 2026-12-05, `docs/history/log.md`), задача ждёт её закрытия; форму 76 не продолжать — дальше Implementer (`tablets-isshaft-port`)
+05.12.2026 — close — предпосылка закрыта, древко на проде API (`9d4a11b`, price 2423.184) — дальше Implementer
 
 ## Найдено вне scope
 
