@@ -269,3 +269,6 @@
 - Из `form-calendar-flip`: На А4 short (то, что порт уже считает) cost совпал с JS, вес нет: JS 9.134 кг, Python 8.16 кг. Цена дефолта А3 из-за этого не расходилась.
 - Из `form-calendar-flip`: У боевой формы 52 поля `GET` пустые, у `rdoModeProduction` сейчас `GET_check=index`. Это шаг копии, не этой сессии.
 - Из `form-calendar-flip`: Боевой HTML https://insain.ru/catalog/kalkulyator-perekidnyh-kalendarej/ содержит `calcCalendarFlip`, `calcApi` нет. Страницу не переключал.
+- Из `form-magnet-poly`: Сложность на форме 57: 1 / 1.5 / 2. В API enum 1 / 1.3 / 1.7. Дефолт 1 совпал. На прямоугольнике заливка в Python считает difficulty=1; JS при 1.5 и 2 берёт другую скорость calcEpoxy.
+- Из `form-magnet-poly`: mode=2 того же входа: JS time_hours 3.56, time_ready 30.11, price 14970.7; Python 3.57, 30.12, 14973. Срок вне rel 0.001. Дефолт mode=1 дальше не трогал.
+- Из `form-magnet-poly`: EpoxyPoly в ответе API без size_mm (в JS размер 0).
