@@ -37,13 +37,12 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **19**. В работе/ревью: `form-calendar-table.md`. Заблокировано: `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **18**. В работе/ревью: нет. Заблокировано: `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
 | `ezfc-options-source-reset.md` | черновик |
-| `form-calendar-table.md` | выкатка |
 | `form-magnet-poly.md` | черновик |
 | `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
 | `form-tabs-9may.md` | черновик |
@@ -69,8 +68,8 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Журнал (последние 5)
 
+- 2026-12-05 — form-calendar-table
 - 2026-12-05 — form-calendar-flip
 - 2026-12-05 — form-badge-lamination
 - 2026-12-05 — form-pins
 - 2026-12-04 — form-poly-pin
-- 2026-12-04 — ai-seo-ins-products
