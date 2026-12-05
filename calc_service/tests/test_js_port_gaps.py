@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "js_port_gaps.py"
 ALLOWED = ROOT / "scripts" / "js_port_gaps_allowed.txt"
 
-MAX_ALLOWED = 28
+MAX_ALLOWED = 23
 
 
 def _allowed_lines() -> list[str]:
@@ -71,7 +71,8 @@ def test_report_follows_call_chain():
     assert "calcTablets" in blocks
     missing = [s for s in blocks["calcTablets"].splitlines() if s.startswith("нет в Python:")]
     assert "calcMilling" in blocks["calcTablets"]
-    assert missing and "isShaft" in missing[0]
+    assert missing and "isShaft" not in missing[0]
+    assert "isAdhesiveLayer" in missing[0]
     assert "calcMilling" not in missing[0]
     assert "isCutMilling" not in missing[0]
     assert "calcPockets" not in missing[0]

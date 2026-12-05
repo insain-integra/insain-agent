@@ -56,6 +56,7 @@ PowerShell 5.1: кавычки JSON внутри `--args` экранируютс
 | `calcTablets` form 36 latex | `tablets` | 14471 |
 | `calcTablets` form 36 applique Avery500w | `tablets` | 13760.42 |
 | `calcTablets` form 36 applique + background film | `tablets` | 20538.15 |
+| `calcTablets` form 76 shaft | `tablets` | 2423.184 |
 | `calcLaser` номерки | `laser` | 5631 |
 | `calcLaser` простая резка AcrylWhite3 | `laser` | 23638 |
 | `calcLaser` без резки AcrylWhite3 | `laser` | 1404 |

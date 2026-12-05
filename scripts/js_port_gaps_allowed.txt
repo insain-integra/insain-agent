@@ -17,7 +17,6 @@ calcShildSublimaton call calcCutRoller
 calcShildSublimaton call calcCutSaber
 calcShildSublimaton call calcManualPress
 calcShildSublimaton call calcRounding
-calcTablets option isShaft
 calcTablets option isAdhesiveLayer
 calcUVBadge option isPocket
 calcUVBadge option isAttachment

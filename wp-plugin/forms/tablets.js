@@ -1,6 +1,6 @@
 // Форма 36 CalcTabs, элемент cjsCalc (1348). Id полей — боевой формы 36.
-// Ветки без порта в tablets.py (isShaft, chkAdhesiveLayer) и фрезеровка формы 36
-// пишутся в syncUrl, но в calcApi не передаются.
+// Древко (is_shaft) портировано в tablets.py, но в ветке формы 36 (как и chkAdhesiveLayer
+// и фрезеровка формы 36) пока пишется в syncUrl и в calcApi не передаётся.
 // Не-API поля (dpdTypeCut, древко, клеевой слой) сохраняются в URL.
 // Форма 48 CalcStands — второй набор в этом же файле (1924, 1925, 1926, 1927, 1934,
 // 1936, 1937, 1938, 1940, 1941, 1942, 1943, 1946, 1947, 1948, 1949, 1987, 2008,
@@ -298,8 +298,8 @@ if (isStands) {
 } else {
 /* form 36 */
 var qty = {{numN}};
-var width = Number(String({{numW}}).replace(',', '.')) || 0;
-var height = Number(String({{numH}}).replace(',', '.')) || 0;
+var width = numFrom(ezfc_functions.get_value_from(1337, true));
+var height = numFrom(ezfc_functions.get_value_from(1373, true));
 var materialId = ezfc_functions.get_value_from(1339, true)[0] || '';
 var materialIndex = optionIndex(ezfc_functions.get_value_from(1339, true, false, { return_value: 'index' }));
 var materialMode = ezfc_functions.get_value_from(1340, true)[0] || 'isMaterial';

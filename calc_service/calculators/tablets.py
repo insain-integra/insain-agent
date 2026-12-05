@@ -14,10 +14,10 @@
 режим учёта материала (material_mode);
 карманы (PocketsCalculator), рамка и подвесы (FrameCalculator),
 EVA-пена (CutRoller KeencutEvolutionE2 + calc_manual_roll, is_eva_foam),
-фрезерная резка (MillingCalculator, is_cut_milling).
+фрезерная резка (MillingCalculator, is_cut_milling), древко (is_shaft).
 
 Список «не перенесено» (см. scripts/js_port_gaps_allowed.txt, префикс calcTablets):
-- древко и клеевой слой на этапе табличек.
+- клеевой слой на этапе табличек.
 """
 
 from __future__ import annotations
@@ -37,14 +37,23 @@ from calculators.sticker import StickerCalculator
 from calculators.uv_print import UVPrintCalculator
 from common.layout import layout_on_sheet
 from common.markups import (
+    COST_OPERATOR,
     MARGIN_MATERIAL,
+    MARGIN_OPERATION,
     get_margin,
 )
 from common.process_tools import (
+    _get_raw_material,
     calc_cut_saber,
     calc_manual_roll,
 )
-from materials import hardsheet as hardsheet_catalog, pocket as pocket_catalog, profile as profile_catalog
+from materials import (
+    flag as flag_catalog,
+    hardsheet as hardsheet_catalog,
+    misc as misc_catalog,
+    pocket as pocket_catalog,
+    profile as profile_catalog,
+)
 
 DEFAULT_PROFILE = "AluFrame2Plus"
 DEFAULT_UV_PRINTER = "RimalSuvUV"
@@ -214,6 +223,10 @@ class TabletsCalculator(BaseCalculator):
                     "is_frame": {"type": "boolean", "default": False, "description": "Рамка из профиля"},
                     "frame_profile_id": {"type": "string", "description": "Код профиля рамки"},
                     "frame_segments": {"type": "array", "description": "Сегменты рамки [[длина, кол-во], ...]"},
+                    "is_shaft": {
+                        "type": "object",
+                        "description": "Древко: shaft_id/shaftID (например PlasticShaft), length (длина, м)",
+                    },
                     "mode": {"type": "integer", "enum": [0, 1, 2], "default": 1},
                 },
                 "required": ["quantity", "width", "height", "material_id"],
@@ -249,6 +262,7 @@ class TabletsCalculator(BaseCalculator):
                 {"name": "pocket_count", "type": "integer", "required": False, "default": 1, "title": "Карманов на изделие"},
                 {"name": "is_frame", "type": "boolean", "required": False, "default": False, "title": "Рамка"},
                 {"name": "frame_profile_id", "type": "enum", "required": False, "title": "Профиль рамки", "default": DEFAULT_PROFILE, "choices": {"source": "materials:profile"}},
+                {"name": "is_shaft", "type": "object", "required": False, "title": "Древко"},
                 {"name": "mode", "type": "enum", "required": False, "default": 1, "title": "Режим",
                  "choices": {"inline": [{"id": 0, "title": "Эконом"}, {"id": 1, "title": "Стандарт"}, {"id": 2, "title": "Экспресс"}]}},
             ],
@@ -257,7 +271,7 @@ class TabletsCalculator(BaseCalculator):
                 "material": ["material_id", "material_mode"],
                 "cut": ["is_cut_manual", "is_cut_manual_metal", "is_cut_laser", "is_cut_milling", "is_grave", "is_grave_fill"],
                 "print": ["is_uv_print", "is_print", "is_edge", "is_lamination", "is_film", "is_background_film", "is_sublimation"],
-                "options": ["pocket_id", "pocket_count", "is_frame", "frame_profile_id"],
+                "options": ["pocket_id", "pocket_count", "is_frame", "frame_profile_id", "is_shaft"],
                 "mode": ["mode"],
             },
         }
@@ -679,6 +693,87 @@ class TabletsCalculator(BaseCalculator):
         cut["time_ready"] = 0.0
         return [cut, roll_part]
 
+    def _shaft_part(self, n: int, raw: Any) -> Dict[str, Any] | None:
+        """Древко: труба по длине, две клипсы PlasticClips, 0.13 ч оператора на изделие."""
+        if raw is None or raw is False:
+            return None
+        if isinstance(raw, Mapping):
+            shaft_id = str(_pick(raw, "shaft_id", "shaftID", default="") or "").strip()
+            len_raw = _pick(raw, "length", "len_shaft", default=None)
+            if len_raw is None or (isinstance(len_raw, str) and not len_raw.strip()):
+                len_shaft = 1.0
+            else:
+                len_shaft = float(len_raw)
+        elif isinstance(raw, str):
+            shaft_id = raw.strip()
+            len_shaft = 1.0
+        else:
+            return None
+
+        if not shaft_id or shaft_id in ("0", "no", "No", "false", "False"):
+            return None
+        if len_shaft <= 0:
+            raise ValueError("Длина древка должна быть положительной")
+
+        try:
+            shaft = flag_catalog.get(shaft_id)
+            shaft_raw = _get_raw_material("flag", shaft_id)
+        except KeyError:
+            try:
+                shaft = misc_catalog.get(shaft_id)
+                shaft_raw = _get_raw_material("misc", shaft_id)
+            except KeyError as exc:
+                raise ValueError("Параметры древка не найдены") from exc
+
+        shaft_length = float(shaft_raw.get("length") or 0)
+        if shaft_length <= 0:
+            raise ValueError("Параметры древка не найдены")
+
+        try:
+            clips = flag_catalog.get("PlasticClips")
+        except KeyError:
+            clips = misc_catalog.get("PlasticClips")
+
+        shaft_cost = float(shaft.cost or 0)
+        shaft_weight = float(shaft_raw.get("weight") or shaft.weight_per_unit or 0)
+        clips_cost = float(clips.cost or 0)
+
+        time_operator = 0.13 * n
+        material_cost = (shaft_cost * len_shaft / shaft_length + clips_cost * 2.0) * n
+        operator_cost = time_operator * COST_OPERATOR
+        cost = material_cost + operator_cost
+        price = material_cost * (1 + MARGIN_MATERIAL) + operator_cost * (1 + MARGIN_OPERATION)
+        weight_kg = shaft_weight * len_shaft * n
+
+        shaft_size_mm = (
+            [float(x) for x in shaft.sizes[0]] if shaft.sizes else [shaft_length * 1000.0]
+        )
+        materials_out = [
+            material_line(
+                code=shaft_id,
+                name=shaft.description,
+                title=shaft.title,
+                quantity=len_shaft * n / shaft_length,
+                unit="шт",
+                size_mm=shaft_size_mm,
+            ),
+            material_line(
+                code="PlasticClips",
+                name=clips.description,
+                title=clips.title,
+                quantity=2 * n,
+                unit="шт",
+            ),
+        ]
+        return {
+            "cost": cost,
+            "price": price,
+            "time_hours": time_operator,
+            "time_ready": 0.0,
+            "weight_kg": weight_kg,
+            "materials": materials_out,
+        }
+
     def calculate(self, params: Mapping[str, Any]) -> Dict[str, Any]:
         n = int(params.get("quantity", 1))
         width = float(params.get("width", 0))
@@ -709,6 +804,9 @@ class TabletsCalculator(BaseCalculator):
         raw_eva = params.get("is_eva_foam")
         if raw_eva is None:
             raw_eva = params.get("isEVAFoam")
+        raw_shaft = params.get("is_shaft")
+        if raw_shaft is None and "isShaft" in params:
+            raw_shaft = params.get("isShaft")
 
         if width <= 0 or height <= 0:
             raise ValueError("Ширина и высота должны быть положительными")
@@ -810,6 +908,10 @@ class TabletsCalculator(BaseCalculator):
 
         if raw_eva is not None and raw_eva is not False:
             parts.extend(self._eva_parts(n, raw_eva, mode.value))
+
+        shaft_part = self._shaft_part(n, raw_shaft)
+        if shaft_part:
+            parts.append(shaft_part)
 
         cost_total = sum(float(p["cost"]) for p in parts)
         price_parts = sum(float(p["price"]) for p in parts)

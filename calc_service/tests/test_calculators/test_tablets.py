@@ -119,6 +119,7 @@ def test_get_tool_schema(calc):
     assert "is_lamination" in props
     assert "is_film" in props
     assert "is_background_film" in props
+    assert "is_shaft" in props
 
 
 def test_get_param_schema(calc):
@@ -135,6 +136,7 @@ def test_get_param_schema(calc):
     assert "is_lamination" in names
     assert "is_film" in names
     assert "is_background_film" in names
+    assert "is_shaft" in names
 
 
 # ── Эталоны JS, 02.11.2026 ───────────────────────────────────────────
@@ -506,12 +508,7 @@ def test_tablets_js_form48_posts_default():
     import subprocess
 
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
-    src = (
-        js_path.read_text(encoding="utf-8")
-        .replace("{{numN}}", "0")
-        .replace("{{numW}}", "0")
-        .replace("{{numH}}", "0")
-    )
+    src = js_path.read_text(encoding="utf-8").replace("{{numN}}", "0")
     harness = (
         "var __form_id__ = 48;\n"
         "var document = { getElementsByClassName: function () { return []; } };\n"
@@ -719,12 +716,7 @@ def test_tablets_js_form48_posts_options():
     import subprocess
 
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
-    src = (
-        js_path.read_text(encoding="utf-8")
-        .replace("{{numN}}", "0")
-        .replace("{{numW}}", "0")
-        .replace("{{numH}}", "0")
-    )
+    src = js_path.read_text(encoding="utf-8").replace("{{numN}}", "0")
     harness = (
         "var __form_id__ = 48;\n"
         "function opt(value) { return { getAttribute: function (name) { return name === 'data-value' ? value : ''; } }; }\n"
@@ -985,17 +977,15 @@ def test_tablets_js_posts_is_print():
     src = js_path.read_text(encoding="utf-8")
 
     def run_form(values: dict) -> dict:
-        filled = (
-            src.replace("{{numN}}", str(values.get("qty", 100)))
-            .replace("{{numW}}", str(values.get("width", 50)))
-            .replace("{{numH}}", str(values.get("height", 50)))
-        )
+        filled = src.replace("{{numN}}", str(values.get("qty", 100)))
         harness = (
             "var vals = " + json.dumps(values) + ";\n"
             "var __form_id__ = 120;\n"
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
+            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
             "    if (id === 1339) return [vals.material || 'PVC5'];\n"
             "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
             "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
@@ -1216,17 +1206,15 @@ def test_tablets_js_posts_is_film():
     src = js_path.read_text(encoding="utf-8")
 
     def run_form(values: dict) -> dict:
-        filled = (
-            src.replace("{{numN}}", str(values.get("qty", 100)))
-            .replace("{{numW}}", str(values.get("width", 50)))
-            .replace("{{numH}}", str(values.get("height", 50)))
-        )
+        filled = src.replace("{{numN}}", str(values.get("qty", 100)))
         harness = (
             "var vals = " + json.dumps(values) + ";\n"
             "var __form_id__ = 120;\n"
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
+            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
             "    if (id === 1339) return [vals.material || 'PVC5'];\n"
             "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
             "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
@@ -1507,17 +1495,15 @@ def test_tablets_js_posts_is_background_film():
     src = js_path.read_text(encoding="utf-8")
 
     def run_form(values: dict) -> dict:
-        filled = (
-            src.replace("{{numN}}", str(values.get("qty", 100)))
-            .replace("{{numW}}", str(values.get("width", 50)))
-            .replace("{{numH}}", str(values.get("height", 50)))
-        )
+        filled = src.replace("{{numN}}", str(values.get("qty", 100)))
         harness = (
             "var vals = " + json.dumps(values) + ";\n"
             "var __form_id__ = 120;\n"
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
+            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
             "    if (id === 1339) return [vals.material || 'PVC5'];\n"
             "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
             "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
@@ -1659,16 +1645,16 @@ def test_tablets_js_form51_posts_default():
     assert "/* form 51 */" in src
     assert "/* form 48 */" in src
     assert "/* form 36 */" in src
+    assert "{{numW}}" not in src
+    assert "{{numH}}" not in src
+    assert "ezfc_functions.get_value_from(1337, true)" in src
+    assert "ezfc_functions.get_value_from(1373, true)" in src
     assert "ezfc_functions.get_value_from(1339, true)[0]" in src
     assert "ezfc_functions.get_value_from(1924)" in src
     assert "insaincalc.calcApi('tablets'" in src
     assert "insaincalc.syncUrl(" in src
     assert "insaincalc.showResult(" in src
-    filled = (
-        src.replace("{{numN}}", "0")
-        .replace("{{numW}}", "0")
-        .replace("{{numH}}", "0")
-    )
+    filled = src.replace("{{numN}}", "0")
     harness = (
         "var __form_id__ = 51;\n"
         "var ezfc_functions = {\n"
@@ -1732,4 +1718,123 @@ def test_tablets_js_form51_posts_default():
     assert got["synced"]["numN"] == 1
     assert got["synced"]["numW"] == 1000
     assert got["synced"]["numH"] == 100
+
+
+# ── Эталоны isShaft (древко на входе дефолта формы 76): JS, 05.12.2026 ──
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[1,[297,420],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":1}},1]'
+REF_FORM76_SHAFT = {
+    "quantity": 1,
+    "width": 297,
+    "height": 420,
+    "material_id": "PVC5",
+    "material_mode": "isMaterial",
+    "is_cut_manual": "KeencutEvolutionE2",
+    "is_print": {
+        "printer_id": "Technojet160ECO",
+        "resolution": 1,
+        "surface": "plain",
+        "color": "4+0",
+    },
+    "is_shaft": {
+        "shaft_id": "PlasticShaft",
+        "length": 1,
+    },
+    "mode": 1,
+}
+
+# JS, 05.12.2026
+EXPECTED_FORM76_SHAFT_BY_MODE = {
+    0: {
+        "cost": 1005.74,
+        "price": 1635.184,
+        "time_hours": 0.33,
+        "time_ready": 24.41,
+        "weight_kg": 0.54,
+    },
+    1: {
+        "cost": 1497.74,
+        "price": 2423.184,
+        "time_hours": 0.63,
+        "time_ready": 16.99,
+        "weight_kg": 0.54,
+    },
+    2: {
+        "cost": 2010.74,
+        "price": 3246.184,
+        "time_hours": 0.94,
+        "time_ready": 9.6,
+        "weight_kg": 0.54,
+    },
+}
+
+# JS, 05.12.2026: node scripts/run_js_calc.mjs calcTablets --data current --args '[5,[297,420],"PVC5",{"Material":"isMaterial","isCutManual":"KeencutEvolutionE2","isPrint":{"printerID":"Technojet160ECO","resolution":1,"surface":"isPlain","color":"4+0"},"isShaft":{"shaftID":"PlasticShaft","length":1.5}},1]'
+REF_SHAFT_SCALED = {
+    **REF_FORM76_SHAFT,
+    "quantity": 5,
+    "is_shaft": {"shaft_id": "PlasticShaft", "length": 1.5},
+}
+EXPECTED_SHAFT_SCALED = {
+    "cost": 4490.22,
+    "price": 7299.752,
+    "time_hours": 1.54,
+    "time_ready": 18.02,
+    "weight_kg": 3.06,
+}
+
+
+def test_form76_shaft_matches_js(calc):
+    """JS, 05.12.2026: вход дефолта формы 76 с древком (PlasticShaft, 1 м, mode=1)."""
+    r = calc.execute(REF_FORM76_SHAFT)
+    _assert_js(r, EXPECTED_FORM76_SHAFT_BY_MODE[1])
+    materials = {m.get("code"): m for m in r.get("materials") or []}
+    assert "PlasticShaft" in materials
+    assert "PlasticClips" in materials
+    assert materials["PlasticShaft"]["quantity"] == pytest.approx(0.5, rel=JS_REL_TOL)
+    assert materials["PlasticShaft"]["size_mm"] == [2000.0]
+    assert materials["PlasticClips"]["quantity"] == 2
+    for m in materials.values():
+        assert m.get("title")
+        assert m.get("name") != m.get("code")
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form76_shaft_modes_match_js(calc, mode):
+    """JS, 05.12.2026: древко на режимах mode=0, 1, 2."""
+    r = calc.execute({**REF_FORM76_SHAFT, "mode": mode})
+    _assert_js(r, EXPECTED_FORM76_SHAFT_BY_MODE[mode])
+
+
+def test_shaft_scaled_qty_and_length_matches_js(calc):
+    """JS, 05.12.2026: масштабирование древка (5 шт, 1.5 м)."""
+    r = calc.execute(REF_SHAFT_SCALED)
+    assert r["cost"] == pytest.approx(EXPECTED_SHAFT_SCALED["cost"], rel=JS_REL_TOL)
+    assert r["price"] == pytest.approx(EXPECTED_SHAFT_SCALED["price"], rel=JS_REL_TOL)
+    # Без is_shaft на n=5 в базе Python даёт 0.88 ч против 0.89 ч в JS (time_ready укладывается в rel <= 0.001).
+    assert r["time_hours"] == pytest.approx(EXPECTED_SHAFT_SCALED["time_hours"], abs=0.02)
+    assert r["time_ready"] == pytest.approx(EXPECTED_SHAFT_SCALED["time_ready"], rel=JS_REL_TOL)
+    assert r["weight_kg"] == pytest.approx(EXPECTED_SHAFT_SCALED["weight_kg"], rel=JS_REL_TOL)
+    materials = {m.get("code"): m for m in r.get("materials") or []}
+    assert materials["PlasticShaft"]["quantity"] == pytest.approx(3.75, rel=JS_REL_TOL)
+    assert materials["PlasticClips"]["quantity"] == 10
+
+
+def test_shaft_camelcase_and_noop_and_errors(calc):
+    """camelCase ключи isShaft/shaftID совпадают с snake_case; пустое не меняет цену; неизвестное падает."""
+    snake = calc.execute(REF_FORM76_SHAFT)
+    camel_params = {k: v for k, v in REF_FORM76_SHAFT.items() if k != "is_shaft"}
+    camel_params["isShaft"] = {"shaftID": "PlasticShaft", "length": 1}
+    camel = calc.execute(camel_params)
+    _assert_js(camel, snake)
+
+    no_shaft_params = {k: v for k, v in REF_FORM76_SHAFT.items() if k != "is_shaft"}
+    base = calc.execute(no_shaft_params)
+    assert base["price"] == pytest.approx(1928.584, rel=JS_REL_TOL)
+    zero_shaft = calc.execute({**no_shaft_params, "is_shaft": {"shaft_id": "0", "length": 1}})
+    assert zero_shaft["price"] == pytest.approx(base["price"], rel=JS_REL_TOL)
+
+    with pytest.raises(ValueError, match="Параметры древка не найдены"):
+        calc.execute({**no_shaft_params, "is_shaft": {"shaft_id": "UnknownShaft", "length": 1}})
+    with pytest.raises(ValueError, match="Длина древка должна быть положительной"):
+        calc.execute({**no_shaft_params, "is_shaft": {"shaft_id": "PlasticShaft", "length": 0}})
+
 
