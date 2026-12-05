@@ -274,3 +274,4 @@
 - Из `form-magnet-poly`: EpoxyPoly в ответе API без size_mm (в JS размер 0).
 - Из `tablets-isshaft-port`: `calc_set_shaft` — другая операция (флажок), см. журнал `form-tabs-9may`.
 - Из `tablets-isshaft-port`: На входе `n=5` без `is_shaft` (PVC5, KeencutEvolutionE2, Technojet160ECO) `time_hours` в Python 0.88 ч против 0.89 ч в JS (при этом `time_ready` укладывается в `rel <= 0.001`).
+- Из `print-roll-size-mm`: Пусто.

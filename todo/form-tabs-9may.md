@@ -1,6 +1,6 @@
 # form-tabs-9may
 
-Статус: заблокировано: ждёт todo/print-roll-size-mm.md
+Статус: черновик
 Сложность: низкая
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -19,7 +19,7 @@ Site ops: Grok 4.7
 - `wp-plugin/forms/tablets.js` и `test_tablets.py` — блоки и эталоны уже принятых форм не сдвигать.
 - `js_legacy/calc/calcTablets.js` — эталон. На сверке лида дефолт формы 76 включал экосольвент и древко.
 - `tablets-isshaft-port` (закрыто 2026-12-05, `docs/history/log.md`) — порт `isShaft` и плейсхолдеры form 36 уже на проде.
-- `todo/print-roll-size-mm.md` — `size_mm` и длина плёнки ORAJET3640 в `print_roll.py`. Форму 76 не продолжать, пока не закрыта.
+- `print-roll-size-mm` (закрыто 2026-12-06, `docs/history/log.md`) — `size_mm` и длина плёнки ORAJET3640 в `print_roll.py`. Форму 76 не продолжать, пока не закрыта.
 - `todo/EPIC-forms-to-api.md` — пачка 6.
 - Остальное не открывать.
 
@@ -42,7 +42,7 @@ Site ops: Grok 4.7
 
 - `todo/forms-batch-switch.md`, `docs/site/forms.md`, `docs/js-runner-cases.md`
 - Порт `isShaft` и правка плейсхолдеров form 36 — `tablets-isshaft-port` (закрыто 2026-12-05, `docs/history/log.md`)
-- `size_mm` и округление длины рулона — `todo/print-roll-size-mm.md`. `print_roll.py` и `isAdhesiveLayer` не трогать.
+- `size_mm` и округление длины рулона — `print-roll-size-mm` (закрыто 2026-12-06, `docs/history/log.md`). `print_roll.py` и `isAdhesiveLayer` не трогать.
 - Копия 120 / 2586916, боевые 36, 48, 51, 68 и их копии (кроме общего файла `tablets.js` после предпосылки)
 - `shild.py`, JSON цен, выкладка плагина, шаги 17–24
 
@@ -84,6 +84,7 @@ Site ops: Grok 4.7
 05.12.2026 — Implementer, Grok 4.7 — дефолт формы 76 совпал с раннером и боевым API (price 2423.184), `tablets.py` не менялся. Стоп шага 3а: ORAJET3640 без `size_mm` — дальше Analyst
 05.12.2026 — человек — вариант 1: быстрая предпосылка `size_mm` и длины ORAJET3640 по образцу `flag-materials-size-mm`; форму 76 не продолжать, пока предпосылка не на main — дальше Analyst
 05.12.2026 — Analyst, Grok 4.7 — оформлена `print-roll-size-mm`, задача ждёт её закрытия; форму 76 не продолжать — дальше Implementer (`print-roll-size-mm`)
+06.12.2026 — close — предпосылка закрыта, у ORAJET3640 на проде `size_mm` [1260, 0] и длина 0.6017 (`4c9275f`) — дальше Implementer
 
 ## Найдено вне scope
 
