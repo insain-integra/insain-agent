@@ -37,14 +37,14 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **17**. В работе/ревью: нет. Заблокировано: `form-shields.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **18**. В работе/ревью: нет. Заблокировано: `form-shields.md`, `form-tabs-9may.md`, `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ai-calc-authoring-skill.md` | черновик |
 | `ezfc-options-source-reset.md` | черновик |
 | `form-shields.md` | заблокировано: ждёт todo/form-tabs-9may.md |
-| `form-tabs-9may.md` | черновик |
+| `form-tabs-9may.md` | заблокировано: ждёт todo/tablets-isshaft-port.md |
 | `forms-batch-switch.md` | черновик |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
@@ -58,6 +58,7 @@ G1 по реестру: **1** на API, **44** старый JS на опубли
 | `supplier-catalog-load.md` | заблокировано: ждёт todo/supplier-parser.md |
 | `supplier-old-cleanup.md` | черновик |
 | `supplier-parser.md` | черновик |
+| `tablets-isshaft-port.md` | черновик |
 
 ## Репозиторий
 

@@ -16,7 +16,8 @@
 - `todo/forms-batch-switch.md` — боевой пакет, 14 принятых копий пакета 1; отложен решением 22.11.2026, не запускать и не расширять, пока нет копии у каждой из 45 форм
 - `todo/presswall-banner-mode.md` — баннер и чехол `presswall` в режиме формы; правит калькулятор, форму 46 не переключает. Черновик с 15.11.2026, работы не было
 - `form-hashtags` (закрыто 2026-11-29, `docs/history/log.md`) — форма 51, копия 122 / черновик 2586919
-- `todo/form-tabs-9may.md` — форма 76, черновик, ожидание `form-hashtags` снято
+- `todo/tablets-isshaft-port.md` — порт `isShaft` в `tablets` и плейсхолдеры form 36; предпосылка формы 76
+- `todo/form-tabs-9may.md` — форма 76, заблокировано: ждёт `tablets-isshaft-port`
 - `todo/form-shields.md` — форма 68 через slug `tablets`, ждёт `form-tabs-9may`
 - `form-poly-badge` (закрыто 2026-11-29, `docs/history/log.md`) — форма 31, копия 123 / черновик 2586920, slug `badge`. Первая в цепочке полимерный бейдж → полимерный значок → значки 61 → ламинация
 - `form-poly-pin` (закрыто 2026-12-04, `docs/history/log.md`) — форма 60, ждёт `form-poly-badge`
