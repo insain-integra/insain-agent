@@ -791,3 +791,59 @@ def test_form_default_magnet_laminated_all_postprint(calc_laminated):
         "time_hours": 1.0,
         "time_ready": 9.41,
     })
+
+
+# Дефолт формы 57: 100 шт, 50×50 мм, прямоугольник, винил 0.4 мм, сложность 1,
+# полимерная заливка (isEpoxy + isLayout, печать RaflatacMW), без галочек, mode 1.
+# Ламинации на форме нет. Раннер: calcMagnets.js не подключён к run_js_calc.mjs,
+# вызов тот же vm с --data current и вложенным Map isEpoxy.
+# JS, 05.12.2026 — calcMagnetLamination, прайс calc_service/data.
+REF_FORM_DEFAULT_MAGNET_POLY = {
+    "quantity": 100,
+    "magnet_id": "MagnetVinil04",
+    "width_mm": 50,
+    "height_mm": 50,
+    "shape": "rectangular",
+    "difficulty": 1,
+    "is_epoxy": True,
+    "is_packing": False,
+    "mode": 1,
+}
+EXPECTED_FORM_DEFAULT_MAGNET_POLY = {
+    "cost": 6782,
+    "price": 12628.15,
+    "time_hours": 2.97,
+    "time_ready": 45.14,
+}
+# JS, 05.12.2026 — тот же дефолт на mode=0. На форме 57 радио только 1 и 2.
+FORM_DEFAULT_MAGNET_POLY_MODES = [
+    (0, 6313, 11763.35, 2.73, 60.86),
+]
+
+
+def test_form_default_magnet_poly(calc_laminated):
+    """Дефолт формы 57: 100 шт, 50×50, is_epoxy, mode 1. Цена и срок — JS."""
+    result = calc_laminated.execute(REF_FORM_DEFAULT_MAGNET_POLY)
+    _assert_js(result, EXPECTED_FORM_DEFAULT_MAGNET_POLY)
+    by_code = {m["code"]: m for m in result["materials"]}
+    assert set(by_code) == {"MagnetVinil04", "RaflatacMW", "EpoxyPoly"}
+    assert "RAFLACOAT" not in by_code
+    for mat in result["materials"]:
+        assert mat.get("name") and mat["name"] != mat["code"]
+        assert "title" in mat
+
+
+@pytest.mark.parametrize("mode,cost,price,time_hours,time_ready", FORM_DEFAULT_MAGNET_POLY_MODES)
+def test_form_default_magnet_poly_modes(
+    calc_laminated, mode, cost, price, time_hours, time_ready,
+):
+    """Дефолт формы 57 на mode=0: цена и срок как у JS."""
+    result = calc_laminated.execute({**REF_FORM_DEFAULT_MAGNET_POLY, "mode": mode})
+    _assert_js(result, {
+        "cost": cost,
+        "price": price,
+        "time_hours": time_hours,
+        "time_ready": time_ready,
+    })
+    assert result["price"] < EXPECTED_FORM_DEFAULT_MAGNET_POLY["price"]
+    assert result["time_ready"] > EXPECTED_FORM_DEFAULT_MAGNET_POLY["time_ready"]

@@ -1,9 +1,13 @@
 // Форма 54 CalcMagnetLamination, элемент cjsCalc (2234). Id полей — боевой формы 54.
+// Форма 57 CalcMagnetPoly — второй набор в этом же файле (2327–2337, 2351, 2356).
+// Развилка по имени dpdLaminat: оно есть у формы 54 и нет у формы 57.
+// Id копии и боевой различаются, по ним не ветвимся.
 // ckbNumber, ckbBarcode и ckbVariables уходят в calcApi (is_number, is_barcode, is_variables)
 // и остаются в syncUrl. Снятая галочка — false, дефолт без них не двигается.
-// Пустой код ламинации («нет») в запрос не кладём.
+// Пустой код ламинации («нет») в запрос не кладём. На форме 57 поля ламинации нет:
+// расчёт всегда с is_epoxy (в боевом JS isEpoxy + isLayout, печать RaflatacMW).
 // Скругление при прямоугольной форме уходит как shape rectangular_rounded.
-// На форме нет режима «дешевле» (value 0); ноль всё равно не подменяем на 1.
+// На формах нет режима «дешевле» (value 0); ноль всё равно не подменяем на 1.
 function first(raw) {
     if (raw == null || raw === '') {
         return '';
@@ -25,64 +29,139 @@ function isChecked(raw) {
     return String(first(raw)) === 'true';
 }
 
-var qty = {{numN}};
-var width = {{numW}};
-var height = {{numH}};
-var shape = first(ezfc_functions.get_value_from(2223, true));
-var shapeIndex = optionIndex(ezfc_functions.get_value_from(2223, true, false, { return_value: 'index' }));
-var difficultyRaw = first(ezfc_functions.get_value_from(2355, true));
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2355, true, false, { return_value: 'index' }));
-var difficultyNum = Number(difficultyRaw);
-var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
-var materialId = first(ezfc_functions.get_value_from(2225, true));
-var materialIndex = optionIndex(ezfc_functions.get_value_from(2225, true, false, { return_value: 'index' }));
-var laminatId = first(ezfc_functions.get_value_from(2226, true));
-var laminatIndex = optionIndex(ezfc_functions.get_value_from(2226, true, false, { return_value: 'index' }));
-var isNumber = isChecked(ezfc_functions.get_value_from(2228, true));
-var isBarcode = isChecked(ezfc_functions.get_value_from(2229, true));
-var isVariables = isChecked(ezfc_functions.get_value_from(2230, true));
-var isRounding = isChecked(ezfc_functions.get_value_from(2231, true));
-// 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = first(ezfc_functions.get_value_from(2247, true));
-var modeNum = Number(modeRaw);
-var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+var isVinylForm = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdLaminat');
+if (isVinylForm) {
+/* form 54 */
+    var qty = {{numN}};
+    var width = {{numW}};
+    var height = {{numH}};
+    var shape = first(ezfc_functions.get_value_from(2223, true));
+    var shapeIndex = optionIndex(ezfc_functions.get_value_from(2223, true, false, { return_value: 'index' }));
+    var difficultyRaw = first(ezfc_functions.get_value_from(2355, true));
+    var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2355, true, false, { return_value: 'index' }));
+    var difficultyNum = Number(difficultyRaw);
+    var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+    var materialId = first(ezfc_functions.get_value_from(2225, true));
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(2225, true, false, { return_value: 'index' }));
+    var laminatId = first(ezfc_functions.get_value_from(2226, true));
+    var laminatIndex = optionIndex(ezfc_functions.get_value_from(2226, true, false, { return_value: 'index' }));
+    var isNumber = isChecked(ezfc_functions.get_value_from(2228, true));
+    var isBarcode = isChecked(ezfc_functions.get_value_from(2229, true));
+    var isVariables = isChecked(ezfc_functions.get_value_from(2230, true));
+    var isRounding = isChecked(ezfc_functions.get_value_from(2231, true));
+    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+    var modeRaw = first(ezfc_functions.get_value_from(2247, true));
+    var modeNum = Number(modeRaw);
+    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
-var apiShape = shape || 'rectangular';
-if (isRounding && apiShape === 'rectangular') {
-    apiShape = 'rectangular_rounded';
+    var apiShape = shape || 'rectangular';
+    if (isRounding && apiShape === 'rectangular') {
+        apiShape = 'rectangular_rounded';
+    }
+
+    var params = {
+        quantity: Number(qty) || 1,
+        magnet_id: materialId,
+        width_mm: Number(width) || 1,
+        height_mm: Number(height) || 1,
+        shape: apiShape,
+        difficulty: difficulty,
+        is_packing: false,
+        is_number: isNumber,
+        is_barcode: isBarcode,
+        is_variables: isVariables,
+        mode: mode
+    };
+    if (laminatId) {
+        params.lamination_id = laminatId;
+    }
+
+    insaincalc.syncUrl({
+        numN: qty,
+        numW: width,
+        numH: height,
+        dpdShape: shapeIndex,
+        dpdDifficulty: difficultyIndex,
+        dpdMaterial: materialIndex,
+        dpdLaminat: laminatIndex,
+        ckbNumber: isNumber ? 0 : '',
+        ckbBarcode: isBarcode ? 0 : '',
+        ckbVariables: isVariables ? 0 : '',
+        ckbRounding: isRounding ? 0 : '',
+        rdoModeProduction: mode
+    });
+/* /form */
+} else {
+/* form 57 */
+    var qty = {{numN}};
+    var width = {{numW}};
+    var height = {{numH}};
+    var shape = first(ezfc_functions.get_value_from(2330, true));
+    var shapeIndex = optionIndex(ezfc_functions.get_value_from(2330, true, false, { return_value: 'index' }));
+    var difficultyRaw = first(ezfc_functions.get_value_from(2356, true));
+    var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2356, true, false, { return_value: 'index' }));
+    var difficultyNum = Number(difficultyRaw);
+    var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
+    var materialId = first(ezfc_functions.get_value_from(2331, true));
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(2331, true, false, { return_value: 'index' }));
+    var isNumber = isChecked(ezfc_functions.get_value_from(2334, true));
+    var isBarcode = isChecked(ezfc_functions.get_value_from(2335, true));
+    var isVariables = isChecked(ezfc_functions.get_value_from(2336, true));
+    var isRounding = isChecked(ezfc_functions.get_value_from(2337, true));
+    // У формы 57 в радио только data-value 1 и 2. Невыбранный пункт отдаёт число 0
+    // (или строку "0"), не массив и не ''. first(0) не пустой, поэтому скаляр 0 —
+    // «ничего не выбрано», не режим «дешевле»: mode 1. Выбранное приходит массивом,
+    // в том числе [0], и не схлопывается. Пустое → 1.
+    var modeListed = ezfc_functions.get_value_from(2351, true);
+    var modeRaw = first(modeListed);
+    var modeNum = Number(modeRaw);
+    var modeUnset = typeof modeListed !== 'object' && modeNum === 0;
+    var mode = (modeUnset || modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+    // «стандарт» — первый пункт, индекс 0, data-value 1. Id по имени: копия
+    // подменяет только get_value_from, литерал 2351 на копии input не найдёт.
+    if (modeUnset && typeof document !== 'undefined' && typeof ezfc_functions.get_element_id_by_name === 'function') {
+        var modeElId = ezfc_functions.get_element_id_by_name(__form_id__, 'rdoModeProduction');
+        var modeInput = modeElId ? document.getElementById('ezfc_element-' + modeElId + '-0') : null;
+        if (modeInput) {
+            modeInput.checked = true;
+        }
+    }
+
+    var apiShape = shape || 'rectangular';
+    if (isRounding && apiShape === 'rectangular') {
+        apiShape = 'rectangular_rounded';
+    }
+
+    var params = {
+        quantity: Number(qty) || 1,
+        magnet_id: materialId,
+        width_mm: Number(width) || 1,
+        height_mm: Number(height) || 1,
+        shape: apiShape,
+        difficulty: difficulty,
+        is_packing: false,
+        is_epoxy: true,
+        is_number: isNumber,
+        is_barcode: isBarcode,
+        is_variables: isVariables,
+        mode: mode
+    };
+
+    insaincalc.syncUrl({
+        numN: qty,
+        numW: width,
+        numH: height,
+        dpdShape: shapeIndex,
+        dpdDifficulty: difficultyIndex,
+        dpdMaterial: materialIndex,
+        ckbNumber: isNumber ? 0 : '',
+        ckbBarcode: isBarcode ? 0 : '',
+        ckbVariables: isVariables ? 0 : '',
+        ckbRounding: isRounding ? 0 : '',
+        rdoModeProduction: mode
+    });
+/* /form */
 }
-
-var params = {
-    quantity: Number(qty) || 1,
-    magnet_id: materialId,
-    width_mm: Number(width) || 1,
-    height_mm: Number(height) || 1,
-    shape: apiShape,
-    difficulty: difficulty,
-    is_packing: false,
-    is_number: isNumber,
-    is_barcode: isBarcode,
-    is_variables: isVariables,
-    mode: mode
-};
-if (laminatId) {
-    params.lamination_id = laminatId;
-}
-
-insaincalc.syncUrl({
-    numN: qty,
-    numW: width,
-    numH: height,
-    dpdShape: shapeIndex,
-    dpdDifficulty: difficultyIndex,
-    dpdMaterial: materialIndex,
-    dpdLaminat: laminatIndex,
-    ckbNumber: isNumber ? 0 : '',
-    ckbBarcode: isBarcode ? 0 : '',
-    ckbVariables: isVariables ? 0 : '',
-    ckbRounding: isRounding ? 0 : '',
-    rdoModeProduction: mode
-});
 
 insaincalc.calcApi('magnet_laminated', params).then(function (calcCost) {
     insaincalc.showResult(calcCost, qty, __form_id__);

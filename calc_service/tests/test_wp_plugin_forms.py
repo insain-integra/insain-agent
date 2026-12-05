@@ -67,6 +67,109 @@ def test_magnet_laminated_js_posts_postprint_flags():
     assert not re.search(r"\bprice\s*=", text)
 
 
+def test_magnet_laminated_js_branches_on_laminat_field():
+    """Форма 57: свои id и ветка по полю dpdLaminat, id формы 54 не подменяют её."""
+    text = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
+    assert "get_element_id_by_name(__form_id__, 'dpdLaminat')" in text
+    assert "/* form 54 */" in text
+    assert "/* form 57 */" in text
+    assert "ezfc_functions.get_value_from(2330, true)" in text
+    assert "ezfc_functions.get_value_from(2356, true)" in text
+    assert "ezfc_functions.get_value_from(2331, true)" in text
+    assert "ezfc_functions.get_value_from(2351, true)" in text
+    assert "is_epoxy: true" in text
+    assert "insaincalc.calcApi('magnet_laminated'" in text
+    assert "insaincalc.syncUrl(" in text
+    assert "insaincalc.showResult(" in text
+    assert "querySelector" not in text
+    assert not re.search(r"\bprice\s*=", text)
+
+
+def _magnet_poly_form_posted(radio):
+    """Прогон ветки формы 57. radio — ответ get_value_from радио режима.
+
+    dpdLaminat нет, поэтому ветка 54 не выполняется. Режим ищется по имени поля.
+    """
+    src = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
+    src = src.replace("{{numN}}", "100").replace("{{numW}}", "50").replace("{{numH}}", "50")
+    harness = (
+        "var radio = " + json.dumps(radio) + ";\n"
+        "var __form_id__ = 129;\n"
+        "var checkedId = null;\n"
+        "var document = {\n"
+        "  getElementById: function (id) {\n"
+        "    return { set checked(v) { if (v) checkedId = id; } };\n"
+        "  }\n"
+        "};\n"
+        "var ezfc_functions = {\n"
+        "  get_value_from: function (id, calc, third, opts) {\n"
+        "    if (id === 2351) return radio;\n"
+        "    if (opts && opts.return_value === 'index') return [0];\n"
+        "    if (id === 2330) return ['rectangular'];\n"
+        "    if (id === 2331) return ['MagnetVinil04'];\n"
+        "    if (id === 2356) return ['1'];\n"
+        "    return '';\n"
+        "  },\n"
+        "  get_element_id_by_name: function (formId, name) {\n"
+        "    if (name === 'dpdLaminat') return 0;\n"
+        "    return name === 'rdoModeProduction' ? 4693 : 0;\n"
+        "  }\n"
+        "};\n"
+        "var posted = null;\n"
+        "var synced = null;\n"
+        "var insaincalc = {\n"
+        "  syncUrl: function (obj) { synced = obj; },\n"
+        "  calcApi: function (slug, body) {\n"
+        "    posted = { slug: slug, body: body };\n"
+        "    return { then: function () { return { catch: function () {} }; } };\n"
+        "  },\n"
+        "  showResult: function () {},\n"
+        "  showError: function () {}\n"
+        "};\n"
+        + src
+        + "\nprocess.stdout.write(JSON.stringify({\n"
+        "  mode: posted && posted.body.mode,\n"
+        "  epoxy: posted && posted.body.is_epoxy,\n"
+        "  url: synced && synced.rdoModeProduction,\n"
+        "  checked: checkedId\n"
+        "}));\n"
+    )
+    proc = subprocess.run(
+        ["node", "-e", harness],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout)
+
+
+def test_magnet_poly_js_empty_radio_checks_standard_option():
+    """Форма 57: пустой radio режима отдаёт число 0. Это не «дешевле» — mode 1.
+
+    На боевой пункт «стандарт» — ezfc_element-2351-0 с data-value 1.
+    Id на копии берётся по имени. Выбранные [1], [2] и [0] не переотмечаем.
+    """
+    text = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
+    assert "querySelector" not in text
+    assert "ezfc_element-2351" not in text
+    assert not re.search(r"\bprice\s*=", text)
+
+    for raw in (0, "0"):
+        posted = _magnet_poly_form_posted(raw)
+        assert posted["mode"] == 1
+        assert posted["url"] == 1
+        assert posted["epoxy"] is True
+        assert posted["checked"] == "ezfc_element-4693-0", raw
+
+    for raw in ([1], [2], [0], None):
+        posted = _magnet_poly_form_posted(raw)
+        assert posted["checked"] is None, raw
+    assert _magnet_poly_form_posted([1])["mode"] == 1
+    assert _magnet_poly_form_posted([2])["mode"] == 2
+    assert _magnet_poly_form_posted([0])["mode"] == 0
+
+
 def test_form_js_has_form_default_reference():
     """У формы на API есть эталон JS на дефолте боевой формы: REF_FORM_DEFAULT в test_<slug>.py."""
     missing = []

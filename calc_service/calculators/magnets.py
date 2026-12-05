@@ -10,6 +10,7 @@
   Пустая строка по-прежнему означает эту плёнку. На цене дефолта отдельная ветка не сказывается.
 Нумерация (is_number), штрихкод (is_barcode) и переменные данные (is_variables)
 считаются на n_items до общей наценки — те же величины, что в print_sheet.py.
+Ветка is_epoxy передаёт в calc_epoxy options.isLayout: форма 57 всегда ставит isLayout.
 """
 
 from __future__ import annotations
@@ -309,7 +310,15 @@ def calc_laminated_magnets(params: Mapping[str, Any]) -> Dict[str, Any]:
 
     if is_epoxy:
         print_material = EPOXY_PRINT_MATERIAL
-        epoxy_result = calc_epoxy(quantity, size, difficulty=1.0, options=None, mode=mode.value)
+        # Форма 57 всегда кладёт isLayout в isEpoxy. Порт — calc_epoxy(options.isLayout).
+        # Дефолт формы 54 is_epoxy не включает, цена лида не меняется.
+        epoxy_result = calc_epoxy(
+            quantity,
+            size,
+            difficulty=1.0,
+            options={"isLayout": True},
+            mode=mode.value,
+        )
         cost_epoxy = epoxy_result.cost
         price_epoxy = epoxy_result.price
         time_epoxy = epoxy_result.time_hours
