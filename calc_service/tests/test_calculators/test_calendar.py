@@ -406,3 +406,103 @@ def test_form_52_js_branches_by_edge_field():
     assert "{{dpdMaterial}}" not in text
     assert "{{dpdField}}" not in text
     assert "querySelector" not in text
+
+
+# JS, 05.12.2026 — дефолт боевой формы 66: 100 шт, TableFlip210110, DoubleSide6,
+# основа PaperCoated300M 4+0 без ламинации, блок PaperCoated115M и цвет блока 4+0, mode 1.
+# Биговка основы 3 линии зашита в calcCalendarTableFlip, не в полях формы.
+# Раннер календарь не грузит; числа — разовый прогон с current-прайсом.
+# price JS без ceil; калькулятор отдаёт ceil. Вес — изделие (Python), не лист JS (5.256).
+REF_FORM_66_DEFAULT = {
+    "quantity": 100,
+    "calendar_type": "desk",
+    "calendar_id": "TableFlip210110",
+    "block_id": "DoubleSide6",
+    "top_material_id": "PaperCoated300M",
+    "top_color": "4+0",
+    "block_material_id": "PaperCoated115M",
+    "bottom_color": "4+0",
+    "mode": 1,
+}
+EXPECTED_FORM_66_DEFAULT = {
+    "cost": 8621.35608478039,
+    "price": 16798.496029973445,
+    "time_hours": 3.75,
+    "time_ready": 21.47,
+    "weight_kg": 4.45,
+}
+EXPECTED_FORM_66_MODES = {
+    0: {
+        "cost": 7728.151084780389,
+        "price": 15080.36866997344,
+        "time_hours": 3.3,
+        "time_ready": 36.97,
+    },
+    2: {
+        "cost": 9706.97977568948,
+        "price": 18893.360913173445,
+        "time_hours": 4.24,
+        "time_ready": 14.01,
+    },
+}
+
+
+def test_form_66_default(calc):
+    """JS, 05.12.2026: дефолт формы 66. Вес — изделие, не лист JS."""
+    r = calc.execute(REF_FORM_66_DEFAULT)
+    e = EXPECTED_FORM_66_DEFAULT
+    assert r["cost"] == pytest.approx(e["cost"], rel=0.001)
+    _assert_ceil_price(r["price"], e["price"])
+    assert r["time_hours"] == pytest.approx(e["time_hours"], rel=0.001)
+    assert r["time_ready"] == pytest.approx(e["time_ready"], rel=0.001)
+    assert r["weight_kg"] == pytest.approx(e["weight_kg"], rel=0.001)
+
+
+@pytest.mark.parametrize("mode", [0, 2])
+def test_form_66_default_modes(calc, mode):
+    """JS, 05.12.2026: дефолт формы 66 в режимах 0 и 2."""
+    r = calc.execute({**REF_FORM_66_DEFAULT, "mode": mode})
+    e = EXPECTED_FORM_66_MODES[mode]
+    assert r["cost"] == pytest.approx(e["cost"], rel=0.001)
+    _assert_ceil_price(r["price"], e["price"])
+    assert r["time_hours"] == pytest.approx(e["time_hours"], rel=0.001)
+    assert r["time_ready"] == pytest.approx(e["time_ready"], rel=0.001)
+
+
+def test_form_66_mode_order(calc):
+    """Своё производство desk: цена растёт с режимом, срок готовности падает."""
+    prices = []
+    ready = []
+    for mode in (0, 1, 2):
+        r = calc.execute({**REF_FORM_66_DEFAULT, "mode": mode})
+        prices.append(r["price"])
+        ready.append(r["time_ready"])
+    assert prices[0] < prices[1] < prices[2]
+    assert ready[2] < ready[1] < ready[0]
+
+
+def test_form_66_js_block():
+    """Форма 66 — свои id и ветка по ckbColor. Блоки форм 52 и 50 на месте."""
+    text = (
+        Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "calendar.js"
+    ).read_text(encoding="utf-8")
+    assert "/* form 66 */" in text
+    assert "insaincalc.calcApi('calendar'" in text
+    assert "insaincalc.syncUrl(" in text
+    assert "insaincalc.showResult(" in text
+    assert "get_element_id_by_name(__form_id__, 'ckbColor')" in text
+    assert "__form_id__ == 66" not in text and "__form_id__ === 66" not in text
+    assert text.index("/* form 66 */") < text.index("/* form 52 */")
+    table = text[text.index("/* form 66 */"):text.index("/* form 52 */")]
+    flip = text[text.index("/* form 52 */"):text.index("/* form 50 */")]
+    lead = text[text.index("/* form 50 */"):]
+    assert "calendar_type: 'desk'" in table
+    assert "top_material_id: 'PaperCoated300M'" in table
+    assert "bottom_color: '4+0'" in table
+    assert "ckbColor: colorOn ? 0 : ''" in table
+    for el_id in (2663, 2666, 2667, 2668, 2687, 2682):
+        assert f"get_value_from({el_id}" in table
+    assert "calendar_type: 'desk'" not in flip
+    assert "calendar_type: 'desk'" not in lead
+    assert "{{ckbColor}}" not in text
+    assert "querySelector" not in text

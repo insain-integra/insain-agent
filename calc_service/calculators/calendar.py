@@ -38,6 +38,8 @@ from materials import calendar as calendar_catalog
 MARGINS = [2, 2, 2, 2]
 INTERVAL = 4
 BINDING_OPTIONS = {"bindingID": "BindRenzSRW"}
+# Основа настольного перекидного: calcCalendarTableFlip всегда ставит isCrease: 3.
+DESK_BASE_CREASE_LINES = 3
 
 
 def _blank_sheet(
@@ -552,6 +554,7 @@ class CalendarCalculator(BaseCalculator):
         print_calc = PrintSheetCalculator()
         materials_out: List[Dict[str, Any]] = []
 
+        # Биговка только основы: в JS isCrease: 3 зашит в calcCalendarTableFlip, не в форме.
         base_params = {
             "quantity": n,
             "width": size_sheet[0],
@@ -561,6 +564,7 @@ class CalendarCalculator(BaseCalculator):
             "interval": INTERVAL,
             "material_id": top_material,
             "lamination_id": top_lamination or None,
+            "crease_lines_per_item": DESK_BASE_CREASE_LINES,
             "mode": mode.value,
         }
         base_result = print_calc.calculate(base_params)

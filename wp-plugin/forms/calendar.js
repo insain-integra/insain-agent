@@ -1,10 +1,58 @@
-// Форма 50 CalcCalendarQuarterly и форма 52 CalcCalendarFlip, один файл.
-// Развилка по полю dpdEdge: его нет у формы 50. Id копии и боевой не сравниваем.
-// Плейсхолдеры только {{numN}}: dpdEdge и dpdMaterial есть не на обеих формах,
+// Форма 50 CalcCalendarQuarterly, форма 52 CalcCalendarFlip и форма 66 CalcCalendarTable.
+// Развилка: ckbColor есть только у формы 66, dpdEdge — только у формы 52.
+// Id копии и боевой не сравниваем.
+// Плейсхолдеры только {{numN}}: dpdEdge, dpdMaterial и ckbColor есть не на всех формах,
 // чужой плейсхолдер ezFC заменяет весь расчёт на return 0.
 // Первый аргумент __form_id__: с null селектор по имени не видит поле этой формы.
+var isTable = ezfc_functions.get_element_id_by_name(__form_id__, 'ckbColor');
 var isFlip = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdEdge');
-if (isFlip) {
+if (isTable) {
+/* form 66 */
+    // Id полей — боевой формы 66. Материал основы и цвет блока не выбираются.
+    var qty = {{numN}};
+    var calendarId = ezfc_functions.get_value_from(2663, true)[0];
+    var sizeIndex = ezfc_functions.get_value_from(2663, true, false, { return_value: 'index' })[0];
+    var blockId = ezfc_functions.get_value_from(2666, true)[0];
+    var blockIndex = ezfc_functions.get_value_from(2666, true, false, { return_value: 'index' })[0];
+    var materialId = ezfc_functions.get_value_from(2667, true)[0];
+    var materialIndex = ezfc_functions.get_value_from(2667, true, false, { return_value: 'index' })[0];
+    var laminatId = ezfc_functions.get_value_from(2668, true)[0];
+    var laminatIndex = ezfc_functions.get_value_from(2668, true, false, { return_value: 'index' })[0];
+    // Галка «Печать на основе»: data-value 4+0. Снятая — цвет основы 0+0, как в боевом cjsCalc.
+    var colorOn = ezfc_functions.get_value_from(2687, true)[0] == '4+0';
+    var color = colorOn ? '4+0' : '0+0';
+    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+    // На форме 66 в радио только 1 («стандарт») и 2 («быстрее»).
+    var modeRaw = ezfc_functions.get_value_from(2682, true)[0];
+    var modeNum = Number(modeRaw);
+    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+    insaincalc.syncUrl({
+        numN: qty,
+        dpdSize: sizeIndex,
+        ckbColor: colorOn ? 0 : '',
+        dpdCoverLaminat: laminatIndex,
+        dpdBlock: blockIndex,
+        dpdMaterial: materialIndex,
+        rdoModeProduction: mode
+    });
+
+    var params = {
+        quantity: Number(qty) || 1,
+        calendar_type: 'desk',
+        calendar_id: calendarId,
+        block_id: blockId,
+        top_material_id: 'PaperCoated300M',
+        top_color: color,
+        block_material_id: materialId,
+        bottom_color: '4+0',
+        mode: mode
+    };
+    if (laminatId && String(laminatId) !== '0') {
+        params.top_lamination_id = laminatId;
+    }
+/* /form */
+} else if (isFlip) {
 /* form 52 */
     var qty = {{numN}};
     var sizeRaw = ezfc_functions.get_value_from(2156, true)[0];
