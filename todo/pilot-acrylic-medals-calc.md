@@ -1,6 +1,6 @@
 # pilot-acrylic-medals-calc
 
-Статус: заблокировано: ждёт todo/ai-calc-authoring-skill.md
+Статус: черновик
 Сложность: средняя
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7

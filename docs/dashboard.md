@@ -37,17 +37,16 @@ G1 по реестру: **15** на API, **30** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **13**. В работе/ревью: `ai-calc-authoring-skill.md`. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `pilot-acrylic-medals-calc.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **12**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
-| `ai-calc-authoring-skill.md` | закрытие |
 | `ezfc-options-source-reset.md` | черновик |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
 | `insainparse-admin-scripts.md` | черновик |
 | `metrics-baseline.md` | заблокировано: человек |
-| `pilot-acrylic-medals-calc.md` | заблокировано: ждёт todo/ai-calc-authoring-skill.md |
+| `pilot-acrylic-medals-calc.md` | черновик |
 | `registration-harden.md` | заблокировано: ждёт todo/smartcaptcha-replace.md |
 | `smartcaptcha-replace.md` | черновик |
 | `spam-users-cleanup.md` | заблокировано: ждёт todo/registration-harden.md |
@@ -63,8 +62,8 @@ G1 по реестру: **15** на API, **30** старый JS на опубл�
 
 ## Журнал (последние 5)
 
+- 2026-12-06 — ai-calc-authoring-skill
 - 2026-12-06 — forms-batch-switch
 - 2026-12-06 — presswall-banner-mode
 - 2026-12-06 — form-shields
 - 2026-12-06 — form-tabs-9may
-- 2026-12-06 — print-roll-size-mm
