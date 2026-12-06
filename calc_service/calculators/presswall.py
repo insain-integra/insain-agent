@@ -4,12 +4,12 @@
 Мигрировано из js_legacy/calc/calcPresswall.js.
 Широкоформатные баннеры на стендах: печать + каркас (профили) + опции (аренда, чехол).
 
-Режим производства (как calcPresswall.js):
-- каркас (`calcCutProfile`) — режим формы (`mode`);
-- печать баннера — всегда mode 1 (присваивание `modeProduction = 1` в вызове
-  `calcPrintRoll`, строка 50 JS); вместе с options крепления (люверсы / карман);
-- чехол после печати баннера — тоже mode 1 (тот же `modeProduction` уже = 1);
-  без баннера (`material_id` пуст) — режим формы.
+Режим производства (намеренное расхождение с JS по решению человека 08.11.2026):
+- каркас (`calc_cut_profile`), печать баннера (`PrintRollCalculator` с опциями крепления)
+  и чехол (`calc_sewing_covers`) считаются в режиме формы (`mode` 0, 1 или 2);
+- в `js_legacy/calc/calcPresswall.js:50` при печати баннера внутри `calcPrintRoll`
+  присваивается `modeProduction = 1`, из-за чего в JS баннер и следующий за ним чехол
+  всегда считаются в режиме 1 (без баннера чехол в JS тоже в режиме формы).
 """
 
 from __future__ import annotations
@@ -186,8 +186,6 @@ class PresswallCalculator(BaseCalculator):
         is_pocket = params.get("is_pocket")
         is_eyelet = params.get("is_eyelet")
         mode = ProductionMode(int(params.get("mode", 1)))
-        # После печати баннера JS оставляет modeProduction = 1 (calcPresswall.js:50)
-        banner_bag_mode = 1 if material_id else mode.value
 
         if not presswall_id:
             raise ValueError("Не указан тип прессвола (presswall_id)")
@@ -259,7 +257,7 @@ class PresswallCalculator(BaseCalculator):
                 "height": size_banner[1],
                 "material_id": material_id,
                 "printer_code": PRINTER_DEFAULT,
-                "mode": banner_bag_mode,
+                "mode": mode.value,
             }
             if is_cutting is not None:
                 banner_params["is_cutting"] = is_cutting
@@ -287,7 +285,7 @@ class PresswallCalculator(BaseCalculator):
                 if isinstance(bag_config, dict) and "size" in bag_config:
                     bag_size = bag_config["size"]
                     if isinstance(bag_size, (list, tuple)) and len(bag_size) >= 2:
-                        r = calc_sewing_covers(n, list(bag_size), COVER_MATERIAL, banner_bag_mode)
+                        r = calc_sewing_covers(n, list(bag_size), COVER_MATERIAL, mode.value)
                         cost_bag = r.cost
                         price_bag = r.price
                         time_bag = r.time_hours

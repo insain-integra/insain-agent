@@ -235,24 +235,42 @@ def test_js_ref_pocket_mode1(calc):
     _assert_js_ref(calc.execute(REF_POCKET_MODE1), EXPECTED_POCKET_MODE1)
 
 
-# JS, 08.11.2026 — люверсы, mode 2 (баннер всё равно mode 1; каркас — mode 2)
-# node scripts/run_js_calc.mjs calcPresswall --data current --args
-# '[1,"Joker30_20_eyelet","BannerFronlitCoat400",{"isPresswall":true,"isRent":0,"isEyelet":[300,300,300,300]},2]'
+# Решение 08.11.2026 — люверсы, mode 2 формы: баннер и чехол тоже в mode 2.
+# Числа нарочно не совпадают с JS (`calcPresswall.js:50` оставляет modeProduction = 1:
+# для JS было cost 8634.8, price 14040.704, time_ready 19.99).
 REF_EYELET_MODE2 = {
     **REF_EYELET_MODE1,
     "mode": 2,
 }
 EXPECTED_EYELET_MODE2 = {
-    "cost": 8634.8,
-    "price": 14040.704,
-    "time_ready": 19.99,
-    "weight_kg": 9.79,
+    "cost": 9277.8,
+    "price": 15072.704,
+    "time_ready": 12.72,
+    "weight_kg": 9.78,
 }
 
 
 def test_js_ref_eyelet_mode2(calc):
-    """JS, 08.11.2026: люверсы, mode 2 формы (баннер mode 1)."""
+    """Люверсы, mode 2: баннер в mode 2 (нарочно не совпадает с JS)."""
     _assert_js_ref(calc.execute(REF_EYELET_MODE2), EXPECTED_EYELET_MODE2)
+
+
+# Решение 08.11.2026 — люверсы, mode 0 формы: баннер в mode 0 (нарочно не совпадает с JS).
+REF_EYELET_MODE0 = {
+    **REF_EYELET_MODE1,
+    "mode": 0,
+}
+EXPECTED_EYELET_MODE0 = {
+    "cost": 8061.2,
+    "price": 13121.544,
+    "time_ready": 27.23,
+    "weight_kg": 9.78,
+}
+
+
+def test_eyelet_mode0(calc):
+    """Люверсы, mode 0: баннер в mode 0 (нарочно не совпадает с JS)."""
+    _assert_js_ref(calc.execute(REF_EYELET_MODE0), EXPECTED_EYELET_MODE0)
 
 
 # JS, 08.11.2026 — люверсы + чехол bag160, mode 1
@@ -273,6 +291,58 @@ EXPECTED_EYELET_BAG160 = {
 def test_js_ref_eyelet_bag160(calc):
     """JS, 08.11.2026: люверсы + bag160, mode 1."""
     _assert_js_ref(calc.execute(REF_EYELET_BAG160), EXPECTED_EYELET_BAG160)
+
+
+# Решение 08.11.2026 — люверсы + чехол bag160, mode 0 и mode 2: баннер и чехол в режиме формы
+# (нарочно не совпадает с JS).
+REF_EYELET_BAG160_MODE0 = {
+    **REF_EYELET_BAG160,
+    "mode": 0,
+}
+EXPECTED_EYELET_BAG160_MODE0 = {
+    "cost": 9124.825,
+    "price": 14839.1615,
+    "time_ready": 51.85,
+    "weight_kg": 10.02,
+}
+REF_EYELET_BAG160_MODE2 = {
+    **REF_EYELET_BAG160,
+    "mode": 2,
+}
+EXPECTED_EYELET_BAG160_MODE2 = {
+    "cost": 10716.425,
+    "price": 17390.3215,
+    "time_ready": 21.48,
+    "weight_kg": 10.02,
+}
+
+
+def test_eyelet_bag160_mode0(calc):
+    """Люверсы + bag160, mode 0: баннер и чехол в mode 0 (нарочно не совпадает с JS)."""
+    _assert_js_ref(calc.execute(REF_EYELET_BAG160_MODE0), EXPECTED_EYELET_BAG160_MODE0)
+
+
+def test_eyelet_bag160_mode2(calc):
+    """Люверсы + bag160, mode 2: баннер и чехол в mode 2 (нарочно не совпадает с JS)."""
+    _assert_js_ref(calc.execute(REF_EYELET_BAG160_MODE2), EXPECTED_EYELET_BAG160_MODE2)
+
+
+# Без баннера, с чехлом bag160: чехол по-прежнему считается в режиме формы (mode 0 / 1 / 2).
+def test_no_banner_bag160_uses_form_mode(calc):
+    """Без баннера чехол bag160 зависит от режима формы."""
+    base = {
+        "quantity": 1,
+        "presswall_id": "Joker30_20_eyelet",
+        "material_id": "",
+        "is_presswall": True,
+        "is_rent": 0,
+        "is_bag": "bag160",
+    }
+    r0 = calc.execute({**base, "mode": 0})
+    r1 = calc.execute({**base, "mode": 1})
+    r2 = calc.execute({**base, "mode": 2})
+    assert r0["price"] < r1["price"] < r2["price"]
+    assert r0["time_ready"] > r1["time_ready"] > r2["time_ready"]
 
 
 # JS, 09.11.2026 — дефолт боевой формы 46: без баннера, люверсы, без чехла, изготовить, mode 1

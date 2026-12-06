@@ -1,6 +1,6 @@
 # presswall-banner-mode
 
-Статус: черновик
+Статус: выкатка
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -40,16 +40,16 @@ Site ops: Grok 4.7
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_calculators/test_presswall.py -q` — `passed`, `failed` нет. Тест mode 2 с баннером падает, если баннер снова считается в mode 1.
-- [ ] Mode 1, люверсы, баннер: `price` 13914.624, как `EXPECTED_EYELET_MODE1` (совпадает с JS).
-- [ ] Mode 2, тот же баннер: `price` не 14040.704. В «Результат» — новый `price` и `time_ready` для mode 0 и mode 2 с баннером (и с чехлом `bag160`, если чехол в тесте).
-- [ ] `Select-String -Path calc_service\calculators\presswall.py -Pattern "banner_bag_mode = 1"` — совпадений нет.
+- [x] `python -m pytest calc_service/tests/test_calculators/test_presswall.py -q` — `passed`, `failed` нет. Тест mode 2 с баннером падает, если баннер снова считается в mode 1.
+- [x] Mode 1, люверсы, баннер: `price` 13914.624, как `EXPECTED_EYELET_MODE1` (совпадает с JS).
+- [x] Mode 2, тот же баннер: `price` не 14040.704. В «Результат» — новый `price` и `time_ready` для mode 0 и mode 2 с баннером (и с чехлом `bag160`, если чехол в тесте).
+- [x] `Select-String -Path calc_service\calculators\presswall.py -Pattern "banner_bag_mode = 1"` — совпадений нет.
 - [ ] После выкатки: `POST https://insain.ru/api/v1/calc/presswall` с тем же телом, что эталон mode 2, — `price` равен новому эталону из теста, не 14040.704.
 
 ## Проверки
 
-- [ ] `python scripts/dev.py check` — код выхода 0
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `python scripts/dev.py check` — код выхода 0
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -64,6 +64,9 @@ Site ops: Grok 4.7
 ## Журнал передач
 
 - 15.11.2026 — Analyst, Grok 4.7 — задача заведена, режим баннера и чехла = режим формы — дальше Implementer
+- 06.12.2026 — Implementer, Gemini 4 Hydrogen High — печать баннера и чехол переведены на mode формы, тесты mode 0/2 обновлены, check зелёный — дальше Reviewer
+- 06.12.2026 — Reviewer, Grok 4.7 — принято: баннер и чехол в mode формы, эталон mode 1 на месте, mode 2 переснят — дальше человек
+- 06.12.2026 — человек — принято, слить и выкатить — дальше Site ops
 
 ## Найдено вне scope
 
@@ -71,9 +74,24 @@ Site ops: Grok 4.7
 
 ## Результат
 
-- Ветка, PR или коммит:
+- Ветка, PR или коммит: ветка `task/presswall-banner-mode`
 - Было / стало:
-- Сделано:
-- Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+  - Было: при заданном `material_id` `banner_bag_mode = 1`, из-за чего в `mode` 0 и `mode` 2 печать баннера и чехол `bag160` считались в `mode 1` (для `REF_EYELET_MODE2` было `price = 14040.704`, `time_ready = 19.99`).
+  - Стало: `PrintRollCalculator` и `calc_sewing_covers` получают `mode.value` запроса (как с баннером, так и без него); каркас (`calc_cut_profile`) не тронут; docstring модуля обновлён как намеренное расхождение по решению 08.11.2026.
+  - Новые эталоны с баннером (`Joker30_20_eyelet`, `BannerFronlitCoat400`, `is_eyelet=[300,300,300,300]`):
+    - без чехла: `mode 0` — `price` `13121.544`, `time_ready` `27.23`; `mode 1` — `price` `13914.624`, `time_ready` `19.94` (без изменений); `mode 2` — `price` `15072.704`, `time_ready` `12.72`;
+    - с чехлом `bag160`: `mode 0` — `price` `14839.1615`, `time_ready` `51.85`; `mode 1` — `price` `15932.2415`, `time_ready` `28.66` (без изменений); `mode 2` — `price` `17390.3215`, `time_ready` `21.48`.
+- Сделано: обновлены `calc_service/calculators/presswall.py` (убран `banner_bag_mode = 1`, передаётся `mode.value`, обновлён docstring) и `calc_service/tests/test_calculators/test_presswall.py` (обновлён `EXPECTED_EYELET_MODE2`, добавлены тесты `mode 0`, `bag160` в `mode 0`/`2` и без баннера).
+- Чем проверено: `python -m pytest calc_service/tests/test_calculators/test_presswall.py -q` (15 passed); `Select-String -Path calc_service\calculators\presswall.py -Pattern "banner_bag_mode = 1"` (0 совпадений); `python scripts/dev.py check` (код выхода 0).
+- Не сделано и почему: выкатка API на прод и проверка `POST https://insain.ru/api/v1/calc/presswall` — выполняются Site ops после ревью и слияния в `main`.
+- Требуется решение: —
+
+## Ревью 1
+
+принято. Статус остаётся `ревью`, дальше человек: слияние. Выкатка API и `POST` боевого `/api/v1/calc/presswall` — Site ops после слияния в `main` и зелёного CI; чекбокс этого критерия открыт намеренно.
+
+- `python -m pytest calc_service/tests/test_calculators/test_presswall.py -q` — 15 passed. `Select-String` по `banner_bag_mode = 1` в `presswall.py` — совпадений нет.
+- Mode 1, люверсы, баннер: `EXPECTED_EYELET_MODE1.price` `13914.624` в diff не менялся. Mode 2: `price` `15072.704`, не `14040.704`. Допуск теста 0.1%: если баннер снова считать в mode 1, `test_js_ref_eyelet_mode2` падает. В тесте есть пометка, что число нарочно не совпадает с JS.
+- Каркас по-прежнему `calc_cut_profile(..., mode.value)`. `PrintRollCalculator` и `calc_sewing_covers` получают `mode.value` и с баннером, и без. Docstring описывает расхождение как решение 08.11.2026.
+- Инварианты: новых цен в Python нет, набор полей ответа не сужен, diff в scope (`presswall.py`, тест, карточка задачи). `docs/dashboard.md` не замечание.
+- Блокеров нет.
