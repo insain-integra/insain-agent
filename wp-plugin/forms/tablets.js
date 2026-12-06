@@ -8,9 +8,16 @@
 // Форма 51 CalcHashtags — третий набор (2099, 2100, 2101, 2102, 2106, 2109, 2111, 2143, 2148).
 // Форма 76 CalcTabs9May — четвёртый набор (3012, 3042, 3058, 3062). Материал PVC5, резка
 // KeencutEvolutionE2, экосольвент Technojet160ECO и древко PlasticShaft зашиты, как в боевом cjsCalc.
-// Развилка по именам полей, не по id копии: dpdFormat — форма 76, dpdProfile — форма 48, inpText — форма 51.
+// Форма 68 CalcShild — пятый набор (2721, 2722, 2723, 2724, 2728, 2731, 2751, 2766).
+// Резак металла AccusheadPro12, лазер (sizeItem = min(ширина, высота), плотность 0, сложность 1, длина 0),
+// УФ RimalSuvUV 4+1 разрешение 2 и материал isMaterial зашиты, как в боевом cjsCalc.
+// Гравировка уходит в API только вместе с лазером: calcTablets читает isGrave внутри calcLaser.
+// Клеевой слой — только URL. Файл макета fluAtrwork в URL и в API не пишется.
+// Развилка по именам полей, не по id копии: dpdFormat — форма 76, dpdProfile — форма 48,
+// inpText — форма 51, mtxCut — форма 68.
 // Плейсхолдеры полей только формы 48 или 51 в файле нельзя: на форме 36 ezFC заменит весь расчёт на return 0.
 // Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 48 и 51, ezFC заменит весь расчёт на return 0.
+// Плейсхолдеры numW и numH в файле нельзя: поля нет у формы 76.
 // Резка формы 48 в боевом cjsCalc зашита: isCutManual / KeencutEvolutionE2, материал — isMaterial.
 // Рамка, подвесы, EVA и карманы уходят в calcApi. Подвес меняет цену только вместе с рамкой, как calcFrame.
 // Резка формы 51 — лазер или фрезер. Длина реза букв: (высота + ширина / длина текста) * 2 * длина текста * 1.3.
@@ -33,6 +40,8 @@ var isStands = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'dpdProfile');
 var isHashtags = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'inpText');
+var isShields = typeof ezfc_functions.get_element_id_by_name === 'function'
+    && ezfc_functions.get_element_id_by_name(__form_id__, 'mtxCut');
 if (isTabs9May) {
 /* form 76 */
     var qty = {{numN}};
@@ -349,6 +358,79 @@ if (isTabs9May) {
             color: String(color || '4+0'),
             double_application: false
         };
+    }
+
+    insaincalc.calcApi('tablets', params).then(function (calcCost) {
+        insaincalc.showResult(calcCost, qty, __form_id__);
+    }).catch(function (err) {
+        insaincalc.showError(err, __form_id__);
+    });
+/* /form */
+} else if (isShields) {
+/* form 68 */
+    var qty = {{numN}};
+    var width = numFrom(ezfc_functions.get_value_from(2722, true));
+    var height = numFrom(ezfc_functions.get_value_from(2723, true));
+    var materialId = ezfc_functions.get_value_from(2724, true)[0] || '';
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(2724, true, false, { return_value: 'index' }));
+    var cutId = ezfc_functions.get_value_from(2728, true)[0] || '';
+    var cutIndex = optionIndex(ezfc_functions.get_value_from(2728, true, false, { return_value: 'index' }));
+    var applicationId = ezfc_functions.get_value_from(2731, true)[0] || '';
+    var applicationIndex = optionIndex(ezfc_functions.get_value_from(2731, true, false, { return_value: 'index' }));
+    var hasAdhesiveLayer = ezfc_functions.get_value_from(2751, false) == 1;
+    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
+    // У формы 68 в радио только 1 («стандарт») и 2 («быстрее»).
+    var modeRaw = ezfc_functions.get_value_from(2766, true)[0];
+    var modeNum = Number(modeRaw);
+    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
+
+    insaincalc.syncUrl({
+        numN: qty,
+        numW: width,
+        numH: height,
+        dpdMaterial: materialIndex,
+        dpdCut: cutIndex,
+        dpdApplication: applicationIndex,
+        chkAdhesiveLayer: hasAdhesiveLayer ? 0 : '',
+        rdoModeProduction: mode
+    });
+
+    var params = {
+        quantity: Number(qty) || 1,
+        width: width,
+        height: height,
+        material_id: String(materialId),
+        material_mode: 'isMaterial',
+        mode: mode
+    };
+
+    if (String(cutId) === 'isCutManualMetal') {
+        params.is_cut_manual_metal = 'AccusheadPro12';
+    } else if (String(cutId) === 'isCutLaser') {
+        var sizeItem = Math.min(width, height);
+        params.is_cut_laser = {
+            size_item: sizeItem,
+            density: 0,
+            difficulty: 1,
+            len_cut: 0
+        };
+        // isGrave в calcTablets читается только из calcLaser, то есть при раскрое лазером.
+        if (String(applicationId) === 'isGrave') {
+            params.is_grave = 2;
+            params.is_grave_fill = [width, height];
+        }
+    }
+
+    if (String(applicationId) === 'isUVPrint') {
+        // Боевой cjsCalc пишет surface isPlain; API сводит isPlain и plain к одному значению.
+        params.is_uv_print = {
+            printer_id: 'RimalSuvUV',
+            resolution: 2,
+            surface: 'plain',
+            color: '4+1'
+        };
+    } else if (String(applicationId) === 'isSublimation') {
+        params.is_sublimation = true;
     }
 
     insaincalc.calcApi('tablets', params).then(function (calcCost) {

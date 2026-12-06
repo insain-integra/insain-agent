@@ -2006,3 +2006,353 @@ def test_tablets_js_form76_posts_default():
     assert empty_mode["synced"]["rdoModeProduction"] == 1
 
 
+# ── Дефолт формы 68 CalcShild: JS, 06.12.2026 ──
+# Боевая страница: 100 шт, 50×50, AluminiumSU055 (индекс 4), нанесение isSublimation (индекс 3).
+# Раскрой dpdCut не предвыбран: mtxCut для selected_id 4 ставит опцию 2 — isCutManualMetal.
+# Резак зашит в cjsCalc: AccusheadPro12. Клеевой слой выключен и в расчёт не входит.
+# Радио: 1 «стандарт», 2 «быстрее». mode=0 на форме нет, эталон снят раннером.
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],"AluminiumSU055",{"isCutManualMetal":"AccusheadPro12","isSublimation":true,"Material":"isMaterial"},1]'
+REF_FORM68_DEFAULT = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "material_id": "AluminiumSU055",
+    "material_mode": "isMaterial",
+    "is_cut_manual_metal": "AccusheadPro12",
+    "is_sublimation": True,
+    "mode": 1,
+}
+
+# JS, 06.12.2026
+EXPECTED_FORM68_DEFAULT_BY_MODE = {
+    0: {
+        "cost": 3135.688218351548,
+        "price": 5066.577442463571,
+        "time_hours": 1.76,
+        "time_ready": 43.668055555555554,
+        "weight_kg": 0.5,
+    },
+    1: {
+        "cost": 3450.7882183515485,
+        "price": 5571.193442463571,
+        "time_hours": 1.9,
+        "time_ready": 20.938055555555554,
+        "weight_kg": 0.5,
+    },
+    2: {
+        "cost": 4121.70995446266,
+        "price": 6648.498524408014,
+        "time_hours": 2.28,
+        "time_ready": 8.297777777777778,
+        "weight_kg": 0.52,
+    },
+}
+EXPECTED_FORM68_DEFAULT = EXPECTED_FORM68_DEFAULT_BY_MODE[1]
+
+# JS, 06.12.2026. Матрица формы 68: без нанесения, УФ, второй материал (матрица ставит лазер).
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],"AluminiumSU055",{"isCutManualMetal":"AccusheadPro12","Material":"isMaterial"},1]'
+REF_FORM68_NOAPP = {
+    **REF_FORM68_DEFAULT,
+    "is_sublimation": False,
+}
+EXPECTED_FORM68_NOAPP = {
+    "cost": 1810.9360655737705,
+    "price": 2928.453868852459,
+    "time_hours": 0.7,
+    "time_ready": 0.7,
+    "weight_kg": 0.39,
+}
+# JS, 06.12.2026: node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],"AluminiumSU055",{"isCutManualMetal":"AccusheadPro12","isUVPrint":{"printerID":"RimalSuvUV","resolution":2,"surface":"isPlain","color":"4+1"},"Material":"isMaterial"},1]'
+REF_FORM68_UV = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "material_id": "AluminiumSU055",
+    "material_mode": "isMaterial",
+    "is_cut_manual_metal": "AccusheadPro12",
+    "is_uv_print": {
+        "printer_id": "RimalSuvUV",
+        "resolution": 2,
+        "surface": "plain",
+        "color": "4+1",
+    },
+    "mode": 1,
+}
+EXPECTED_FORM68_UV = {
+    "cost": 5130.936065573771,
+    "price": 8240.453868852459,
+    "time_hours": 3.04,
+    "time_ready": 37.38,
+    "weight_kg": 0.39,
+}
+# JS, 06.12.2026: AcrylWhite3, mtxCut ставит лазер, сублимация на этом материале скрыта.
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],"AcrylWhite3",{"isCutLaser":{"sizeItem":50,"density":0,"difficulty":1,"lenCut":0},"Material":"isMaterial"},1]'
+REF_FORM68_ACRYL = {
+    "quantity": 100,
+    "width": 50,
+    "height": 50,
+    "material_id": "AcrylWhite3",
+    "material_mode": "isMaterial",
+    "is_cut_laser": {"size_item": 50, "density": 0, "difficulty": 1, "len_cut": 0},
+    "mode": 1,
+}
+EXPECTED_FORM68_ACRYL = {
+    "cost": 1596.0,
+    "price": 2596.0,
+    "time_hours": 0.67,
+    "time_ready": 17.340000000000003,
+    "weight_kg": 0.9,
+}
+# JS, 06.12.2026: гравировка вместе с лазером (на гильотине calcTablets isGrave не читает).
+# node scripts/run_js_calc.mjs calcTablets --data current --args '[100,[50,50],"AcrylWhite3",{"isCutLaser":{"sizeItem":50,"density":0,"difficulty":1,"lenCut":0},"isGrave":2,"isGraveFill":[50,50],"Material":"isMaterial"},1]'
+REF_FORM68_GRAVE = {
+    **REF_FORM68_ACRYL,
+    "is_grave": 2,
+    "is_grave_fill": [50, 50],
+}
+EXPECTED_FORM68_GRAVE = {
+    "cost": 20792.0,
+    "price": 33309.0,
+    "time_hours": 22.55,
+    "time_ready": 61.099999999999994,
+    "weight_kg": 0.9,
+}
+REF_FORM68_OPTIONS = (
+    (REF_FORM68_NOAPP, EXPECTED_FORM68_NOAPP),
+    (REF_FORM68_UV, EXPECTED_FORM68_UV),
+    (REF_FORM68_ACRYL, EXPECTED_FORM68_ACRYL),
+    (REF_FORM68_GRAVE, EXPECTED_FORM68_GRAVE),
+    ({**REF_FORM68_DEFAULT, "mode": 2}, EXPECTED_FORM68_DEFAULT_BY_MODE[2]),
+)
+
+
+def test_form68_default_matches_js(calc):
+    """JS, 06.12.2026: дефолт формы 68 (алюминий, гильотина, сублимация, 100 шт 50×50, mode=1)."""
+    r = calc.execute(REF_FORM68_DEFAULT)
+    _assert_js(r, EXPECTED_FORM68_DEFAULT)
+    materials = {m.get("code"): m for m in r.get("materials") or []}
+    assert materials["AluminiumSU055"]["size_mm"] == [600.0, 305.0]
+    assert materials["AluminiumSU055"]["quantity"] == pytest.approx(1.4213114754098362, rel=JS_REL_TOL)
+    assert materials["PaperSublimation128"]["size_mm"] == [297.0, 420.0]
+    assert materials["PaperSublimation128"]["quantity"] == 8
+    for m in materials.values():
+        assert m.get("title")
+        assert m.get("name") != m.get("code")
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+def test_form68_default_modes_match_js(calc, mode):
+    """JS, 06.12.2026: дефолт формы 68 на режимах mode=0, 1, 2."""
+    r = calc.execute({**REF_FORM68_DEFAULT, "mode": mode})
+    _assert_js(r, EXPECTED_FORM68_DEFAULT_BY_MODE[mode])
+
+
+def test_form68_default_mode_monotonic(calc):
+    """Собственное производство: price(0) < price(1) < price(2) и time_ready(2) < time_ready(1) < time_ready(0)."""
+    res = {m: calc.execute({**REF_FORM68_DEFAULT, "mode": m}) for m in (0, 1, 2)}
+    assert res[0]["price"] < res[1]["price"] < res[2]["price"]
+    assert res[2]["time_ready"] < res[1]["time_ready"] < res[0]["time_ready"]
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    REF_FORM68_OPTIONS,
+    ids=["noapp", "uv", "acryl", "grave", "mode-2"],
+)
+def test_form68_options_match_js(calc, params, expected):
+    """JS, 06.12.2026: без нанесения, УФ, акрил, гравировка с лазером и режим «быстрее»."""
+    _assert_js(calc.execute(params), expected)
+
+
+def test_tablets_js_form68_posts_default():
+    """Форма 68: дефолт уходит в calc/tablets, ветки 36, 48, 51 и 76 не исполняются."""
+    import json
+    import subprocess
+
+    js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
+    src = js_path.read_text(encoding="utf-8")
+    assert "/* form 68 */" in src
+    assert "/* form 36 */" in src
+    assert "/* form 48 */" in src
+    assert "/* form 51 */" in src
+    assert "/* form 76 */" in src
+    assert "get_element_id_by_name(__form_id__, 'mtxCut')" in src
+    assert "__form_id__ == 68" not in src and "__form_id__ === 68" not in src
+    assert "calcShild" not in src
+    assert "{{numW}}" not in src
+    assert "{{numH}}" not in src
+    assert "ezfc_functions.get_value_from(2724, true)[0]" in src
+    assert "ezfc_functions.get_value_from(2728, true)[0]" in src
+    assert "ezfc_functions.get_value_from(2731, true)[0]" in src
+    assert "ezfc_functions.get_value_from(2766, true)[0]" in src
+    assert "insaincalc.calcApi('tablets'" in src
+    assert "insaincalc.syncUrl(" in src
+    assert "insaincalc.showResult(" in src
+
+    def run_form(values: dict) -> dict:
+        filled = src.replace("{{numN}}", str(values.get("qty", 100)))
+        harness = (
+            "var vals = " + json.dumps(values) + ";\n"
+            "var __form_id__ = 68;\n"
+            "var ezfc_functions = {\n"
+            "  get_element_id_by_name: function (formId, name) {\n"
+            "    return name === 'mtxCut' ? 2726 : 0;\n"
+            "  },\n"
+            "  get_value_from: function (id, calc, third, opts) {\n"
+            "    if (opts && opts.return_value === 'index') {\n"
+            "      var indexes = {2724: vals.materialIndex, 2728: vals.cutIndex, 2731: vals.appIndex};\n"
+            "      return [indexes[id] == null ? 0 : indexes[id]];\n"
+            "    }\n"
+            "    if (id === 2722) return vals.width;\n"
+            "    if (id === 2723) return vals.height;\n"
+            "    if (id === 2724) return [vals.material];\n"
+            "    if (id === 2728) return [vals.cut];\n"
+            "    if (id === 2731) return [vals.app];\n"
+            "    if (id === 2751) return vals.adhesive ? 1 : 0;\n"
+            "    if (id === 2766) return [vals.mode];\n"
+            "    return [''];\n"
+            "  }\n"
+            "};\n"
+            "var posted = null, synced = null;\n"
+            "var insaincalc = {\n"
+            "  syncUrl: function (obj) { synced = obj; },\n"
+            "  calcApi: function (slug, body) {\n"
+            "    posted = { slug: slug, body: body };\n"
+            "    return { then: function () { return { catch: function () {} }; } };\n"
+            "  },\n"
+            "  showResult: function () {},\n"
+            "  showError: function () {}\n"
+            "};\n"
+            + filled
+            + "\nprocess.stdout.write(JSON.stringify({ posted: posted, synced: synced }));\n"
+        )
+        proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, encoding="utf-8")
+        assert proc.returncode == 0, proc.stderr
+        return json.loads(proc.stdout)
+
+    default = run_form({
+        "width": 50,
+        "height": 50,
+        "material": "AluminiumSU055",
+        "materialIndex": 4,
+        "cut": "isCutManualMetal",
+        "cutIndex": 1,
+        "app": "isSublimation",
+        "appIndex": 3,
+        "mode": "1",
+        "adhesive": False,
+    })
+    assert default["posted"]["slug"] == "tablets"
+    assert default["posted"]["body"] == {
+        "quantity": 100,
+        "width": 50,
+        "height": 50,
+        "material_id": "AluminiumSU055",
+        "material_mode": "isMaterial",
+        "is_cut_manual_metal": "AccusheadPro12",
+        "is_sublimation": True,
+        "mode": 1,
+    }
+    assert "is_grave" not in default["posted"]["body"]
+    assert "is_uv_print" not in default["posted"]["body"]
+    assert default["synced"] == {
+        "numN": 100,
+        "numW": 50,
+        "numH": 50,
+        "dpdMaterial": 4,
+        "dpdCut": 1,
+        "dpdApplication": 3,
+        "chkAdhesiveLayer": "",
+        "rdoModeProduction": 1,
+    }
+
+    grave_metal = run_form({
+        "width": 50,
+        "height": 50,
+        "material": "AluminiumSU055",
+        "materialIndex": 4,
+        "cut": "isCutManualMetal",
+        "cutIndex": 1,
+        "app": "isGrave",
+        "appIndex": 2,
+        "mode": "1",
+    })
+    assert "is_grave" not in grave_metal["posted"]["body"]
+    assert grave_metal["posted"]["body"]["is_cut_manual_metal"] == "AccusheadPro12"
+    assert "is_sublimation" not in grave_metal["posted"]["body"]
+
+    grave_laser = run_form({
+        "width": 50,
+        "height": 80,
+        "material": "AcrylWhite3",
+        "materialIndex": 1,
+        "cut": "isCutLaser",
+        "cutIndex": 0,
+        "app": "isGrave",
+        "appIndex": 2,
+        "mode": "2",
+        "qty": 3,
+    })
+    assert grave_laser["posted"]["body"]["is_cut_laser"] == {
+        "size_item": 50,
+        "density": 0,
+        "difficulty": 1,
+        "len_cut": 0,
+    }
+    assert grave_laser["posted"]["body"]["is_grave"] == 2
+    assert grave_laser["posted"]["body"]["is_grave_fill"] == [50, 80]
+    assert grave_laser["posted"]["body"]["mode"] == 2
+    assert grave_laser["synced"]["numN"] == 3
+    assert grave_laser["synced"]["dpdCut"] == 0
+
+    uv = run_form({
+        "width": 50,
+        "height": 50,
+        "material": "AluminiumSU055",
+        "materialIndex": 4,
+        "cut": "isCutManualMetal",
+        "cutIndex": 1,
+        "app": "isUVPrint",
+        "appIndex": 1,
+        "mode": "1",
+        "adhesive": True,
+    })
+    assert uv["posted"]["body"]["is_uv_print"] == {
+        "printer_id": "RimalSuvUV",
+        "resolution": 2,
+        "surface": "plain",
+        "color": "4+1",
+    }
+    assert "is_sublimation" not in uv["posted"]["body"]
+    assert "chkAdhesiveLayer" not in uv["posted"]["body"]
+    assert uv["synced"]["chkAdhesiveLayer"] == 0
+
+    zero_mode = run_form({
+        "width": 50,
+        "height": 50,
+        "material": "AluminiumSU055",
+        "materialIndex": 4,
+        "cut": "isCutManualMetal",
+        "cutIndex": 1,
+        "app": "isSublimation",
+        "appIndex": 3,
+        "mode": "0",
+    })
+    assert zero_mode["posted"]["body"]["mode"] == 0
+    assert zero_mode["synced"]["rdoModeProduction"] == 0
+
+    empty_mode = run_form({
+        "width": 50,
+        "height": 50,
+        "material": "AluminiumSU055",
+        "materialIndex": 4,
+        "cut": "isCutManualMetal",
+        "cutIndex": 1,
+        "app": "isSublimation",
+        "appIndex": 3,
+        "mode": "",
+    })
+    assert empty_mode["posted"]["body"]["mode"] == 1
+    assert empty_mode["synced"]["rdoModeProduction"] == 1
+
+
