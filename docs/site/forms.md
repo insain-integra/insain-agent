@@ -14,14 +14,14 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 
 | Страница (URL) | Форма ezFC | slug API | Статус |
 |---|---|---|---|
-| https://insain.ru/catalog/listovki-pod-zakaz/ (Листовки под заказ) | 6 CalcPrint | — | старый JS `insaincalc.calcPrintSheet` |
+| https://insain.ru/catalog/listovki-pod-zakaz/ (Листовки под заказ) | 96 CalcPrint duplicate | print_sheet | API через `insaincalc.calcApi` (резерв JS: форма 6, черновик 2586890) |
 | — | 10 _ExternalTest | — | старый JS `insaincalc.calc_fun1`, `insaincalc.calc_fun2`, `insaincalc.calc_fun3` |
 | https://insain.ru/catalog/znachki-zakatnye-kruglye/ (Значки закатные круглые) | 12 CalcButtonPins | — | старый JS `insaincalc.calcButtonPins` (копия: форма 101, товар 2586896 draft) |
 | https://insain.ru/catalog/vizitki/ (Визитки) | 19 CalcCards | — | старый JS `insaincalc.calcPrintSheet` |
-| https://insain.ru/catalog/plotternaya-rezka/ (Плоттерная резка) | 22 CalcSticker | — | старый JS `insaincalc.calcSticker` |
-| https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/ (Широкоформатная печать на заказ) | 23 CalcPrintWide | — | старый JS `insaincalc.calcPrintRoll` |
-| https://insain.ru/catalog/uf-pechat-na-suveniry/ (УФ-печать на сувениры) | 26 CalcUVPrint | — | старый JS `insaincalc.calcUVPrint` |
-| https://insain.ru/catalog/lazernaya-gravirovka-i-rezka/ (Лазерная гравировка и резка) | 28 CalcLaser | — | старый JS `insaincalc.calcLaser` |
+| https://insain.ru/catalog/plotternaya-rezka/ (Плоттерная резка) | 97 CalcSticker duplicate | sticker | API через `insaincalc.calcApi` (резерв JS: форма 22, черновик 2586891) |
+| https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/ (Широкоформатная печать на заказ) | 99 CalcPrintWide duplicate | print_roll | API через `insaincalc.calcApi` (резерв JS: форма 23, черновик 2586893) |
+| https://insain.ru/catalog/uf-pechat-na-suveniry/ (УФ-печать на сувениры) | 87 CalcUVPrint duplicate | uv_print | API через `insaincalc.calcApi` (резерв JS: форма 26, черновик 2586881) |
+| https://insain.ru/catalog/lazernaya-gravirovka-i-rezka/ (Лазерная гравировка и резка) | 98 CalcLaser duplicate | laser | API через `insaincalc.calcApi` (резерв JS: форма 28, черновик 2586892) |
 | https://insain.ru/catalog/stikerpak/ (Стикерпак) | 29 CalcStickerPack | — | старый JS `insaincalc.calcSticker` |
 | https://insain.ru/catalog/naklejki-s-polimernoj-zalivkoj/ (Наклейки с полимерной заливкой) | 30 CalcPolySticker | — | старый JS `insaincalc.calcPolySticker` |
 | https://insain.ru/catalog/bejdzhi-s-polimernoj-zalivkoj/ (Бейджи с полимерной заливкой) | 31 CalcPolyBadge | — | старый JS `insaincalc.calcBadge` |
@@ -30,16 +30,16 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 | https://insain.ru/catalog/tablichki-s-uf-pechatyu/ (Калькулятор табличек) | 36 CalcTabs | — | старый JS `insaincalc.calcTablets` |
 | https://insain.ru/catalog/tampopechat/ (Тампопечать) | 38 CalcPadPrint | — | старый JS `insaincalc.calcPadPrint` |
 | https://insain.ru/catalog/kalkulyator-naneseniya-na-odezhdu/ (Калькулятор нанесения на одежду) | 40 CalcHeatPress | — | старый JS `insaincalc.calcHeatPress` |
-| https://insain.ru/catalog/kalkulyator-sublimaczionnoj-pechati-na-kruzhki/ (Калькулятор сублимационной печати на кружки) | 41 CalcMug | — | старый JS `insaincalc.calcMug` |
+| https://insain.ru/catalog/kalkulyator-sublimaczionnoj-pechati-na-kruzhki/ (Калькулятор сублимационной печати на кружки) | 88 CalcMug duplicate | mug | API через `insaincalc.calcApi` (резерв JS: форма 41, черновик 2586882) |
 | https://insain.ru/catalog/kalkulyator-bloknotov/ (Калькулятор блокнотов) | 45 CalcNotebook | — | старый JS `insaincalc.calcNotebook` |
-| https://insain.ru/catalog/kalkulyator-pressvolov/ (Калькулятор прессволов) | 46 CalcPresswall | — | старый JS `insaincalc.calcPresswall` |
+| https://insain.ru/catalog/kalkulyator-pressvolov/ (Калькулятор прессволов) | 92 CalcPresswall duplicate | presswall | API через `insaincalc.calcApi` (резерв JS: форма 46, черновик 2586885) |
 | https://insain.ru/catalog/kalkulyator-stendov/ (Калькулятор стендов) | 48 CalcStands | — | старый JS `insaincalc.calcTablets` |
-| https://insain.ru/catalog/kalkulyator-rollapov/ (Калькулятор роллапов) | 49 CalcRollup | — | старый JS `insaincalc.calcRollup` |
+| https://insain.ru/catalog/kalkulyator-rollapov/ (Калькулятор роллапов) | 93 CalcRollup duplicate | rollup | API через `insaincalc.calcApi` (резерв JS: форма 49, черновик 2586886) |
 | https://insain.ru/catalog/kalkulyator-kvartalnyh-kalendarej/ (Калькулятор квартальных календарей) | 50 CalcCalendarQuarterly | — | старый JS `insaincalc.calcCalendarQuarterly` |
 | https://insain.ru/catalog/kalkulyator-heshtegov/ (Калькулятор хештегов) | 51 CalcHashtags | — | старый JS `insaincalc.calcTablets` |
 | https://insain.ru/catalog/kalkulyator-perekidnyh-kalendarej/ (Калькулятор перекидных календарей) | 52 CalcCalendarFlip | — | старый JS `insaincalc.calcCalendarFlip` |
 | https://insain.ru/catalog/kulkulyator-magnitov-vinilovyh/ (Калькулятор магнитов виниловых) | 54 CalcMagnetLamination | — | старый JS `insaincalc.calcMagnetLamination` |
-| https://insain.ru/catalog/kalkulyator-flazhkov-bumazhnyh/ (Калькулятор флажков бумажных) | 55 CalcFlagPaper | — | старый JS `insaincalc.calcFlagPaper` |
+| https://insain.ru/catalog/kalkulyator-flazhkov-bumazhnyh/ (Калькулятор флажков бумажных) | 95 CalcFlagPaper duplicate | flag | API через `insaincalc.calcApi` (резерв JS: форма 55, черновик 2586888) |
 | https://insain.ru/catalog/kalkulyator-plastikovyh-kart/ (Калькулятор пластиковых карт) | 56 CalcPlasticCards | — | старый JS `insaincalc.calcPlasticCards` |
 | https://insain.ru/catalog/magnity-polimernye/ (Магниты полимерные) | 57 CalcMagnetPoly | — | старый JS `insaincalc.calcMagnetLamination` |
 | https://insain.ru/catalog/znachki-polimernye/ (Значки полимерные) | 60 CalcPolyPin | — | старый JS `insaincalc.calcBadge` |
@@ -50,22 +50,22 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 | https://insain.ru/catalog/bejdzhi-s-lazernoj-gravirovkoj/ (Бейджи с лазерной гравировкой) | 64 CalcBadge | — | старый JS `insaincalc.calcBadge` |
 | https://insain.ru/catalog/kalkulyator-nastolnyh-perekidnyh-kalendarej/ (Калькулятор настольных перекидных календарей) | 66 CalcCalendarTable | — | старый JS `insaincalc.calcCalendarTableFlip` |
 | https://insain.ru/catalog/kalkulyator-shildov/ (Калькулятор шильдов) | 68 CalcShild | — | старый JS `insaincalc.calcTablets` |
-| https://insain.ru/catalog/kalkulyator-nagradnyh-plaketok/ (Калькулятор наградных плакеток) | 69 CalcPlaque | — | старый JS `insaincalc.calcPlaque` |
+| https://insain.ru/catalog/kalkulyator-nagradnyh-plaketok/ (Калькулятор наградных плакеток) | 86 CalcPlaque duplicate | plaque | API через `insaincalc.calcApi` (резерв JS: форма 69, черновик 2586879) |
 | https://insain.ru/catalog/stikerpaki-s-polimernoj-zalivkoj/ (Стикерпаки с полимерной заливкой) | 70 CalcPolyStickerPack | — | старый JS `insaincalc.calcPolyStickerPack` |
 | — | 71 setStickers | — | не калькулятор |
 | — | 72 setPockets | — | не калькулятор |
-| https://insain.ru/catalog/kalkulyator-vympelov-bumazhnyh/ (Калькулятор вымпелов бумажных) | 73 CalcPennantPaper | — | старый JS `insaincalc.calcPennantPaper` |
+| https://insain.ru/catalog/kalkulyator-vympelov-bumazhnyh/ (Калькулятор вымпелов бумажных) | 94 CalcPennantPaper duplicate | pennant | API через `insaincalc.calcApi` (резерв JS: форма 73, черновик 2586887) |
 | https://insain.ru/catalog/kalkulyator-akrilovyh-brelokov/ (Калькулятор акриловых брелоков) | 74 CalcАcrylicKeychains | — | старый JS `insaincalc.calcAcrylicKeychain` |
 | https://insain.ru/catalog/akrilovye-magnity/ (Акриловые магниты) | 75 CalcАcrylicMagnets | — | старый JS `insaincalc.calcAcrylicMagnets` (копия: форма 118, товар 2586914 draft) |
 | https://insain.ru/catalog/transparanty-bessmertnyj-polk/ (Транспаранты Бессмертный полк) | 76 CalcTabs9May | — | старый JS `insaincalc.calcTablets` (копия: форма 130, товар 2586935 draft) |
 | — | 77 setLayers | — | не калькулятор |
-| https://insain.ru/catalog/kalkulyator-akrilovyh-prizov/ (Калькулятор акриловых призов) | 78 CalcAcrilycPrizes | — | старый JS `insaincalc.calcAcrilycPrizes` |
+| https://insain.ru/catalog/kalkulyator-akrilovyh-prizov/ (Калькулятор акриловых призов) | 91 CalcAcrilycPrizes duplicate | acrylic_prizes | API через `insaincalc.calcApi` (резерв JS: форма 78, черновик 2586884) |
 | https://insain.ru/catalog/kalkulyator-pazlov/ (Калькулятор пазлов) | 79 CalcPuzzle | puzzle | API через `insaincalc.calcApi` |
 | https://insain.ru/catalog/canvas/ (Печать на холсте) | 80 CalcCanvas | — | старый JS `insaincalc.calcCanvas` |
-| https://insain.ru/catalog/listovki-po-akczii/ (Листовки по акции) | 82 CalcPrintPromo | — | старый JS `insaincalc.calcPrintOffsetPromo` |
+| https://insain.ru/catalog/listovki-po-akczii/ (Листовки по акции) | 100 CalcPrintPromo duplicate | print_offset | API через `insaincalc.calcApi` (резерв JS: форма 82, черновик 2586895) |
 | https://insain.ru/catalog/vizitki-po-akczii/ (Визитки по акции) | 83 CalcCardPromo | — | старый JS `insaincalc.calcPrintOffsetPromo` |
 | https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 84 CalcBadgeLamination | — | старый JS `insaincalc.calcBadge` |
-| https://insain.ru/catalog/kalkulyator-tisneniya/ (Калькулятор тиснения) | 85 CalcEmbossing | — | старый JS `insaincalc.calcEmbossing` |
+| https://insain.ru/catalog/kalkulyator-tisneniya/ (Калькулятор тиснения) | 89 CalcEmbossing duplicate | embossing | API через `insaincalc.calcApi` (резерв JS: форма 85, черновик 2586883) |
 
 В названиях форм 74 и 75 буква «А» кириллическая (`U+0410`): `CalcАcrylicKeychains`, `CalcАcrylicMagnets`.
 
@@ -77,14 +77,14 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 
 | Статус | Форм | Опубликованных страниц |
 |---|---:|---:|
-| API через `insaincalc.calcApi` | 1 | 1 |
-| старый JS `insaincalc.calc…` | 45 | 47 |
+| API через `insaincalc.calcApi` | 15 | 15 |
+| старый JS `insaincalc.calc…` | 31 | 33 |
 | не калькулятор | 3 | 0 |
 
-Непереведённых форм: **45** (вызова `calcApi` нет). 44 из них на опубликованных товарах. Ещё одна — `_ExternalTest` (id 10), страницы нет. Не калькуляторы без страницы: `setStickers` (71), `setPockets` (72), `setLayers` (77).
+Непереведённых форм: **31** (вызова `calcApi` нет). 30 из них на опубликованных товарах. Ещё одна — `_ExternalTest` (id 10), страницы нет. Не калькуляторы без страницы: `setStickers` (71), `setPockets` (72), `setLayers` (77).
 
-К форме через `calcApi` привязан один slug: `puzzle`.
+К форме через `calcApi` привязаны 15 slug: `acrylic_prizes`, `embossing`, `flag`, `laser`, `mug`, `pennant`, `plaque`, `presswall`, `print_offset`, `print_roll`, `print_sheet`, `puzzle`, `rollup`, `sticker`, `uv_print`.
 
-Не привязаны ни к одной форме (37 из 38): `laser`, `cut_plotter`, `cut_roller`, `milling`, `lamination`, `print_sheet`, `print_wide`, `print_inkjet`, `print_roll`, `print_offset`, `sticker`, `poly_sticker`, `poly_sticker_pack`, `uv_print`, `uv_badge`, `cards`, `mug`, `keychain`, `flag`, `pennant`, `rollup`, `design`, `presswall`, `notebook`, `metal_pins`, `acrylic_prizes`, `embossing`, `pad_print`, `magnet_acrylic`, `magnet_laminated`, `badge`, `calendar`, `heat_press`, `canvas`, `tablets`, `shild`, `plaque`.
+Не привязаны ни к одной форме (23 из 38): `cut_plotter`, `cut_roller`, `milling`, `lamination`, `print_wide`, `print_inkjet`, `poly_sticker`, `poly_sticker_pack`, `uv_badge`, `cards`, `keychain`, `design`, `notebook`, `metal_pins`, `pad_print`, `magnet_acrylic`, `magnet_laminated`, `badge`, `calendar`, `heat_press`, `canvas`, `tablets`, `shild`.
 
 Вне таблицы, форм нет. Черновик товара 4893 «Шаблон товара» ссылается на `ezfc_form_id` 44, такой формы нет. Страница https://insain.ru/sample-page/ содержит шорткод `[ezfc id='13' /]`, формы 13 нет. У 9 опубликованных товаров meta `ezfc_form_id` пустое: магниты деревянные, шесть шоколадов с логотипом (5/12/15/20/50/100 г), баннеры, фотообои.

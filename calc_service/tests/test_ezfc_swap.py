@@ -1,0 +1,89 @@
+"""Тесты скрипта пакетного swap ezfc_form_id (scripts/ezfc_swap.py)."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT_PATH = ROOT / "scripts" / "ezfc_swap.py"
+PHP_PATH = ROOT / "scripts" / "ezfc_swap_apply.php"
+
+
+def _load_module():
+    spec = importlib.util.spec_from_file_location("ezfc_swap", SCRIPT_PATH)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_batch_1_manifest_valid_and_has_14_forms():
+    mod = _load_module()
+    manifest = mod.load_manifest("1", None)
+    assert manifest["batch"] == "batch-1"
+    assert len(manifest["pairs"]) == 14
+    live_ids = {p["live_form"] for p in manifest["pairs"]}
+    copy_ids = {p["copy_form"] for p in manifest["pairs"]}
+    assert live_ids.isdisjoint(copy_ids)
+    assert all(p["url"].startswith("/catalog/") for p in manifest["pairs"])
+    assert all(p["draft_product"] > 0 for p in manifest["pairs"])
+
+
+def test_validate_manifest_rejects_same_ids_and_duplicates():
+    mod = _load_module()
+    with pytest.raises(ValueError, match="совпадают"):
+        mod.validate_manifest({"pairs": [{"slug": "plaque", "live_form": 69, "copy_form": 69}]})
+
+    with pytest.raises(ValueError, match="дубль"):
+        mod.validate_manifest(
+            {
+                "pairs": [
+                    {"slug": "plaque", "live_form": 69, "copy_form": 86, "draft_product": 1},
+                    {"slug": "mug", "live_form": 41, "copy_form": 86, "draft_product": 2},
+                ]
+            }
+        )
+
+    with pytest.raises(ValueError, match="дубль draft_product"):
+        mod.validate_manifest(
+            {
+                "pairs": [
+                    {"slug": "plaque", "live_form": 69, "copy_form": 86, "draft_product": 100},
+                    {"slug": "mug", "live_form": 41, "copy_form": 88, "draft_product": 100},
+                ]
+            }
+        )
+
+
+def test_check_smoke_html_detects_form_and_calc_api():
+    mod = _load_module()
+    html_ok = (
+        '<form id="ezfc-form-86" class="ezfc-form">'
+        "<script>insaincalc.calcApi('plaque', {quantity: 1});</script></form>"
+    )
+    ok, issues = mod.check_smoke_html(html_ok, 86, "plaque")
+    assert ok is True
+    assert issues == []
+
+    html_old = (
+        '<form id="ezfc-form-69" class="ezfc-form">'
+        "<script>insaincalc.calcPlaque(1);</script></form>"
+    )
+    ok2, issues2 = mod.check_smoke_html(html_old, 86, "plaque")
+    assert ok2 is False
+    assert any("ezfc-form-86" in msg for msg in issues2)
+    assert any("calcApi('plaque'" in msg for msg in issues2)
+
+
+def test_php_apply_uses_update_post_meta_and_supports_restore():
+    php = PHP_PATH.read_text(encoding="utf-8")
+    assert "update_post_meta(" in php
+    assert "ezfc_swap_run_restore" in php
+    assert "wp_cache_flush()" in php
+    # Нет прямого SQL на запись в таблицы ezFC
+    assert "wpdb->update" not in php
+    assert "wpdb->insert" not in php
+    assert "wpdb->delete" not in php

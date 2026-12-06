@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Пакетный swap ezfc_form_id между боевыми формами ezFC (старый JS) и копиями (API).
+
+Примеры:
+  python scripts/ezfc_swap.py check --batch 1
+  python scripts/ezfc_swap.py apply --batch 1 [--allow-drift]
+  python scripts/ezfc_swap.py smoke --batch 1
+  python scripts/ezfc_swap.py restore --backup /tmp/ezfc-swap-batch-1-....json [--apply]
+  python scripts/ezfc_swap.py check --manifest path/to/manifest.json
+
+Старые боевые формы не удаляются и не меняются: они переезжают на черновики товаров
+для прямого сравнения, а откат любого пакета — одна команда restore.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+PHP_APPLY_PATH = ROOT / "scripts" / "ezfc_swap_apply.php"
+DEFAULT_SSH_HOST = "insain-prod"
+WP_PATH = "/var/www/insain.ru"
+SITE_BASE = "https://insain.ru"
+
+# Пакет 1: 14 форм из todo/forms-batch-switch.md (проверены на копиях и приняты).
+BATCH_1_PAIRS: list[dict[str, Any]] = [
+    {"slug": "plaque", "live_form": 69, "copy_form": 86, "draft_product": 2586879, "url": "/catalog/kalkulyator-nagradnyh-plaketok/"},
+    {"slug": "uv_print", "live_form": 26, "copy_form": 87, "draft_product": 2586881, "url": "/catalog/uf-pechat-na-suveniry/"},
+    {"slug": "mug", "live_form": 41, "copy_form": 88, "draft_product": 2586882, "url": "/catalog/kalkulyator-sublimaczionnoj-pechati-na-kruzhki/"},
+    {"slug": "embossing", "live_form": 85, "copy_form": 89, "draft_product": 2586883, "url": "/catalog/kalkulyator-tisneniya/"},
+    {"slug": "acrylic_prizes", "live_form": 78, "copy_form": 91, "draft_product": 2586884, "url": "/catalog/kalkulyator-akrilovyh-prizov/"},
+    {"slug": "presswall", "live_form": 46, "copy_form": 92, "draft_product": 2586885, "url": "/catalog/kalkulyator-pressvolov/"},
+    {"slug": "rollup", "live_form": 49, "copy_form": 93, "draft_product": 2586886, "url": "/catalog/kalkulyator-rollapov/"},
+    {"slug": "pennant", "live_form": 73, "copy_form": 94, "draft_product": 2586887, "url": "/catalog/kalkulyator-vympelov-bumazhnyh/"},
+    {"slug": "flag", "live_form": 55, "copy_form": 95, "draft_product": 2586888, "url": "/catalog/kalkulyator-flazhkov-bumazhnyh/"},
+    {"slug": "print_sheet", "live_form": 6, "copy_form": 96, "draft_product": 2586890, "url": "/catalog/listovki-pod-zakaz/"},
+    {"slug": "sticker", "live_form": 22, "copy_form": 97, "draft_product": 2586891, "url": "/catalog/plotternaya-rezka/"},
+    {"slug": "laser", "live_form": 28, "copy_form": 98, "draft_product": 2586892, "url": "/catalog/lazernaya-gravirovka-i-rezka/"},
+    {"slug": "print_roll", "live_form": 23, "copy_form": 99, "draft_product": 2586893, "url": "/catalog/shirokoformatnaya-pechat-na-zakaz/"},
+    {"slug": "print_offset", "live_form": 82, "copy_form": 100, "draft_product": 2586895, "url": "/catalog/listovki-po-akczii/"},
+]
+
+BATCHES: dict[str, dict[str, Any]] = {
+    "1": {"batch": "batch-1", "pairs": BATCH_1_PAIRS},
+}
+
+
+def _stdout_utf8() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+        except (OSError, ValueError):
+            pass
+
+
+def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Проверить структуру манифеста swap: уникальность ID, валидность пар."""
+    if not isinstance(manifest, dict):
+        raise ValueError("манифест должен быть JSON-объектом")
+    pairs = manifest.get("pairs")
+    if not isinstance(pairs, list) or not pairs:
+        raise ValueError("в манифесте должен быть непустой список pairs")
+
+    seen_live: set[int] = set()
+    seen_copy: set[int] = set()
+    seen_draft: set[int] = set()
+    cleaned: list[dict[str, Any]] = []
+
+    for idx, pair in enumerate(pairs, 1):
+        if not isinstance(pair, dict):
+            raise ValueError(f"пара #{idx}: ожидается объект")
+        slug = str(pair.get("slug", "")).strip()
+        live = pair.get("live_form")
+        copy = pair.get("copy_form")
+        draft = pair.get("draft_product", 0)
+        url = str(pair.get("url", "")).strip()
+
+        if not slug:
+            raise ValueError(f"пара #{idx}: пустой slug")
+        if not isinstance(live, int) or isinstance(live, bool) or live <= 0:
+            raise ValueError(f"пара {slug}: некорректный live_form={live!r}")
+        if not isinstance(copy, int) or isinstance(copy, bool) or copy <= 0:
+            raise ValueError(f"пара {slug}: некорректный copy_form={copy!r}")
+        if live == copy:
+            raise ValueError(f"пара {slug}: live_form и copy_form совпадают ({live})")
+        if not isinstance(draft, int) or isinstance(draft, bool) or draft < 0:
+            raise ValueError(f"пара {slug}: некорректный draft_product={draft!r}")
+
+        if live in seen_live or live in seen_copy:
+            raise ValueError(f"пара {slug}: дубль live_form={live}")
+        if copy in seen_copy or copy in seen_live:
+            raise ValueError(f"пара {slug}: дубль copy_form={copy}")
+        if draft > 0 and draft in seen_draft:
+            raise ValueError(f"пара {slug}: дубль draft_product={draft}")
+
+        seen_live.add(live)
+        seen_copy.add(copy)
+        if draft > 0:
+            seen_draft.add(draft)
+
+        cleaned.append(
+            {
+                "slug": slug,
+                "live_form": live,
+                "copy_form": copy,
+                "draft_product": draft,
+                "url": url,
+            }
+        )
+
+    batch = re.sub(r"[^a-zA-Z0-9_-]", "", str(manifest.get("batch", "custom"))) or "custom"
+    return {"batch": batch, "pairs": cleaned}
+
+
+def load_manifest(batch: str | None, manifest_path: str | None) -> dict[str, Any]:
+    """Загрузить манифест по номеру пакета или пути к JSON-файлу."""
+    if manifest_path:
+        raw = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+        return validate_manifest(raw)
+    if batch and batch in BATCHES:
+        return validate_manifest(BATCHES[batch])
+    raise ValueError(f"укажите --batch ({', '.join(sorted(BATCHES))}) или --manifest <путь>")
+
+
+def check_smoke_html(html: str, copy_form: int, slug: str) -> tuple[bool, list[str]]:
+    """Проверить HTML боевой страницы после swap: id новой формы и вызов calcApi."""
+    issues: list[str] = []
+    form_marker = f"ezfc-form-{copy_form}"
+    if form_marker not in html:
+        issues.append(f"нет {form_marker}")
+    api_re = re.compile(rf"calcApi\(\s*['\"]{re.escape(slug)}['\"]")
+    if not api_re.search(html):
+        issues.append(f"нет calcApi('{slug}'")
+    return (len(issues) == 0, issues)
+
+
+def _run_cmd(cmd: Sequence[str]) -> int:
+    proc = subprocess.run(cmd, check=False)
+    return proc.returncode
+
+
+def run_remote_swap(
+    manifest: dict[str, Any],
+    mode: str,
+    *,
+    ssh_host: str = DEFAULT_SSH_HOST,
+    allow_drift: bool = False,
+) -> int:
+    """Передать PHP + JSON на VDS и запустить wp eval-file."""
+    if not PHP_APPLY_PATH.is_file():
+        raise FileNotFoundError(f"нет файла {PHP_APPLY_PATH}")
+
+    remote_php = "/tmp/ezfc_swap_apply.php"
+    remote_pkg = f"/tmp/ezfc-swap-pkg-{manifest['batch']}.json"
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tmp:
+        json.dump(manifest, tmp, ensure_ascii=False, indent=2)
+        local_pkg = Path(tmp.name)
+
+    try:
+        rc = _run_cmd(["scp", "-q", str(PHP_APPLY_PATH), f"{ssh_host}:{remote_php}"])
+        if rc != 0:
+            return rc
+        rc = _run_cmd(["scp", "-q", str(local_pkg), f"{ssh_host}:{remote_pkg}"])
+        if rc != 0:
+            return rc
+
+        extra = " allow-drift" if allow_drift else ""
+        remote_cmd = (
+            f"sudo -u www-data wp eval-file {remote_php} {remote_pkg} {mode}{extra}"
+            f" --path={WP_PATH}"
+        )
+        if mode == "apply":
+            remote_cmd += (
+                f" && sudo -u www-data wp cache flush --path={WP_PATH}"
+                f" && (sudo -u www-data wp litespeed-purge all --path={WP_PATH} 2>/dev/null || true)"
+            )
+        return _run_cmd(["ssh", ssh_host, remote_cmd])
+    finally:
+        local_pkg.unlink(missing_ok=True)
+
+
+def run_remote_restore(
+    backup_path: str,
+    *,
+    apply: bool,
+    ssh_host: str = DEFAULT_SSH_HOST,
+) -> int:
+    """Выполнить откат (или dry-run отката) на VDS по файлу бэкапа."""
+    if not PHP_APPLY_PATH.is_file():
+        raise FileNotFoundError(f"нет файла {PHP_APPLY_PATH}")
+    remote_php = "/tmp/ezfc_swap_apply.php"
+    rc = _run_cmd(["scp", "-q", str(PHP_APPLY_PATH), f"{ssh_host}:{remote_php}"])
+    if rc != 0:
+        return rc
+    flag = " apply" if apply else ""
+    remote_cmd = (
+        f"sudo -u www-data wp eval-file {remote_php} restore {backup_path}{flag}"
+        f" --path={WP_PATH}"
+    )
+    if apply:
+        remote_cmd += (
+            f" && sudo -u www-data wp cache flush --path={WP_PATH}"
+            f" && (sudo -u www-data wp litespeed-purge all --path={WP_PATH} 2>/dev/null || true)"
+        )
+    return _run_cmd(["ssh", ssh_host, remote_cmd])
+
+
+def _smoke_one(pair: dict[str, Any], base: str, timeout: float) -> tuple[bool, str]:
+    url_path = pair.get("url") or ""
+    if not url_path:
+        return True, f"  SKIP {pair['slug']}: не задан url"
+    full_url = url_path if url_path.startswith("http") else f"{base}{url_path}"
+    req = urllib.request.Request(
+        full_url,
+        headers={
+            "User-Agent": "insain-ezfc-smoke/1.0",
+            "Accept-Encoding": "gzip",
+            "Connection": "close",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            status = resp.status
+            raw = resp.read()
+            if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                raw = gzip.decompress(raw)
+            html = raw.decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        return False, f"  FAIL {pair['slug']} ({pair['copy_form']}): HTTP {exc.code} — {full_url}"
+    except Exception as exc:  # noqa: BLE001
+        return False, f"  FAIL {pair['slug']} ({pair['copy_form']}): {exc} — {full_url}"
+
+    ok, issues = check_smoke_html(html, pair["copy_form"], pair["slug"])
+    if status == 200 and ok:
+        return True, f"  OK   {pair['slug']} (form {pair['copy_form']}): 200 — {url_path}"
+    detail = f"HTTP {status}" + ("; " + ", ".join(issues) if issues else "")
+    return False, f"  FAIL {pair['slug']} (form {pair['copy_form']}): {detail} — {url_path}"
+
+
+def run_smoke(manifest: dict[str, Any], *, site_base: str = SITE_BASE, timeout: float = 20.0) -> int:
+    """Быстрый HTTP-smoke боевых URL пакета после swap."""
+    base = site_base.rstrip("/")
+    failed = 0
+    print(f"SMOKE {manifest['batch']} ({len(manifest['pairs'])} страниц):", flush=True)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda p: _smoke_one(p, base, timeout), manifest["pairs"]))
+    for ok, line in results:
+        print(line, flush=True)
+        if not ok:
+            failed += 1
+
+    print(f"Итого smoke: {len(manifest['pairs']) - failed}/{len(manifest['pairs'])} OK", flush=True)
+    return 0 if failed == 0 else 1
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Swap ezfc_form_id боевых форм и копий API.")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    for cmd in ("check", "apply", "smoke"):
+        p = sub.add_parser(cmd)
+        p.add_argument("--batch", choices=sorted(BATCHES), help="Встроенный пакет (например, 1)")
+        p.add_argument("--manifest", help="Путь к JSON-манифесту пар")
+        p.add_argument("--ssh-host", default=DEFAULT_SSH_HOST)
+        if cmd == "apply":
+            p.add_argument("--allow-drift", action="store_true", help="Разрешить запись при дрейфе опций")
+        if cmd == "smoke":
+            p.add_argument("--site-base", default=SITE_BASE)
+
+    pr = sub.add_parser("restore")
+    pr.add_argument("--backup", required=True, help="Путь к JSON-бэкапу на VDS (/tmp/ezfc-swap-....json)")
+    pr.add_argument("--apply", action="store_true", help="Выполнить откат (без флага — только показ)")
+    pr.add_argument("--ssh-host", default=DEFAULT_SSH_HOST)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    _stdout_utf8()
+    args = build_parser().parse_args(argv)
+    if args.command == "restore":
+        return run_remote_restore(args.backup, apply=args.apply, ssh_host=args.ssh_host)
+
+    manifest = load_manifest(args.batch, args.manifest)
+    if args.command == "smoke":
+        return run_smoke(manifest, site_base=args.site_base)
+    if args.command == "check":
+        return run_remote_swap(manifest, "check", ssh_host=args.ssh_host)
+    if args.command == "apply":
+        return run_remote_swap(
+            manifest,
+            "apply",
+            ssh_host=args.ssh_host,
+            allow_drift=args.allow_drift,
+        )
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
