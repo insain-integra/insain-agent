@@ -278,3 +278,7 @@
 - Из `form-tabs-9may`: Подпись поля 3042 на боевой странице: «Длинна пластивого древка,м».
 - Из `form-tabs-9may`: `calc_set_shaft` в `process_tools.py` — не формула `isShaft` таблички.
 - Из `form-tabs-9may`: На превью копии консоль: `TypeError` в `insainParse` (`scrtp.js`), не в `insaincalc` и не в `ezfc`. Расчёт от этого не останавливается.
+- Из `form-shields`: Раннер `scripts/run_js_calc.mjs`: дефолт формы 68 с `materialID=""` падает `Поле weight_kg не число (NaN)` (`calcLaser` → `calcWeight` при пустом материале). Файл раннера не менялся. Дописка — в «Результат», не в `docs/js-runner-cases.md`.
+- Из `form-shields`: `fluAtrwork` (2752) — файл для печати. В `calcApi` не входит, в URL не пишется (файлы в share-URL не кладём).
+- Из `form-shields`: Раннер на `AluminiumSU055` + `isCutLaser` падает `Cannot read properties of undefined (reading '0')` в `calcLaser`. Матрица формы как раз ставит гильотину. Файл раннера не менялся.
+- Из `form-shields`: Гравировка в `calcTablets` считается только внутри `calcLaser`. На гильотине старая цена совпадает с «без нанесения» (2928.45). `tablets.py` при `is_grave` без лазера добавляет лазер (цена 34280). В JS формы 68 `is_grave` уходит в API только вместе с лазером, `tablets.py` не менялся.
