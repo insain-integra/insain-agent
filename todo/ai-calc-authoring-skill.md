@@ -1,6 +1,6 @@
 # ai-calc-authoring-skill
 
-Статус: черновик
+Статус: закрытие
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -60,15 +60,15 @@ Site ops: не нужен
 
 ## Критерии приёмки
 
-- [ ] `python scripts/calc_catalog_index.py` (или подкоманда `scripts/dev.py`) выводит в stdout актуальный сводный список всех `slug` из `CALCULATORS`, категорий `materials/*.json`, `equipment/*.json` и ключей `margin*` из `common.json` без ошибок.
-- [ ] `python -m pytest calc_service/tests/test_calc_catalog_index.py -q` — `passed`, `failed` нет.
-- [ ] В `.cursor/skills/create-calc-with-form/` присутствуют `SKILL.md`, `interview.md`, `backend.md`, `form.md`; все ссылки внутри них на существующие скрипты (`scripts/ezfc_build_form.py`, `scripts/ezfc_build_apply.php`, `scripts/calc_catalog_index.py`) и skills (`new-calculator`, `deploy-api`, `deploy-wp-plugin`) валидны и проверены.
-- [ ] В `SKILL.md` и `interview.md` явно закреплены: обязательные уточняющие вопросы через `AskQuestion`, правило переиспользования текущих калькуляторов/материалов/оборудования, единый стиль форм (эталон 79) и запрет публикации без приёмки владельца.
+- [x] `python scripts/calc_catalog_index.py` (или подкоманда `scripts/dev.py`) выводит в stdout актуальный сводный список всех `slug` из `CALCULATORS`, категорий `materials/*.json`, `equipment/*.json` и ключей `margin*` из `common.json` без ошибок.
+- [x] `python -m pytest calc_service/tests/test_calc_catalog_index.py -q` — `passed`, `failed` нет.
+- [x] В `.cursor/skills/create-calc-with-form/` присутствуют `SKILL.md`, `interview.md`, `backend.md`, `form.md`; все ссылки внутри них на существующие скрипты (`scripts/ezfc_build_form.py`, `scripts/ezfc_build_apply.php`, `scripts/calc_catalog_index.py`) и skills (`new-calculator`, `deploy-api`, `deploy-wp-plugin`) валидны и проверены.
+- [x] В `SKILL.md` и `interview.md` явно закреплены: обязательные уточняющие вопросы через `AskQuestion`, правило переиспользования текущих калькуляторов/материалов/оборудования, единый стиль форм (эталон 79) и запрет публикации без приёмки владельца.
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `make check` (или `python scripts/dev.py check`) — зелёный вывод
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -85,18 +85,47 @@ Site ops: не нужен
 Строка на сессию: `<дата> — <роль>, <модель> — <итог> — дальше <роль>`. Блокер — по формату
 [docs/agents/workflow.md](../docs/agents/workflow.md). Замечания ревью — ниже, в «Ревью N».
 
+- 2026-12-06 — Implementer, Gemini 4 Hydrogen High — созданы skill `.cursor/skills/create-calc-with-form/` (`SKILL.md`, `interview.md`, `backend.md`, `form.md`), `scripts/calc_catalog_index.py`, тесты `calc_service/tests/test_calc_catalog_index.py`, обновлены `.cursor/skills/new-calculator/SKILL.md` и `docs/README.md`; `python scripts/dev.py check` зелёный — дальше Reviewer.
+- 2026-12-06 — Reviewer, Grok 4.7 — принято (блокеров нет; два замечания `желательно`) — дальше человек: слияние.
+- 2026-12-06 — человек — принято — закрытие
+
+## Ревью 1
+
+Вердикт: `принято`. Статус остаётся `ревью`.
+
+Сверено с критериями:
+
+- `python scripts/calc_catalog_index.py` — код 0: 44 slug `CALCULATORS`, 22 файла `materials/*.json` (326 поз.), 11 файлов `equipment/*.json` (78 поз.), 41 ключ `margin*`. Покрытие источников закрепляет `test_collect_catalog_index_covers_all_sources`.
+- `python -m pytest calc_service/tests/test_calc_catalog_index.py -q` — `4 passed` (24.71 с).
+- `SKILL.md`, `interview.md`, `backend.md`, `form.md` на месте. Markdown-ссылки в них, в `.cursor/skills/new-calculator/SKILL.md` и `docs/README.md` разрешаются. Скрипты `scripts/ezfc_build_form.py`, `scripts/ezfc_build_apply.php`, `scripts/calc_catalog_index.py` и skills `new-calculator`, `deploy-api`, `deploy-wp-plugin` существуют. Ожидаемая строка сборки `опций: 192` совпадает с `len(form_options)` шаблона 79.
+- В `SKILL.md` (инварианты 2–5) и `interview.md` (чеклист `AskQuestion`, переиспользование, эталон 79 и запрет публикации в критериях спецификации) нужные правила закреплены.
+- Diff в scope: skill, индекс, тесты, `new-calculator/SKILL.md`, `docs/README.md`, файл задачи. `docs/dashboard.md` — пересборка под статус `ревью`. Общие файлы не менялись.
+
+Замечания (сдачу не держат):
+
+- `желательно` — индекс не показывает вложенные именованные коды внутри записи оборудования, у которой на верхнем уровне есть поля станка (`timePrepare` / `defects`). Не попадают в вывод: `equipment/cards.json` — `White`, `Design`, `ChipEMMarine`, `ChipMifare` (родитель `PlasticCards` есть, без названия); `equipment/tools.json` — `blind` и `foil` внутри `Embossing`. Именованные коды `materials/*.json` сверены полностью, потерь нет.
+- `желательно` — `form.md` после приёмки отправляет обновлять `docs/site/forms.md` по шагам 21–23 `.cursor/skills/ezfc-form-to-api/live.md`. Шаги 21–22 (снимок) новой форме подходят. Шаг 23 правит уже существующие строки реестра с этим id и не описывает добавление новой строки товара.
+
 ## Найдено вне scope
 
 - —
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
-- Часы человека:
-- Работа агентов:
-- Было / стало:
+- Ветка, PR или коммит: ветка `task/ai-calc-authoring-skill`
+- Период: 2026-12-06 — 2026-12-06
+- Часы человека: —
+- Работа агентов: 2 сессии; Implementer: Gemini 4 Hydrogen High; Reviewer: Grok 4.7
+- Было / стало: 0 сквозных skill создания калькулятора и формы / 1 сквозной skill `.cursor/skills/create-calc-with-form/` (4 файла) + CLI-индекс `scripts/calc_catalog_index.py` (44 калькулятора, 22 файла материалов / 326 поз., 11 файлов оборудования / 78 поз., 41 ключ `margin*`) + 4 unit/CLI-теста
 - Сделано:
+  - создан `.cursor/skills/create-calc-with-form/SKILL.md` и модульные файлы этапов `interview.md` (`Analyst`), `backend.md` (`Implementer`), `form.md` (`Site ops` + приёмка);
+  - создан `scripts/calc_catalog_index.py` (вывод `CALCULATORS`, `materials/*.json`, `equipment/*.json`, `margin*` и `baseTimeReady*` из `common.json`; поддержка `--section`, `--filter`, `--verbose`, `--json`);
+  - добавлены тесты `calc_service/tests/test_calc_catalog_index.py`;
+  - уточнена роль подэтапа в `.cursor/skills/new-calculator/SKILL.md` и добавлена ссылка в `docs/README.md`.
 - Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+  - `python scripts/calc_catalog_index.py` (код 0: 44 калькулятора, 22 файла материалов, 11 файлов оборудования, 41 ключ `margin*`);
+  - `python -m pytest calc_service/tests/test_calc_catalog_index.py -q` (`4 passed`);
+  - проверка всех markdown-ссылок и путей в новых и изменённых файлах (`ALL LINKS AND PATHS VALID: 6 files checked`);
+  - `python scripts/dev.py check` (код 0: `1104 passed, 2 skipped` в `calc_service/tests`, `82 passed` в `bot_service/tests`).
+- Не сделано и почему: коммит и слияние в `main` не выполнялись по правилам роли Implementer.
+- Требуется решение: ревью принято, дальше человек — слияние `task/ai-calc-authoring-skill` в `main`. Два замечания `желательно` сдачу не держат.
