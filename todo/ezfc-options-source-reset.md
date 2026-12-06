@@ -34,7 +34,7 @@ Site ops: Opus 5.5
 ## Файлы
 
 - `scripts/ezfc_options_source_reset.php`
-- WordPress: только ключ `options_source` в `data` элементов ezFC с URL `na4u.ru` — все формы, в т.ч. боевые из `todo/forms-batch-switch.md` и копии задач эпика `EPIC-forms-to-api`. С ними пересечение по объекту, не по ключам; сессии Site ops — последовательно, не одновременно с другой записью в формы.
+- WordPress: только ключ `options_source` в `data` элементов ezFC с URL `na4u.ru` — все формы, в т.ч. боевые из `forms-batch-switch` (закрыто 2026-12-06, `docs/history/log.md`) и копии задач эпика `EPIC-forms-to-api`. С ними пересечение по объекту, не по ключам; сессии Site ops — последовательно, не одновременно с другой записью в формы.
 
 ## Не-scope
 
