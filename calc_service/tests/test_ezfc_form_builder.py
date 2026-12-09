@@ -67,7 +67,7 @@ def _sample_spec() -> dict:
                     {
                         "action": "show",
                         "target": "numW",
-                        "operator": "checked",
+                        "operator": "selected",
                         "value": "1",
                     }
                 ],
@@ -259,6 +259,74 @@ def test_build_form_rejects_group_cycle():
     spec["fields"].append({"name": "grpB", "type": "group", "group": "grpA"})
     with pytest.raises(ValueError, match="циклическая"):
         ezfc_build.build_form_package(spec, check_js=False)
+
+
+@pytest.mark.parametrize(
+    "field_idx, cond_patch, expected_err",
+    [
+        (4, {"operator": "checked", "value": "1"}, "недопустимый оператор ezFC 'checked'"),
+        (4, {"operator": "contains", "value": "1"}, "недопустимый оператор ezFC 'contains'"),
+        (4, {"operator": "equals", "value": "yes"}, "сравнивает числовое значение"),
+        (
+            1,
+            {
+                "conditional": [
+                    {"action": "show", "target": "numW", "operator": "equals", "value": "custom"}
+                ]
+            },
+            "сравнивает числовое значение",
+        ),
+        (
+            1,
+            {
+                "conditional": [
+                    {"action": "show", "target": "numW", "operator": "not", "value": ""}
+                ]
+            },
+            "сравнивает числовое значение",
+        ),
+        (
+            4,
+            {"operator": "selected", "value": "1", "operator_chain": ["checked"], "value_chain": ["1"]},
+            r"operator_chain\[0\]",
+        ),
+    ],
+)
+def test_build_form_rejects_invalid_conditional_operators(field_idx, cond_patch, expected_err):
+    spec = _sample_spec()
+    if "conditional" in cond_patch:
+        spec["fields"][field_idx]["conditional"] = cond_patch["conditional"]
+    else:
+        spec["fields"][field_idx]["conditional"][0].update(cond_patch)
+    with pytest.raises(ValueError, match=expected_err):
+        ezfc_build.build_form_package(spec, check_js=False)
+
+
+def test_acrylic_medals_spec_uses_selected_conditional_operators():
+    spec_path = ROOT / "site" / "forms" / "specs" / "acrylic_medals.json"
+    spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+    pkg = ezfc_build.build_form_package(spec)
+    by_name = {el["name"]: el for el in pkg["elements"]}
+
+    shape_cond = by_name["dpdShape"]["data"]["conditional"]
+    assert [(c["operator"], c["value"]) for c in shape_cond] == [
+        ("selected", "custom"),
+        ("selected", "custom"),
+    ]
+
+    two_layers_el = by_name["ckbTwoLayers"]["data"]
+    assert two_layers_el["options"][0]["value"] == "1"
+    assert [(c["operator"], c["value"]) for c in two_layers_el["conditional"]] == [
+        ("selected", "1"),
+        ("selected", "1"),
+        ("selected", "1"),
+    ]
+
+    ribbon_cond = by_name["dpdRibbonType"]["data"]["conditional"]
+    assert [(c["operator"], c["value"]) for c in ribbon_cond] == [
+        ("selected", "universal"),
+        ("selected", "print"),
+    ]
 
 
 def test_validate_read_file_js_patterns_and_stray_placeholders(tmp_path):

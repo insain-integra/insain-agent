@@ -151,14 +151,14 @@ Site ops: Opus 5.5
 - [x] `python -c "import json5; d=json5.load(open('calc_service/data/materials/ribbon.json',encoding='utf-8')); print(len(d['RibbonUniversal'])-('Default' in d['RibbonUniversal']), len(d['RibbonPrint'])-('Default' in d['RibbonPrint']))"` — `10 20`.
 - [x] Локальный API: `POST /api/v1/calc/acrylic_medals` и `GET /api/v1/tool_schema/acrylic_medals` — HTTP 200, ответ содержит `cost`, `price`, `unit_price`, `time_hours`, `time_ready`, `weight_kg`, `materials` (с `code`, `name`, `title`), `share_url`.
 - [x] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — без ошибок, в пакете 15 полей из таблицы маппинга.
-- [ ] Боевой API после деплоя: `POST https://insain.ru/api/v1/calc/acrylic_medals` на дефолтах формы — HTTP 200, `price` равен эталону теста тиража 10; `POST https://insain.ru/api/v1/calc/acrylic_prizes` на дефолтах формы 91 — `price` равен замеру до деплоя.
-- [ ] `curl.exe -s -o NUL -w "%{http_code}" <URL черновика>` без cookies — `404`.
+- [x] Боевой API после деплоя: `POST https://insain.ru/api/v1/calc/acrylic_medals` на дефолтах формы — HTTP 200, `price` равен эталону теста тиража 10; `POST https://insain.ru/api/v1/calc/acrylic_prizes` на дефолтах формы 91 — `price` равен замеру до деплоя.
+- [x] `curl.exe -s -o NUL -w "%{http_code}" <URL черновика>` без cookies — `404`.
 - [ ] На черновике (вход админом): в Network `POST /api/v1/calc/acrylic_medals` — 200; в консоли нет ошибок `insaincalc`/`ezfc`; блок результата по эталону 79; GET-ссылка восстанавливает все поля таблицы; смена `dpdShape`, `dpdMaterial`, `dpdDecor`, `ckbTwoLayers`, `dpdMaterialTop`, `dpdRibbonType`, `dpdRibbon`, `dpdRibbonPrint`, `rdoModeProduction` пересчитывает цену и материалы; поля накладки, своего размера и лент показываются только по условиям.
 - [ ] Владелец принял форму через `AskQuestion`; товар остаётся `draft` до его отдельного решения.
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
+- [x] `make check` (или `python scripts/dev.py check`) — зелёный вывод
 - [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
@@ -187,6 +187,26 @@ Site ops: Opus 5.5
   — дальше Reviewer.
 - 2026-12-10 — Reviewer, Grok 4.7 — принято, блокеров нет — дальше человек (слияние).
 - 2026-12-10 — человек — принято, слияние и выкатка — дальше Site ops.
+- 2026-12-10 — Site ops, Opus 5.5 — API (`11b4b97`) и плагин 0.2.6 выкачены, форма 132 собрана конструктором и привязана к черновику 2586937 (`draft`, гостю 404), API-матрица 18 вариантов — 200; проверка в браузере не сделана: нет админ-сессии — дальше человек (вход в WP), затем Site ops.
+
+```text
+Блокер: проверка формы 132 на черновике 2586937 в браузере под админом (Network, Console, блок 79, GET-ссылка, переключение контролов, условные поля).
+Пробовал: Browser MCP (Chrome) — превью https://insain.ru/?post_type=product&p=2586937&preview=true отдаёт 404 «Страница не найдена», wp-admin/post.php?post=2586937 → редирект на wp-login.php?reauth=1; встроенный браузер Cursor — тоже 404, в шапке «Войти».
+Гипотеза: истекла админ-сессия WordPress в Chrome; черновик закрыт от гостей, как и должно быть.
+Вопрос: войти в https://insain.ru/wp-admin/ в Chrome (Browser MCP) под админом и вернуть задачу Site ops на браузерную проверку.
+Следующая сессия: Site ops, модель Opus 5.5 — только раздел 4 этапа `form.md` (браузер) и приёмка; деплой, сборку и привязку не повторять.
+```
+- 2026-12-10 — человек — выполнен вход в WP-админку в Chrome — дальше Site ops.
+- 2026-12-10 — Site ops, Opus 5.5 — браузерная проверка формы 132 на черновике 2586937: POST 200, дефолт API 2879 (на форме 2 900 после `insaincalc.round`), консоль без ошибок `insaincalc`/`ezfc`, блок 79 на месте; **условные поля не показываются никогда** — `operator` в спеке не из словаря ezFC; товар `draft`, гостю 404 — дальше Implementer, затем Site ops (пересборка формы 132 и повтор проверки).
+
+```text
+Блокер: в форме 132 условные поля (`numWidth`/`numHeight`, `dpdMaterialTop`/`numTopWidth`/`numTopHeight`, `dpdRibbon`, `dpdRibbonPrint`) скрыты при любых значениях `dpdShape`, `ckbTwoLayers`, `dpdRibbonType` — покупатель не может задать свой размер, накладку и выбрать ленту; GET-ссылка для скрытых полей пишет индекс 0 (`dpdMaterialTop=0` при выбранном `AcrylWhite3`).
+Пробовал: Browser MCP (Chrome, админ) — `dpdShape=custom`, `ckbTwoLayers` вкл., `dpdRibbonType` = none/universal/print: у целевых обёрток классы `ezfc-hidden ezfc-custom-hidden`, `offsetParent=null`; цена при этом пересчитывается (POST 200, значения скрытых полей уходят в API по дефолтам). В `ezfc_vars` у 4752/4761 `operator: "equals"`, `values: ["custom"]` / `["universal","print"]`, у 4757 `operator: "checked"`, `values: ["1"]`. В `frontend.min.js` (ezFC 2.14.0.2) `equals` для dropdown сравнивает числовое значение элемента (`n==i`), оператора `checked` нет; по значению опции (`data-value`) сравнивает `selected` (`selected_index` — по индексу).
+Гипотеза: `site/forms/specs/acrylic_medals.json` задаёт `operator` `equals`/`checked`, а `scripts/ezfc_build_form.py` переносит их без проверки словаря операторов ezFC. Правильно: у `dpdShape` и `dpdRibbonType` — `"operator": "selected"` с `value` = `data-value` опции (`custom`, `universal`, `print`); у `ckbTwoLayers` — `"operator": "selected"`, `"value": "1"` (у опции `data-value=1`). Индекс 0 в URL у скрытых полей — следствие той же ошибки, перепроверить после правки.
+Вопрос: исправить операторы в спеке (и добавить в `ezfc_build_form.py` проверку `operator` по словарю ezFC с тестом, чтобы `equals`/`checked` для dropdown/checkbox падали на сборке), пересобрать пакет; затем Site ops — обновить форму 132 через `ezfc_build_apply.php` (dry-run → apply, манифест отката), перепривязать черновик 2586937, если id формы сменится, и повторить браузерную проверку целиком.
+Следующая сессия: Implementer, модель Gemini 4 Hydrogen High — только спека `acrylic_medals.json` и проверка операторов в `ezfc_build_form.py`; затем Site ops, модель Opus 5.5 — пересборка формы 132 и раздел 4 этапа `form.md`.
+```
+- 2026-12-10 — Implementer, Gemini 4 Hydrogen High — в `site/forms/specs/acrylic_medals.json` операторы `conditional` заменены на `selected` (`custom`/`1`/`universal`/`print`), в `scripts/ezfc_build_form.py` добавлена проверка словаря операторов ezFC (и запрет `checked` / строковых `equals`/`not` на `dropdown`/`checkbox`/`radio`) с тестами, в `wp-plugin/forms/acrylic_medals.js` `optionIndex` приведён к проверке `typeof v !== 'object'` (скрытые поля со скаляром `0` не пишут индекс `0` в `syncUrl`); `dev.py check` зелёный — дальше Site ops (`deploy-wp-plugin`, пересборка формы 132 и повтор браузерной проверки).
 
 ## Ревью 1
 
@@ -213,16 +233,48 @@ Site ops: Opus 5.5
 
 ## Результат
 
-- Ветка, PR или коммит: `task/pilot-acrylic-medals-calc` (локальные правки в worktree `..\insain-agent-pilot-acrylic-medals-calc`, без коммита — на ревью).
+- Ветка, PR или коммит: `main` `11b4b97` (слито из `task/pilot-acrylic-medals-calc`).
 - Период: 2026-12-09 — 2026-12-10.
 - Часы человека: —
-- Работа агентов: Analyst (Opus 5.5), Implementer (Gemini 4 Hydrogen), Reviewer (Grok 4.7).
+- Работа агентов: Analyst (Opus 5.5), Implementer (Gemini 4 Hydrogen), Reviewer (Grok 4.7), Site ops (Opus 5.5).
 - Было / стало: расчёт слоёв акрила жил только внутри `acrylic_prizes.py`, калькулятора и формы `acrylic_medals` не было; вынесены общие слои в `calc_service/common/acrylic_layers.py`, добавлены каталог `ribbon.json` (10+20 лент), операция `SewRibbon` / `calc_sew_ribbon`, калькулятор `acrylic_medals.py`, JS формы `wp-plugin/forms/acrylic_medals.js`, спека `site/forms/specs/acrylic_medals.json` и тесты. Дополнительно для зелёного `make check` обновлены общие реестры `calc_service/materials/__init__.py`, `calc_service/tests/test_materials.py` (22 → 23 файла) и `calc_service/tests/test_mode_contract.py` (кейс `acrylic_medals`).
 - Сделано:
   - Код расчёта, справочники, JS формы, спека конструктора и автотесты реализованы в ветке `task/pilot-acrylic-medals-calc`.
-  - Дописки в общие файлы (внести при слиянии в `main` / завершении `Site ops`):
-    - `docs/site/forms.md`: `| <URL черновика> (Акриловые медали, draft) | <id формы> CalcAcrylicMedals | acrylic_medals | API через \`insaincalc.calcApi\` (конструктор по эталону 79, read_file) |`
-    - `BACKLOG.md` (C2): `C2 — акриловые медали и ленты (\`acrylic_medals\`, \`ribbon.json\`, \`SewRibbon\`): бэкенд, JS и спека формы готовы; форма на черновике — по итогам Site ops.`
-- Чем проверено: `python scripts/dev.py check`, локальный API на порту 8011 (`acrylic_prizes` × 3 + `acrylic_medals` + `tool_schema`), `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json`, Node-прогон веток JS формы.
-- Не сделано и почему: продовая часть (`deploy-api`, `deploy-wp-plugin`, сборка формы в WP на черновик, проверка формы 91 в проде и приёмка) относится к роли `Site ops` после `Reviewer`.
-- Требуется решение: человек — слияние `task/pilot-acrylic-medals-calc` в `main` (`finish-task`). Ревью 1: принято, блокеров нет. После слияния — Site ops (деплой API и плагина, черновик формы, приёмка).
+  - Доработка в `main` по блокеру формы 132: в `site/forms/specs/acrylic_medals.json` исправлены операторы `conditional` на `selected` (`dpdShape`, `ckbTwoLayers`, `dpdRibbonType`); в `scripts/ezfc_build_form.py` добавлен словарь `CONDITIONAL_OPERATORS` и запрет `checked` / нечисловых `equals`/`not` для `dropdown`/`checkbox`/`radio` с тестами в `test_ezfc_form_builder.py`; в `wp-plugin/forms/acrylic_medals.js` `optionIndex` защищён от скаляра `0` при скрытых полях (как в `tablets.js`/`badge.js`/`metal_pins.js`) с тестом в `test_acrylic_medals.py` (нужен повторный `deploy-wp-plugin`).
+  - Дописки в общие файлы (внести при закрытии задачи):
+    - `docs/site/forms.md`: `| https://insain.ru/?post_type=product&p=2586937 (Акриловые медали, draft) | 132 CalcAcrylicMedals | acrylic_medals | API через \`insaincalc.calcApi\` (конструктор по эталону 79, read_file) |`
+    - `BACKLOG.md` (C2): `C2 — акриловые медали и ленты (\`acrylic_medals\`, \`ribbon.json\`, \`SewRibbon\`): API и плагин на проде (11b4b97), форма 132 на черновике товара 2586937 (draft) — ждёт приёмки владельца.`
+  - **Прод (Site ops, 2026-12-10):**
+    - API: `bash infra/deploy.sh` на VDS, `a9264ab` → `11b4b97`; smoke `GET /api/v1/calculators → 200`, `POST /api/v1/calc/puzzle → 200`, контейнер `insain-calc-api` healthy. `acrylic_medals` есть в `/api/v1/calculators`, `GET /api/v1/tool_schema/acrylic_medals` — 200.
+    - Плагин: `git archive HEAD:wp-plugin` (35 записей, 31 `forms/*.js`, есть `forms/acrylic_medals.js`) → `wp plugin install --force --activate` — «Плагин успешно обновлён», версия `0.2.6`, `ACTIVE`; bridge JS в `11b4b97` не менялся — версию не поднимали. На сервере `forms/acrylic_medals.js` (4982 байта). `wp litespeed-purge all` — `Got 400` (известный шум, nginx), `wp cache flush` — Success.
+    - Форма: `ezfc_build_form.py` — 33 элемента, 192 опции; dry-run чистый (`e_id != 10`, имена по спеке); apply — `создана форма id=132 «CalcAcrylicMedals»`, манифест отката `/tmp/ezfc-build-132-20261209-174611.json`. `cjsCalc`: `read_file=1`, `{{abspath}}wp-content/plugins/insain-calc-bridge/forms/acrylic_medals.js`. Флаги: `sbtPriceTotalDiscount`/`sbtPriceDiscount` — `hidden=1`, `calculate_when_hidden=1`; `sbtPriceTotalManager`/`sbtPriceManager` — `hidden=0`.
+    - Черновик: `wp wc product create --status=draft` → товар **2586937** «Акриловые медали», `post_status=draft`; мета `ezfc_form_id=132`, `_ezfc_form_id=field_6027e275b7206` (как у товара формы 91). Гость: `curl.exe -s -o NUL -w "%{http_code}" "https://insain.ru/?post_type=product&p=2586937"` → `404`. Превью для приёмки: https://insain.ru/?post_type=product&p=2586937&preview=true
+- Чем проверено:
+  - Implementer: `python scripts/dev.py check`, локальный API на порту 8011 (`acrylic_prizes` × 3 + `acrylic_medals` + `tool_schema`), `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json`, Node-прогон веток JS формы.
+  - Site ops: `python scripts/dev.py check` на `main` перед плагином — `1130 passed, 2 skipped` и `82 passed`, код 0.
+  - Боевой `POST /api/v1/calc/acrylic_prizes` (дефолт формы 91 и соседи), до деплоя == после деплоя:
+
+    | Запрос | cost | price | time_hours | time_ready | weight_kg |
+    | --- | --- | --- | --- | --- | --- |
+    | дефолт 91 (`n=100`, 2×AcrylTrans3 20×20, УФ, mode 1) | 5599.45 | 8977.92 | 2.48 | 35.169999999999995 | 0.29 |
+    | тот же, mode 0 | 4859.5 | 7794.4 | 2.02 | 2.02 | 0.29 |
+    | верх — гравировка заливкой, mode 1 | 6389.45 | 10241.92 | 3.67 | 36.36 | 0.29 |
+
+  - Боевой `POST /api/v1/calc/acrylic_medals`: до деплоя — 404; после — 200, дефолт формы `cost 1786.0, price 2879.0, unit_price 287.9, time_hours 0.96, time_ready 32.96, weight_kg 0.21` (= `EXPECTED_REF_10`), `materials` с `code`/`name`/`title`, `share_url`.
+  - Боевая API-матрица по контролам формы (дефолт + одна смена, HTTP 200, price): круг 50 — 2316, круг 80 — 3142, свой 100×60 — 3110; `AcrylTrans5` — 3145, `AcrylWhite3` — 2918, `AcrylColor3` — 3009; `uv_back` — 2879, `uv_both` — 3908, `grave` — 2778; два слоя (накладка `AcrylWhite3` 50×50) — 3346.32, накладка `AcrylColor3` — 3391.32; без ленты — 2547, `RibbonV42G` — 3260.8, `RibbonPrintSatin25_40` — 4679.4, `RibbonPrintBlackout20_44` — 6339.4; mode 0 — 1815, mode 2 — 4014. Материалы меняются по выбору (названия, без `code`). Накладка 75×50 на основе 70 — 400 «Размер накладки не может превышать размер основы».
+  - Браузер (Site ops, 2026-12-10, Chrome под админом, https://insain.ru/?post_type=product&p=2586937&preview=true):
+    - Network: все `POST https://insain.ru/api/v1/calc/acrylic_medals` — 200 (28 запросов за сессию, ни одного не-200). Тело на дефолте: `{"quantity":10,"shape":"circle","width_mm":70,"height_mm":70,"material_id":"AcrylTrans3","decor":"uv_front","two_layers":false,"mode":1,"ribbon_id":"RibbonV2WBLR"}` — реальные коды, без `0`/`NaN`; ответ `cost 1786.0, price 2879.0, unit_price 287.9, time_hours 0.96, time_ready 32.96, weight_kg 0.21`, `share_url` есть.
+    - Форма на дефолте: цена 2 900 руб. / 290 руб./шт (2879 после `insaincalc.round`, порог 100 ₽ — как у остальных форм на API), «со скидкой» 2 322 руб. / 232.20 руб./шт в одной строке `grpPrice`, «Срок 4 дня» с `rdoModeProduction` внутри `grpTime`, вес 0.21 кг, `grpMaterial`: «Акрил прозрачный Plexiglas XT 3мм», «Лента для медали 22 мм, Триколор, с кольцом и карабином» — без внутренних `code`.
+    - Console: ошибок `insaincalc`/`ezfc` нет; в логе только чужие `insainParse/scrtp.js` (TypeError на странице wp-admin до превью) и старый 404 превью до входа.
+    - Пересчёт (цена на форме): тип ленты без ленты — 2 600, универсальная — 2 900, с печатью — 4 700; `dpdShape=custom` — 3 000; + два слоя — 3 400; + `dpdMaterial=AcrylColor3`, `dpdDecor=grave`, mode 2 — 3 700, материалы «Акрил цветной…», «Акрил молочный…», лента. POST после каждой смены — 200, параметры в теле меняются (`shape`, `material_id`, `decor`, `two_layers`, `top_*`, `ribbon_id`, `mode`).
+    - **Дефект:** условные поля `numWidth`/`numHeight`, `dpdMaterialTop`/`numTopWidth`/`numTopHeight`, `dpdRibbon`, `dpdRibbonPrint` не показываются ни при каком значении управляющего поля (`ezfc-hidden ezfc-custom-hidden`): в спеке `operator` `equals` (dropdown) и `checked` (checkbox), а ezFC 2.14 для dropdown сравнивает по `equals` число, оператора `checked` нет; нужно `selected` по `data-value`. Выбрать свой размер, накладку и конкретную ленту в UI нельзя — в API уходят дефолты скрытых полей.
+    - GET-ссылка: перезагрузка `…&dpdShape=4&dpdMaterial=3&dpdDecor=3&dpdRibbonType=1&rdoModeProduction=2&dpdRibbon=0&numWidth=70&numHeight=70&ckbTwoLayers=1&dpdMaterialTop=0&numTopWidth=50&numTopHeight=50` восстановила видимые поля, mode 2 и цену 3 700, тело POST совпало побайтно; но для скрытого `dpdMaterialTop` в URL пишется индекс 0 при отправке `AcrylWhite3`, и после перезагрузки select стоит на индексе 0 — перепроверить после правки условий.
+    - Скриншот формы на дефолте для приёмки вида: `C:\Users\79222\AppData\Local\Temp\acrylic-medals-form-132.png`.
+    - Товар 2586937 не менялся: гость `curl.exe -s -o NUL -w "%{http_code}" "https://insain.ru/?post_type=product&p=2586937"` → `404`.
+- Не сделано и почему: браузерная проверка не пройдена — условные поля формы 132 не показываются (дефект спеки, см. блокер в «Журнал передач»); боевые формы и форму 132 в обход git не правил. Приёмка владельцем не запрашивалась. Блокировка `prod` за задачей оставлена до пересборки формы 132 и повторной проверки.
+- Замечания (на приёмку): гравировка на дефолте дешевле УФ (2778 против 2879) и с меньшим `time_ready` (17.38 против 32.96 ч); `uv_back` по цене равен `uv_front` (так в тестах). Лента в цене — розница × (1 + marginMaterial 0.66), см. «Ревью 1».
+- Как откатить:
+  - Форма и привязка: `ssh insain-prod "sudo -u www-data wp eval-file /tmp/ezfc_build_apply.php restore /tmp/ezfc-build-132-20261209-174611.json --path=/var/www/insain.ru"`; черновик 2586937 — удалить только с подтверждения человека (`wp post delete 2586937`).
+  - Плагин: `git archive --format=zip -o $env:TEMP\insain-calc-bridge.zip a9264ab:wp-plugin` → шаги 5–9 `deploy-wp-plugin` (новая форма просто пропадёт из `forms/`).
+  - API: на VDS откат на `a9264ab` по `deploy-api` (образ `insain-agent-calc-api:rollback`); цены `acrylic_prizes` не менялись.
+- Требуется решение: Site ops — выкатить обновлённый плагин (`deploy-wp-plugin`), пересобрать/обновить форму 132 по обновлённой спеке `site/forms/specs/acrylic_medals.json` (при смене id — перепривязать черновик 2586937), повторить браузерную проверку (в т. ч. GET-ссылку с `dpdMaterialTop`) и передать владельцу на приёмку. Товар остаётся `draft`.

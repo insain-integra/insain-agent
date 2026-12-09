@@ -300,6 +300,7 @@ function runScenario(sc) {
                 const entry = sc.elements[elName];
                 if (!entry) return [undefined];
                 if (opts && opts.return_value === 'index') {
+                    if ('rawIndex' in entry) return entry.rawIndex;
                     return entry.index === undefined ? [undefined] : [entry.index];
                 }
                 return entry.value;
@@ -370,6 +371,22 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
                 "rdoModeProduction": {"value": 0},
             },
         },
+        {
+            # Скрытый dropdown в ezFC (calculate_when_hidden=0) возвращает скаляр 0 вместо массива:
+            # optionIndex(0) не должен записывать '0' в syncUrl.
+            "placeholders": {"numN": 10, "numWidth": 70, "numHeight": 70, "numTopWidth": 50, "numTopHeight": 50},
+            "elements": {
+                "dpdShape": {"value": ["circle70"], "index": "2"},
+                "dpdMaterial": {"value": ["AcrylTrans3"], "index": "0"},
+                "dpdDecor": {"value": ["uv_front"], "index": "0"},
+                "ckbTwoLayers": {"value": ["1"]},
+                "dpdMaterialTop": {"value": 0, "rawIndex": 0},
+                "dpdRibbonType": {"value": ["universal"], "index": "1"},
+                "dpdRibbon": {"value": ["RibbonV2WBLR"], "index": "0"},
+                "dpdRibbonPrint": {"value": ["RibbonPrintSatin25_40"], "index": "2"},
+                "rdoModeProduction": {"value": ["1"]},
+            },
+        },
     ]
 
     proc = subprocess.run(
@@ -429,3 +446,8 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
     assert s2["syncedUrl"]["dpdRibbon"] == ""
     assert s2["syncedUrl"]["dpdRibbonPrint"] == ""
     assert s2["shownError"] is None
+
+    # Сценарий 3: скрытый dropdown возвращает скаляр 0 — fallback AcrylWhite3, в syncUrl пусто
+    s3 = out[3]
+    assert s3["calledParams"]["top_material_id"] == "AcrylWhite3"
+    assert s3["syncedUrl"]["dpdMaterialTop"] == ""

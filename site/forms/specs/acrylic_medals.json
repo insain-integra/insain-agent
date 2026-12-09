@@ -36,8 +36,8 @@
                 {"value": "custom", "text": "Свой размер"}
             ],
             "conditional": [
-                {"action": "show", "target": "numWidth", "operator": "equals", "value": "custom"},
-                {"action": "show", "target": "numHeight", "operator": "equals", "value": "custom"}
+                {"action": "show", "target": "numWidth", "operator": "selected", "value": "custom"},
+                {"action": "show", "target": "numHeight", "operator": "selected", "value": "custom"}
             ]
         },
         {
@@ -96,9 +96,9 @@
                 {"value": "1", "text": "Два слоя (основа + накладка)"}
             ],
             "conditional": [
-                {"action": "show", "target": "dpdMaterialTop", "operator": "checked", "value": "1"},
-                {"action": "show", "target": "numTopWidth", "operator": "checked", "value": "1"},
-                {"action": "show", "target": "numTopHeight", "operator": "checked", "value": "1"}
+                {"action": "show", "target": "dpdMaterialTop", "operator": "selected", "value": "1"},
+                {"action": "show", "target": "numTopWidth", "operator": "selected", "value": "1"},
+                {"action": "show", "target": "numTopHeight", "operator": "selected", "value": "1"}
             ]
         },
         {
@@ -145,8 +145,8 @@
                 {"value": "print", "text": "С печатью (пришивается)"}
             ],
             "conditional": [
-                {"action": "show", "target": "dpdRibbon", "operator": "equals", "value": "universal"},
-                {"action": "show", "target": "dpdRibbonPrint", "operator": "equals", "value": "print"}
+                {"action": "show", "target": "dpdRibbon", "operator": "selected", "value": "universal"},
+                {"action": "show", "target": "dpdRibbonPrint", "operator": "selected", "value": "print"}
             ]
         },
         {

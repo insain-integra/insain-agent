@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -52,6 +53,76 @@ TYPE_ALIASES = {
 GET_CHECKS = ("index", "value")
 OPTION_TYPES = {"dropdown", "radio", "checkbox"}
 FORBIDDEN_E_ID = 10  # Тип hidden (e_id 10) не используется на сайте.
+
+# Допустимые операторы conditional в ezFC 2.14.0.2 (frontend.min.js / ezfc-backend.js).
+# Оператора 'checked' в ezFC нет; 'equals'/'not' сравнивают числовое значение, не data-value строки.
+CONDITIONAL_OPERATORS = frozenset({
+    "0",
+    "gr",
+    "gre",
+    "less",
+    "lesse",
+    "equals",
+    "not",
+    "between",
+    "not_between",
+    "mod0",
+    "mod1",
+    "bit_and",
+    "bit_or",
+    "empty",
+    "not_empty",
+    "in",
+    "not_in",
+    "selected",
+    "not_selected",
+    "selected_id",
+    "not_selected_id",
+    "selected_index",
+    "not_selected_index",
+    "selected_count",
+    "not_selected_count",
+    "selected_count_gt",
+    "selected_count_lt",
+    "hidden",
+    "visible",
+    "always",
+    "once",
+})
+NUMERIC_CONDITIONAL_OPERATORS = frozenset({"equals", "not"})
+
+
+def _is_numeric_str(value: str) -> bool:
+    s = value.strip()
+    if not s:
+        return False
+    try:
+        num = float(s)
+    except ValueError:
+        return False
+    return math.isfinite(num)
+
+
+def _validate_conditional_operator(
+    op: str,
+    val: str,
+    *,
+    el_name: str,
+    el_type: str,
+    idx: int,
+    label: str = "operator",
+) -> None:
+    if op not in CONDITIONAL_OPERATORS:
+        hint = " (в ezFC для dropdown/checkbox используйте 'selected' по data-value)" if op == "checked" else ""
+        raise ValueError(
+            f"у поля '{el_name}' в conditional[{idx}].{label} недопустимый оператор ezFC '{op}'{hint}"
+        )
+    if el_type in OPTION_TYPES and op in NUMERIC_CONDITIONAL_OPERATORS and not _is_numeric_str(val):
+        raise ValueError(
+            f"у поля '{el_name}' ({el_type}) в conditional[{idx}].{label} оператор '{op}' "
+            f"сравнивает числовое значение, а не строку '{val}'; "
+            f"используйте 'selected' (по data-value) или 'selected_index' (по индексу)"
+        )
 
 
 def load_template(path: Path = DEFAULT_TEMPLATE) -> dict[str, Any]:
@@ -421,12 +492,17 @@ def _apply_field_overrides(
             raise ValueError(f"у поля '{el_name}' conditional должен быть непустым списком")
         built_conds = []
         for idx, c in enumerate(conds):
+            if not isinstance(c, dict):
+                raise ValueError(f"у поля '{el_name}' conditional[{idx}] должен быть объектом")
+            op = str(c.get("operator", "0"))
+            val = str(c.get("value", ""))
+            _validate_conditional_operator(op, val, el_name=el_name, el_type=el_type, idx=idx)
             row = {
                 "action": str(c.get("action", "0")),
                 "target": "0",
                 "compare_value_first": "0",
-                "operator": str(c.get("operator", "0")),
-                "value": str(c.get("value", "")),
+                "operator": op,
+                "value": val,
                 "target_value": str(c.get("target_value", "")),
                 "redirect": str(c.get("redirect", "")),
                 "option_index_value": str(c.get("option_index_value", "")),
@@ -451,7 +527,19 @@ def _apply_field_overrides(
                             }
                         )
             if "operator_chain" in c:
-                row["operator_chain"] = [str(x) for x in c["operator_chain"]]
+                op_chain = [str(x) for x in c["operator_chain"]]
+                val_chain = [str(x) for x in c.get("value_chain", [])]
+                for c_idx, chain_op in enumerate(op_chain):
+                    chain_val = val_chain[c_idx] if c_idx < len(val_chain) else ""
+                    _validate_conditional_operator(
+                        chain_op,
+                        chain_val,
+                        el_name=el_name,
+                        el_type=el_type,
+                        idx=idx,
+                        label=f"operator_chain[{c_idx}]",
+                    )
+                row["operator_chain"] = op_chain
             if "value_chain" in c:
                 row["value_chain"] = [str(x) for x in c["value_chain"]]
             built_conds.append(row)

@@ -5,8 +5,10 @@ function first(v) {
 }
 
 function optionIndex(v) {
-    var val = first(v);
-    return (val === undefined || val === null) ? '' : val;
+    if (v == null || typeof v !== 'object' || v[0] == null || v[0] === '') {
+        return '';
+    }
+    return v[0];
 }
 
 var qty = {{numN}};
