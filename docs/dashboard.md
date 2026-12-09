@@ -37,7 +37,7 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **11**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **12**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -47,6 +47,7 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 | `insainparse-admin-scripts.md` | черновик |
 | `metrics-baseline.md` | заблокировано: человек |
 | `registration-harden.md` | заблокировано: ждёт todo/smartcaptcha-replace.md |
+| `search-db-cleanup.md` | черновик |
 | `smartcaptcha-replace.md` | черновик |
 | `spam-users-cleanup.md` | заблокировано: ждёт todo/registration-harden.md |
 | `supplier-catalog-load.md` | заблокировано: ждёт todo/supplier-parser.md |
