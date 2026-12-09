@@ -8,4 +8,6 @@ exports/
 .run/
 data/kb_cache.json
 docs/history/usage-events-*.csv
+price/*
+!price/README.md
 Карточка ООО Инсайн-Принт.pdf
