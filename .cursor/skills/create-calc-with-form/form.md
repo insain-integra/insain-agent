@@ -56,20 +56,20 @@
    ```
 
    Ожидается: `создана форма id=<form_id> «...»` и `манифест отката: /tmp/ezfc-build-<form_id>-....json`. Оба значения сохранить для отчёта.
-   *(Если позже дорабатываются только опции `dropdown`/`radio`/`checkbox` — собирать пакет с `--update-options --form-id <form_id>` и прогонять `dry-run` → `apply`.)*
+   *(Если позже дорабатываются только опции `dropdown`/`radio`/`checkbox` — собирать пакет с `--update-options --form-id <form_id>` и прогонять `dry-run` → `apply`. Если изменились структура полей или `conditional`, `--update-options` не подходит: выполнить `dry-run` → `apply` новой формы, перепривязать `ezfc_form_id` на товаре, затем удалить старую форму через `restore` по её манифесту, чтобы не оставлять лишней формы в БД.)*
 
 ## 3. Черновик товара WooCommerce (`draft`, закрыт от гостей)
 
-1. Если в задаче не указан готовый черновик товара — создать новый простой товар WooCommerce в статусе **`draft`** (разрешено для отладки, без публикации):
+1. Если в задаче не указан готовый черновик товара — создать новый простой товар WooCommerce в статусе **`draft`** с **латинским** `--slug` (без `--slug` WordPress при публикации сгенерирует кириллический URL):
 
    ```powershell
-   ssh insain-prod "sudo -u www-data wp wc product create --user=1 --name='<Название товара>' --type=simple --status=draft --porcelain --path=/var/www/insain.ru"
+   ssh insain-prod "sudo -u www-data wp wc product create --user=1 --name='<Название товара>' --slug='<latin-slug>' --type=simple --status=draft --porcelain --path=/var/www/insain.ru"
    ```
 
-2. Привязать новую форму к черновику и перепроверить статус:
+2. Привязать новую форму к черновику (включая ACF-ключ `_ezfc_form_id`, как у боевых товаров с формой ezFC) и перепроверить статус:
 
    ```powershell
-   ssh insain-prod "sudo -u www-data wp post meta update <product_id> ezfc_form_id <form_id> --path=/var/www/insain.ru"
+   ssh insain-prod "sudo -u www-data wp post meta update <product_id> ezfc_form_id <form_id> --path=/var/www/insain.ru; sudo -u www-data wp post meta update <product_id> _ezfc_form_id field_6027e275b7206 --path=/var/www/insain.ru"
    ssh insain-prod "sudo -u www-data wp post get <product_id> --field=post_status --path=/var/www/insain.ru"
    ```
 
@@ -93,7 +93,7 @@
 
 ## 4. Проверка в браузере (Browser MCP)
 
-1. Открыть черновик под админом: `https://insain.ru/?post_type=product&p=<product_id>&preview=true`.
+1. Префлайт админ-сессии: открыть `https://insain.ru/?post_type=product&p=<product_id>&preview=true` в Chrome под админом. Если страница отдаёт `404` или `wp-admin` редиректит на `wp-login.php` — сразу остановить проверку (блокер `заблокировано: человек`: войти в `wp-admin` в Chrome).
 2. Проверить Network и Console:
    - в Network есть `POST https://insain.ru/api/v1/calc/<slug>` со статусом `200`;
    - в теле запроса реальные коды материалов и параметров из спеки, без `0` и `NaN`;
@@ -127,4 +127,4 @@
    - «Принято, опубликовать товар и закрыть задачу (Рекомендуется)» (или «Принято, оставить черновиком и закрыть задачу» — в зависимости от цели задачи);
    - «Нужны доработки по форме или расчёту»;
    - «Оставить форму на черновике без публикации».
-5. Только после выбора владельцем варианта с публикацией/закрытием: выполнить публикацию (если выбрана), снять снимок формы в `site/forms/<form_id>.json` и обновить реестр `docs/site/forms.md` (по шагам 21–23 [.cursor/skills/ezfc-form-to-api/live.md](../ezfc-form-to-api/live.md)), затем закрыть задачу по [.cursor/skills/finish-task/SKILL.md](../finish-task/SKILL.md).
+5. Только после выбора владельцем варианта с публикацией/закрытием: если выбрана публикация — выполнить [.cursor/skills/publish-calc-product/SKILL.md](../publish-calc-product/SKILL.md) (латинский slug, `publish`, проверка гостем `200`, снимок `site/forms/<form_id>.json` и обновление `docs/site/forms.md`); если товар остаётся черновиком — снять снимок `site/forms/<form_id>.json` и обновить `docs/site/forms.md` по шагам 21–23 [.cursor/skills/ezfc-form-to-api/live.md](../ezfc-form-to-api/live.md); затем закрыть задачу по [.cursor/skills/finish-task/SKILL.md](../finish-task/SKILL.md).

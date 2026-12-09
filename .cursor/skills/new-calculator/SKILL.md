@@ -41,7 +41,7 @@ description: Заведение нового калькулятора в calc_se
    Select-String -Path calc_service\data\common.json,calc_service\data\materials\*.json,calc_service\data\equipment\*.json -Pattern '<код или margin-ключ>'
    ```
 
-   Ожидается: строка с кодом в своём файле категории. Нет — позиция дописывается в JSON своей категории в этой же ветке (с комментарием даты и источника цены). В Python числа цен, наценок и сроков не пишутся.
+   Ожидается: строка с кодом в своём файле категории. Нет — позиция дописывается в JSON своей категории в этой же ветке (с `cost_date` и `cost_source`; при создании нового файла `calc_service/data/materials/<категория>.json` зарегистрировать его в `calc_service/materials/__init__.py` и обновить счётчик файлов в `calc_service/tests/test_materials.py`, подробнее — [.cursor/skills/import-supplier-price/SKILL.md](../import-supplier-price/SKILL.md)). В Python числа цен, наценок и сроков не пишутся.
 
 ## Код
 

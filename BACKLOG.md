@@ -38,7 +38,7 @@
 
 ## Skills без прогона
 
-- **new-calculator**, **json-price-rollout** и **port-fix-prerequisite** ещё не прогнаны на реальной задаче. `ezfc-form-to-api` и `deploy-wp-plugin` прогнаны на форме 69, `finish-task` — на `uv-print-prepare` 08.11.2026. Чекбокс бывшего 5.5 не закрыт.
+- **json-price-rollout**, **port-fix-prerequisite**, **import-supplier-price** и **publish-calc-product** ещё не прогнаны на реальной задаче. `ezfc-form-to-api` и `deploy-wp-plugin` прогнаны на форме 69, `finish-task` — на `uv-print-prepare` 08.11.2026, `new-calculator` и `create-calc-with-form` — на `pilot-acrylic-medals-calc` 10.12.2026. Чекбокс бывшего 5.5 не закрыт.
 
 ## Каталог поставщиков
 
