@@ -1,6 +1,6 @@
 # pilot-acrylic-medals-calc
 
-Статус: черновик
+Статус: выкатка
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -144,13 +144,13 @@ Site ops: Opus 5.5
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_calculators/test_acrylic_prizes.py -q` — `passed`, `failed` нет; `git diff main -- calc_service/tests/test_calculators/test_acrylic_prizes.py` — пусто (эталоны призов не тронуты).
-- [ ] Ответы `POST /api/v1/calc/acrylic_prizes` на локальном API для 3 запросов (дефолт формы 91; 2 слоя с УФ и склейкой; гравировка, `mode=2`), снятые до выноса и после, совпадают побайтно по `cost`, `price`, `time_hours`, `time_ready` (сравнение приложено в «Журнал передач»).
-- [ ] `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_process_tools.py calc_service/tests/test_wp_plugin_forms.py -q` — `passed`, `failed` нет.
-- [ ] Тесты в `test_acrylic_medals.py`: 1 слой без ленты — `cost` равен `cost` у `calc_acrylic_layers` с теми же слоями; универсальная лента — больше ровно на `cost` ленты × тираж; лента с печатью — больше на `cost` ленты по ступени × тираж + `cost` `calc_sew_ribbon`, а `time_hours` — больше на время пришивания; `weight_kg` с лентой больше на `n × weight / 1000` (100 шт `RibbonV2WBLR` — +0.4 кг, 100 шт `RibbonPrintBlackout25_40` — +0.74 кг).
-- [ ] `python -c "import json5; d=json5.load(open('calc_service/data/materials/ribbon.json',encoding='utf-8')); print(len(d['RibbonUniversal'])-('Default' in d['RibbonUniversal']), len(d['RibbonPrint'])-('Default' in d['RibbonPrint']))"` — `10 20`.
-- [ ] Локальный API: `POST /api/v1/calc/acrylic_medals` и `GET /api/v1/tool_schema/acrylic_medals` — HTTP 200, ответ содержит `cost`, `price`, `unit_price`, `time_hours`, `time_ready`, `weight_kg`, `materials` (с `code`, `name`, `title`), `share_url`.
-- [ ] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — без ошибок, в пакете 15 полей из таблицы маппинга.
+- [x] `python -m pytest calc_service/tests/test_calculators/test_acrylic_prizes.py -q` — `passed`, `failed` нет; `git diff main -- calc_service/tests/test_calculators/test_acrylic_prizes.py` — пусто (эталоны призов не тронуты).
+- [x] Ответы `POST /api/v1/calc/acrylic_prizes` на локальном API для 3 запросов (дефолт формы 91; 2 слоя с УФ и склейкой; гравировка, `mode=2`), снятые до выноса и после, совпадают побайтно по `cost`, `price`, `time_hours`, `time_ready` (сравнение приложено в «Журнал передач»).
+- [x] `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_process_tools.py calc_service/tests/test_wp_plugin_forms.py -q` — `passed`, `failed` нет.
+- [x] Тесты в `test_acrylic_medals.py`: 1 слой без ленты — `cost` равен `cost` у `calc_acrylic_layers` с теми же слоями; универсальная лента — больше ровно на `cost` ленты × тираж; лента с печатью — больше на `cost` ленты по ступени × тираж + `cost` `calc_sew_ribbon`, а `time_hours` — больше на время пришивания; `weight_kg` с лентой больше на `n × weight / 1000` (100 шт `RibbonV2WBLR` — +0.4 кг, 100 шт `RibbonPrintBlackout25_40` — +0.74 кг).
+- [x] `python -c "import json5; d=json5.load(open('calc_service/data/materials/ribbon.json',encoding='utf-8')); print(len(d['RibbonUniversal'])-('Default' in d['RibbonUniversal']), len(d['RibbonPrint'])-('Default' in d['RibbonPrint']))"` — `10 20`.
+- [x] Локальный API: `POST /api/v1/calc/acrylic_medals` и `GET /api/v1/tool_schema/acrylic_medals` — HTTP 200, ответ содержит `cost`, `price`, `unit_price`, `time_hours`, `time_ready`, `weight_kg`, `materials` (с `code`, `name`, `title`), `share_url`.
+- [x] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — без ошибок, в пакете 15 полей из таблицы маппинга.
 - [ ] Боевой API после деплоя: `POST https://insain.ru/api/v1/calc/acrylic_medals` на дефолтах формы — HTTP 200, `price` равен эталону теста тиража 10; `POST https://insain.ru/api/v1/calc/acrylic_prizes` на дефолтах формы 91 — `price` равен замеру до деплоя.
 - [ ] `curl.exe -s -o NUL -w "%{http_code}" <URL черновика>` без cookies — `404`.
 - [ ] На черновике (вход админом): в Network `POST /api/v1/calc/acrylic_medals` — 200; в консоли нет ошибок `insaincalc`/`ezfc`; блок результата по эталону 79; GET-ссылка восстанавливает все поля таблицы; смена `dpdShape`, `dpdMaterial`, `dpdDecor`, `ckbTwoLayers`, `dpdMaterialTop`, `dpdRibbonType`, `dpdRibbon`, `dpdRibbonPrint`, `rdoModeProduction` пересчитывает цену и материалы; поля накладки, своего размера и лент показываются только по условиям.
@@ -180,6 +180,31 @@ Site ops: Opus 5.5
 - 2026-12-06 — Analyst, Opus 5.5 — интервью по `create-calc-with-form` проведено, спецификация и маппинг заполнены — дальше человек (прайс лент и колец), затем Analyst → `черновик` → Implementer.
 - 2026-12-10 — Analyst, Opus 5.5 — блокер снят: прайсы Sportpriz и Inari (07.12.2026) перенесены в «Решения интервью»; кольца не закупаются (Sportpriz — с карабином, Inari — пришивание `SewRibbon`) — дальше Implementer.
 - 2026-12-10 — Analyst, Opus 5.5 — добавлены веса лент: Sportpriz 4/5 г, Inari по плотности материала — дальше Implementer.
+- 2026-12-10 — Implementer, Gemini 4 Hydrogen — реализованы `acrylic_layers.py`, `ribbon.json` (10+20), `SewRibbon`/`calc_sew_ribbon`, `acrylic_medals.py`, `wp-plugin/forms/acrylic_medals.js`, `site/forms/specs/acrylic_medals.json`, тесты; сверка `POST /api/v1/calc/acrylic_prizes` до/после выноса слоёв совпала побайтно по всем 3 запросам:
+  1. Дефолт формы 91 (`n=100`, `2×AcrylTrans3 20×20`, `mode=1`): до `{"cost": 5599.45, "price": 8977.92, "time_hours": 2.48, "time_ready": 35.169999999999995}` == после `{"cost": 5599.45, "price": 8977.92, "time_hours": 2.48, "time_ready": 35.169999999999995}`.
+  2. Два слоя PVC3 (`n=10`, `100×100`, УФ `80×80`, склейка, `mode=1`): до `{"cost": 2092.45, "price": 3353.7200000000003, "time_hours": 2.67, "time_ready": 35.45}` == после `{"cost": 2092.45, "price": 3353.7200000000003, "time_hours": 2.67, "time_ready": 35.45}`.
+  3. Гравировка + УФ (`n=100`, `2×AcrylTrans3 20×20`, `mode=2`): до `{"cost": 7236.400000000001, "price": 11595.440000000002, "time_hours": 4.23, "time_ready": 21.14}` == после `{"cost": 7236.400000000001, "price": 11595.440000000002, "time_hours": 4.23, "time_ready": 21.14}`.
+  — дальше Reviewer.
+- 2026-12-10 — Reviewer, Grok 4.7 — принято, блокеров нет — дальше человек (слияние).
+- 2026-12-10 — человек — принято, слияние и выкатка — дальше Site ops.
+
+## Ревью 1
+
+2026-12-10 — Reviewer, Grok 4.7. **Итог: принято.** Статус остаётся `ревью`. Дальше человек: слияние (`finish-task`). Критерии прода (деплой, черновик, приёмка формы) остаются на Site ops после слияния.
+
+Сверено по diff и командам в worktree:
+
+- `acrylic_prizes`: `git diff main` по `test_acrylic_prizes.py` пустой. Старый `calculate` с `main` и новый на общем модуле совпали побайтно по `cost`, `price`, `time_hours`, `time_ready`, `weight_kg` и `materials` на трёх запросах из журнала (дефолт 100 шт / 2×AcrylTrans3 20×20 / mode 1; PVC3 10 шт / УФ 80×80; гравировка+УФ mode 2) и на mode 0 того же дефолта. `get_param_schema`, `get_options`, `get_tool_schema` совпали с `main`. `double_application` внутри `isUVPrint` общий модуль теперь учитывает: форма 91 его не шлёт, на её запросах цены те же; медалям флаг нужен для «УФ с двух сторон».
+- `calc_sew_ribbon`: cost = 15 × n, время = n / 50 + 0.25 × mode, price = cost × (1 + marginOperation + marginProcessManual). На n=10 mode 1: cost 150, price 240, время 0.45. Оператор и амортизация в cost не входят.
+- `ribbon.json`: 10 + 20 позиций, пороги, цены, веса, `title`/`description`, `cost_date` 2026-12-07 и источники Sportpriz/Inari совпали с таблицами задачи. `get_cost(9)=121`, `get_cost(10)=96`, выше 5000 — последняя ступень.
+- `acrylic_medals`: 1 слой без ленты совпадает с `calc_acrylic_layers`; универсальная лента добавляет ровно cost × тираж и не меняет `time_hours`; лента с печатью добавляет ступень × тираж + cost пришивания, `time_hours` и `time_ready` растут на 0.45 ч при n=10 mode 1. Вес: 100 шт `RibbonV2WBLR` +0.4 кг, `RibbonPrintBlackout25_40` +0.74 кг. Гравировка — половина площади (`[w×0.5, h]`, доля 0.5 из `common.json`). Два слоя: резка основы, нанесение и склейка на накладке. Цена ленты от mode не зависит (добавка к price постоянная: 20 ₽ × 10 × (1 + marginMaterial 0.66) = 332 ₽). `price(0) < price(1) < price(2)`.
+- Форма: в пакете `ezfc_build_form.py` есть все 15 полей таблицы (13 полей спеки, `rdoModeProduction`, `fluAtrwork` из шаблона 79) плюс блок результата 79. Индексы по умолчанию: круг 70, `AcrylTrans3`, `uv_front`, накладка `AcrylWhite3`, тип ленты «универсальная», `RibbonV2WBLR`, печать `RibbonPrintSatin25_40`, mode 1, два слоя выключены. JS без числовых id; `calcApi` / `syncUrl` / `showResult` / `showError`; при `none` `ribbon_id` не уходит.
+- Команды: `python -m pytest` по `test_acrylic_prizes.py`, `test_acrylic_medals.py`, `test_process_tools.py`, `test_wp_plugin_forms.py`, `test_materials.py`, `test_mode_contract.py` — **155 passed**. `TestClient`: `POST /api/v1/calc/acrylic_medals` на дефолте формы — 200, cost 1786, price 2879, unit_price 287.9; `GET /api/v1/tool_schema/acrylic_medals` — 200, `calc_acrylic_medals`. Полный `python scripts/dev.py check` в этом круге не перезапускался: он пересобирает `docs/dashboard.md`, а точечный прогон и сверка призов закрывают критерии diff.
+
+Замечания (сдачу не держат):
+
+- `желательно` — в `get_param_schema` у `ribbon_id` default `RibbonV2WBLR`, а `calculate()` при отсутствии ключа ленту не добавляет (так и задумано для варианта «без ленты», это же пишет `get_tool_schema`). Дефолт формы и эталон тиража 10 ленту шлют, расхождение только у прямого вызова API без `ribbon_id`.
+- `желательно` — клиентская цена ленты = розница из JSON × (1 + marginMaterial 0.66), не сама розница. На дефолте формы (10 шт, `RibbonV2WBLR`) лента даёт +200 ₽ к cost и +332 ₽ к price. Формула общая для материалов; на приёмке черновика её стоит сверить с ожиданием владельца.
 
 ## Найдено вне scope
 
@@ -188,12 +213,16 @@ Site ops: Opus 5.5
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
-- Часы человека:
-- Работа агентов:
-- Было / стало:
+- Ветка, PR или коммит: `task/pilot-acrylic-medals-calc` (локальные правки в worktree `..\insain-agent-pilot-acrylic-medals-calc`, без коммита — на ревью).
+- Период: 2026-12-09 — 2026-12-10.
+- Часы человека: —
+- Работа агентов: Analyst (Opus 5.5), Implementer (Gemini 4 Hydrogen), Reviewer (Grok 4.7).
+- Было / стало: расчёт слоёв акрила жил только внутри `acrylic_prizes.py`, калькулятора и формы `acrylic_medals` не было; вынесены общие слои в `calc_service/common/acrylic_layers.py`, добавлены каталог `ribbon.json` (10+20 лент), операция `SewRibbon` / `calc_sew_ribbon`, калькулятор `acrylic_medals.py`, JS формы `wp-plugin/forms/acrylic_medals.js`, спека `site/forms/specs/acrylic_medals.json` и тесты. Дополнительно для зелёного `make check` обновлены общие реестры `calc_service/materials/__init__.py`, `calc_service/tests/test_materials.py` (22 → 23 файла) и `calc_service/tests/test_mode_contract.py` (кейс `acrylic_medals`).
 - Сделано:
-- Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+  - Код расчёта, справочники, JS формы, спека конструктора и автотесты реализованы в ветке `task/pilot-acrylic-medals-calc`.
+  - Дописки в общие файлы (внести при слиянии в `main` / завершении `Site ops`):
+    - `docs/site/forms.md`: `| <URL черновика> (Акриловые медали, draft) | <id формы> CalcAcrylicMedals | acrylic_medals | API через \`insaincalc.calcApi\` (конструктор по эталону 79, read_file) |`
+    - `BACKLOG.md` (C2): `C2 — акриловые медали и ленты (\`acrylic_medals\`, \`ribbon.json\`, \`SewRibbon\`): бэкенд, JS и спека формы готовы; форма на черновике — по итогам Site ops.`
+- Чем проверено: `python scripts/dev.py check`, локальный API на порту 8011 (`acrylic_prizes` × 3 + `acrylic_medals` + `tool_schema`), `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json`, Node-прогон веток JS формы.
+- Не сделано и почему: продовая часть (`deploy-api`, `deploy-wp-plugin`, сборка формы в WP на черновик, проверка формы 91 в проде и приёмка) относится к роли `Site ops` после `Reviewer`.
+- Требуется решение: человек — слияние `task/pilot-acrylic-medals-calc` в `main` (`finish-task`). Ревью 1: принято, блокеров нет. После слияния — Site ops (деплой API и плагина, черновик формы, приёмка).

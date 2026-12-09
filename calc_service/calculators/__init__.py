@@ -38,6 +38,7 @@ from .design import DesignCalculator
 from .presswall import PresswallCalculator
 from .notebook import NotebookCalculator
 from .metal_pins import MetalPinsCalculator
+from .acrylic_medals import AcrylicMedalsCalculator
 from .acrylic_prizes import AcrylicPrizesCalculator
 from .embossing import EmbossingCalculator
 from .pad_print import PadPrintCalculator
@@ -83,6 +84,7 @@ CALCULATORS: Dict[str, BaseCalculator] = {
     "presswall": PresswallCalculator(),
     "notebook": NotebookCalculator(),
     "metal_pins": MetalPinsCalculator(),
+    "acrylic_medals": AcrylicMedalsCalculator(),
     "acrylic_prizes": AcrylicPrizesCalculator(),
     "embossing": EmbossingCalculator(),
     "pad_print": PadPrintCalculator(),

@@ -38,6 +38,16 @@ from calculators.base import (
 # ── Репрезентативные входы для всех зарегистрированных калькуляторов ────
 
 MODE_CONTRACT_CASES: Dict[str, Dict[str, Any]] = {
+    "acrylic_medals": {
+        "quantity": 10,
+        "shape": "circle",
+        "width_mm": 70,
+        "height_mm": 70,
+        "material_id": "AcrylTrans3",
+        "decor": "uv_front",
+        "two_layers": False,
+        "ribbon_id": "RibbonV2WBLR",
+    },
     "acrylic_prizes": {
         "quantity": 100,
         "layers": [

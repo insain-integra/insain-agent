@@ -1080,6 +1080,28 @@ def calc_set_insert(n: int, mode: int = 1) -> ProcessResult:
     )
 
 
+def calc_sew_ribbon(n: int, mode: int = 1) -> ProcessResult:
+    """
+    Пришивание ленты к медали (операция SewRibbon).
+
+    В cost учитывается только costProcess * n (без оператора и амортизации),
+    время подготовки зависит от mode и учитывается в time_hours / time_ready.
+
+    :param n: кол-во изделий
+    :param mode: режим производства (0 — эконом, 1 — стандарт, 2 — экспресс)
+    """
+    tool = _get_tool("SewRibbon")
+    mode_val = 1 if mode is None else int(mode)
+    time_prepare = tool.time_prepare * mode_val
+    time_process = n / tool.process_per_hour + time_prepare
+    cost = float(n * tool.cost_process)
+    margin_manual = get_margin("marginProcessManual")
+    price = cost * (1 + MARGIN_OPERATION + margin_manual)
+    return ProcessResult(
+        cost=cost, price=price, time_hours=time_process, time_ready=time_process,
+    )
+
+
 def calc_set_profile(
     n: int,
     segments: List[List[float]],

@@ -1,0 +1,177 @@
+{
+    "name": "CalcAcrylicMedals",
+    "slug": "acrylic_medals",
+    "qty_element": "numN",
+    "include_fileupload": true,
+    "mode_options": [
+        {"value": "0", "text": "дешевле"},
+        {"value": "1", "text": "стандарт"},
+        {"value": "2", "text": "быстрее"}
+    ],
+    "mode_preselect": "1",
+    "fields": [
+        {
+            "name": "numN",
+            "type": "numbers",
+            "label": "Тираж, шт",
+            "required": true,
+            "value": "10",
+            "min": "1",
+            "max": "1000",
+            "get": true
+        },
+        {
+            "name": "dpdShape",
+            "type": "dropdown",
+            "label": "Форма и размер",
+            "required": true,
+            "get": true,
+            "get_check": "index",
+            "preselect": "2",
+            "options": [
+                {"value": "circle50", "text": "Круг Ø 50 мм"},
+                {"value": "circle60", "text": "Круг Ø 60 мм"},
+                {"value": "circle70", "text": "Круг Ø 70 мм"},
+                {"value": "circle80", "text": "Круг Ø 80 мм"},
+                {"value": "custom", "text": "Свой размер"}
+            ],
+            "conditional": [
+                {"action": "show", "target": "numWidth", "operator": "equals", "value": "custom"},
+                {"action": "show", "target": "numHeight", "operator": "equals", "value": "custom"}
+            ]
+        },
+        {
+            "name": "numWidth",
+            "type": "numbers",
+            "label": "Ширина основы, мм",
+            "value": "70",
+            "min": "40",
+            "max": "150",
+            "get": true
+        },
+        {
+            "name": "numHeight",
+            "type": "numbers",
+            "label": "Высота основы, мм",
+            "value": "70",
+            "min": "40",
+            "max": "150",
+            "get": true
+        },
+        {
+            "name": "dpdMaterial",
+            "type": "dropdown",
+            "label": "Материал основы",
+            "required": true,
+            "get": true,
+            "get_check": "index",
+            "preselect": "0",
+            "options_from": {
+                "file": "materials/hardsheet.json",
+                "include": ["AcrylTrans3", "AcrylTrans5", "AcrylWhite3", "AcrylColor3"]
+            }
+        },
+        {
+            "name": "dpdDecor",
+            "type": "dropdown",
+            "label": "Нанесение",
+            "required": true,
+            "get": true,
+            "get_check": "index",
+            "preselect": "0",
+            "options": [
+                {"value": "uv_front", "text": "УФ-печать с лица"},
+                {"value": "uv_back", "text": "УФ-печать с оборота"},
+                {"value": "uv_both", "text": "УФ-печать с двух сторон"},
+                {"value": "grave", "text": "Лазерная гравировка"}
+            ]
+        },
+        {
+            "name": "ckbTwoLayers",
+            "type": "checkbox",
+            "label": "Слои",
+            "get": true,
+            "get_check": "value",
+            "options": [
+                {"value": "1", "text": "Два слоя (основа + накладка)"}
+            ],
+            "conditional": [
+                {"action": "show", "target": "dpdMaterialTop", "operator": "checked", "value": "1"},
+                {"action": "show", "target": "numTopWidth", "operator": "checked", "value": "1"},
+                {"action": "show", "target": "numTopHeight", "operator": "checked", "value": "1"}
+            ]
+        },
+        {
+            "name": "dpdMaterialTop",
+            "type": "dropdown",
+            "label": "Материал накладки",
+            "get": true,
+            "get_check": "index",
+            "preselect": "2",
+            "options_from": {
+                "file": "materials/hardsheet.json",
+                "include": ["AcrylTrans3", "AcrylTrans5", "AcrylWhite3", "AcrylColor3"]
+            }
+        },
+        {
+            "name": "numTopWidth",
+            "type": "numbers",
+            "label": "Ширина накладки, мм",
+            "value": "50",
+            "min": "20",
+            "max": "150",
+            "get": true
+        },
+        {
+            "name": "numTopHeight",
+            "type": "numbers",
+            "label": "Высота накладки, мм",
+            "value": "50",
+            "min": "20",
+            "max": "150",
+            "get": true
+        },
+        {
+            "name": "dpdRibbonType",
+            "type": "dropdown",
+            "label": "Тип ленты",
+            "required": true,
+            "get": true,
+            "get_check": "index",
+            "preselect": "1",
+            "options": [
+                {"value": "none", "text": "Без ленты"},
+                {"value": "universal", "text": "Универсальная с карабином"},
+                {"value": "print", "text": "С печатью (пришивается)"}
+            ],
+            "conditional": [
+                {"action": "show", "target": "dpdRibbon", "operator": "equals", "value": "universal"},
+                {"action": "show", "target": "dpdRibbonPrint", "operator": "equals", "value": "print"}
+            ]
+        },
+        {
+            "name": "dpdRibbon",
+            "type": "dropdown",
+            "label": "Универсальная лента",
+            "get": true,
+            "get_check": "index",
+            "preselect": "0",
+            "options_from": {
+                "file": "materials/ribbon.json",
+                "sections": ["RibbonUniversal"]
+            }
+        },
+        {
+            "name": "dpdRibbonPrint",
+            "type": "dropdown",
+            "label": "Лента с печатью",
+            "get": true,
+            "get_check": "index",
+            "preselect": "2",
+            "options_from": {
+                "file": "materials/ribbon.json",
+                "sections": ["RibbonPrint"]
+            }
+        }
+    ]
+}

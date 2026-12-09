@@ -28,6 +28,7 @@ tape: MaterialCatalog = load_catalog("tape.json")
 plaque: MaterialCatalog = load_catalog("plaque.json")
 puzzle: MaterialCatalog = load_catalog("puzzle.json")
 pennant: MaterialCatalog = load_catalog("pennant.json")
+ribbon: MaterialCatalog = load_catalog("ribbon.json")
 
 
 ALL_MATERIALS: Dict[str, MaterialCatalog] = {
@@ -53,6 +54,7 @@ ALL_MATERIALS: Dict[str, MaterialCatalog] = {
     "plaque": plaque,
     "puzzle": puzzle,
     "pennant": pennant,
+    "ribbon": ribbon,
 }
 
 

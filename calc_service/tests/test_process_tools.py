@@ -33,6 +33,7 @@ from common.process_tools import (
     calc_rounding,
     calc_set_cursor,
     calc_set_insert,
+    calc_sew_ribbon,
     calc_set_profile,
     calc_set_rigel,
     calc_set_rope,
@@ -271,6 +272,21 @@ class TestSetInsert:
         assert r.cost > 0
         assert r.time_hours > 0
         assert r.time_ready == r.time_hours
+
+
+class TestSewRibbon:
+    def test_cost_and_time_across_modes(self):
+        for mode in (0, 1, 2):
+            r = calc_sew_ribbon(10, mode=mode)
+            assert r.cost == pytest.approx(15 * 10)
+            assert r.time_hours == pytest.approx(10 / 50 + 0.25 * mode)
+            assert r.time_ready == pytest.approx(r.time_hours)
+            assert r.price > r.cost
+
+    def test_scales_with_quantity(self):
+        r = calc_sew_ribbon(100, mode=1)
+        assert r.cost == pytest.approx(1500.0)
+        assert r.time_hours == pytest.approx(100 / 50 + 0.25)
 
 
 # ── Крепления и карманы ───────────────────────────────────────────────
