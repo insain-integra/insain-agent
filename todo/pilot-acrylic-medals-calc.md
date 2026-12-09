@@ -28,7 +28,7 @@ Site ops: Opus 5.5
 - **Геометрия:** круг 50 / 60 / 70 / 80 мм (длина реза `π·d`) или свой размер ширина × высота 40–150 мм (длина реза — авто в `laser`). Тираж 1–1000, по умолчанию 10.
 - **Акрил:** `AcrylTrans3` (по умолчанию), `AcrylTrans5`, `AcrylWhite3`, `AcrylColor3` — для основы и накладки.
 - **Нанесение (одно на изделие):** УФ-печать с лица (по умолчанию), УФ-печать с оборота, УФ-печать с двух сторон — на всю площадь слоя; лазерная гравировка заливкой — доля площади слоя `acrylicMedalsGraveFill = 0.5` из `common.json`. Варианта «без нанесения» нет.
-- **Лента и кольцо:** выбор ленты из справочника или «Без ленты»; при ленте на каждую медаль добавляется металлическое кольцо. Позиции — новый файл `calc_service/data/materials/medal.json` (секции `Ribbon`, `Ring`) с `cost`, `cost_date`, `cost_source`, `description`, `title`, весом. **Виды и цены лент и колец пришлёт владелец — до этого Implementer не стартует.**
+- **Лента и кольцо:** выбор ленты из справочника или «Без ленты»; при ленте на каждую медаль добавляется металлическое кольцо. Позиции раскладываются по категориям (`docs/data-formats.md`, «Цены поставщиков»): ленты — новый файл `calc_service/data/materials/ribbon.json` (группы по виду ленты), кольца — `calc_service/data/materials/attachment.json`, группа `Attachment`; у каждой позиции `cost`, `cost_date`, `cost_source`, `description`, `title`, `weight`. **Виды и цены лент и колец пришлёт владелец — до этого Implementer не стартует.**
 - **Наценка и режимы:** новый ключ `marginAcrylicMedals: 0.0` в `common.json`; собственное производство, стандартный контракт `mode` 0/1/2 (`docs/migration-guide.md`), `price(0) < price(1) < price(2)`; лента и кольцо — материал без зависимости от `mode`.
 - **Форма:** эталон 79, загрузка макета (необязательная), черновик нового товара «Акриловые медали» (`draft`, 404 гостям).
 
@@ -36,7 +36,7 @@ Site ops: Opus 5.5
 
 - **В git (Implementer):**
   - `calc_service/common/acrylic_layers.py` — вынос расчёта слоёв из `acrylic_prizes.py`; `acrylic_prizes.py` — тонкая обёртка над ним.
-  - `calc_service/data/materials/medal.json` — ленты и кольца по прайсу владельца; `calc_service/data/common.json` — `marginAcrylicMedals`, `acrylicMedalsGraveFill`.
+  - `calc_service/data/materials/ribbon.json` — ленты, `calc_service/data/materials/attachment.json` — кольца (только новые позиции) по прайсу владельца; `calc_service/data/common.json` — `marginAcrylicMedals`, `acrylicMedalsGraveFill`.
   - `calc_service/calculators/acrylic_medals.py` + регистрация в `calc_service/calculators/__init__.py`; `calc_service/common/acrylic_layers.py` вызывается со слоями, собранными из параметров формы; лента и кольцо — `material_line()`.
   - `calc_service/tests/test_calculators/test_acrylic_medals.py`: эталоны на тиражах 10 и 100 (сверка `cost`, `price`, `unit_price`); круг и свой размер; 1 и 2 слоя; каждое нанесение; с лентой и без; `price(0) < price(1) < price(2)`; обязательные поля и `materials` с `code`/`name`/`title`; `get_options`, `get_tool_schema`; негативные тесты с русским текстом (размер вне 40–150, тираж вне 1–1000, накладка больше основы, неизвестные `material_id`/`ribbon_id`/`decor`).
   - `wp-plugin/forms/acrylic_medals.js` (`syncUrl`, `calcApi`, `showResult`, `showError`, без числовых id) и спека `site/forms/specs/acrylic_medals.json` по таблице маппинга ниже.
@@ -61,7 +61,7 @@ Site ops: Opus 5.5
 | `dpdMaterialTop` | `dropdown` | `top_material_id` | как `dpdMaterial`, по умолчанию `AcrylWhite3` | `dpdMaterialTop` / `index` | показ при `ckbTwoLayers` |
 | `numTopWidth` | `numbers` | `top_width_mm` | `50` (min `20`, не больше ширины основы — проверка в API) | `numTopWidth` / — | показ при `ckbTwoLayers` |
 | `numTopHeight` | `numbers` | `top_height_mm` | `50` (min `20`, не больше высоты основы — проверка в API) | `numTopHeight` / — | показ при `ckbTwoLayers` |
-| `dpdRibbon` | `dropdown` | `ribbon_id` | первая опция «Без ленты» (`""`) + `materials/medal.json:Ribbon`; по умолчанию первая лента | `dpdRibbon` / `index` | при ленте API добавляет кольцо `materials/medal.json:Ring` на каждую медаль |
+| `dpdRibbon` | `dropdown` | `ribbon_id` | первая опция «Без ленты» (`""`) + все группы `materials/ribbon.json`; по умолчанию первая лента | `dpdRibbon` / `index` | при ленте API добавляет кольцо из `materials/attachment.json:Attachment` на каждую медаль |
 | `rdoModeProduction` | `radio` | `mode` | шаблон 79 (`0`, `1` по умолчанию, `2`) | `rdoModeProduction` / `value` | внутри `grpTime` |
 | загрузка макета | `fileupload` | — | `include_fileupload: true` | — | необязательная |
 
@@ -73,7 +73,8 @@ Site ops: Opus 5.5
 - `calc_service/calculators/acrylic_prizes.py` (только перевод на общий модуль, без изменения контракта и цен)
 - `calc_service/calculators/acrylic_medals.py`
 - `calc_service/calculators/__init__.py`
-- `calc_service/data/materials/medal.json`
+- `calc_service/data/materials/ribbon.json`
+- `calc_service/data/materials/attachment.json` (только новые позиции колец)
 - `calc_service/data/common.json` (только `marginAcrylicMedals`, `acrylicMedalsGraveFill`)
 - `calc_service/tests/test_calculators/test_acrylic_medals.py`
 - `wp-plugin/forms/acrylic_medals.js`
