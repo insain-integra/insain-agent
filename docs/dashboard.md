@@ -2,7 +2,7 @@
 
 # Дашборд insain.ru
 
-Состояние на последнюю запись журнала: **06.12.2026**.
+Состояние на последнюю запись журнала: **10.12.2026**.
 
 Собрано из `docs/vision.md`, `todo/`, `docs/site/forms.md`, `docs/history/log.md`. Обновляет
 `python scripts/dev.py dashboard` и `python scripts/dev.py close <задача>`.
@@ -11,7 +11,7 @@
 
 | # | Цель | Сейчас | Цель | Срок |
 | --- | --- | --- | --- | --- |
-| G1 | Все формы калькуляторов на API | 15 из 45 боевых форм | 45 из 45 | 30.11.2026 |
+| G1 | Все формы калькуляторов на API | 16 из 46 боевых форм | 45 из 45 | 30.11.2026 |
 | G2 | Контент сайта через агентов | 0 из 4 | 4 из 4, все правки через задачи | 28.02.2027 |
 | G3 | Больше заявок и заказов с сайта | снимет агент | после замера | 31.05.2027 |
 | G4 | Рост поискового трафика | снимет агент | после замера | 31.05.2027 |
@@ -19,7 +19,7 @@
 | G7 | Каталог сувенирной продукции поставщиков актуален | 694 карточки Проекта 111 с ценами 2022 года, Happygifts и Oasis — 0; парсер вне git, запуск вручную | старые карточки сняты; Проект 111, Happygifts и Oasis грузятся новым парсером, наценка из JSON в git | 28.02.2027 |
 | G6 | Система управления держится сама | вручную | автоматически, проверяет `make check` | 31.12.2026 |
 
-G1 по реестру: **15** на API, **30** старый JS на опубликованных страницах (ещё 1 без страницы; из `docs/site/forms.md`).
+G1 по реестру: **16** на API, **30** старый JS на опубликованных страницах (ещё 1 без страницы; из `docs/site/forms.md`).
 
 ## Эпики
 
@@ -37,7 +37,7 @@ G1 по реестру: **15** на API, **30** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **12**. В работе/ревью: `pilot-acrylic-medals-calc.md`. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **11**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -46,7 +46,6 @@ G1 по реестру: **15** на API, **30** старый JS на опубл�
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
 | `insainparse-admin-scripts.md` | черновик |
 | `metrics-baseline.md` | заблокировано: человек |
-| `pilot-acrylic-medals-calc.md` | выкатка |
 | `registration-harden.md` | заблокировано: ждёт todo/smartcaptcha-replace.md |
 | `smartcaptcha-replace.md` | черновик |
 | `spam-users-cleanup.md` | заблокировано: ждёт todo/registration-harden.md |
@@ -62,8 +61,8 @@ G1 по реестру: **15** на API, **30** старый JS на опубл�
 
 ## Журнал (последние 5)
 
+- 2026-12-10 — pilot-acrylic-medals-calc
 - 2026-12-06 — ai-calc-authoring-skill
 - 2026-12-06 — forms-batch-switch
 - 2026-12-06 — presswall-banner-mode
 - 2026-12-06 — form-shields
-- 2026-12-06 — form-tabs-9may

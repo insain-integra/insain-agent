@@ -6,6 +6,15 @@
 `docs/archive/`. Число сессий агентов — файлы чатов Cursor за период, включая субагентов.
 Часы человека — оценка по правилу 1 ч на коммит. Вне этапов — 1 коммит (`cd640ec`, правило ролей, 1 ч).
 
+## 2026-12-10 — pilot-acrylic-medals-calc
+
+- Период: 2026-12-06 — 2026-12-10 (5 дн.)
+- Часы человека: 20 сообщ. в чатах Cursor; активно 3.0 ч (ходы агента > 30 мин — с коэфф. 0.5)
+- Работа агентов: 9 чатов Cursor, 20 сообщ. человека, 3.0 ч активных; Implementer — Gemini 4 Hydrogen High; Reviewer — Grok 4.7; Site ops — Opus 5.5
+- Было / стало: расчёт слоёв акрила жил только внутри `acrylic_prizes.py`, калькулятора и формы `acrylic_medals` не было; вынесены общие слои в `calc_service/common/acrylic_layers.py`, добавлены каталог `ribbon.json` (10+20 лент), операция `SewRibbon` / `calc_sew_ribbon`, калькулятор `acrylic_medals.py`, JS формы `wp-plugin/forms/acrylic_medals.js`, спека `site/forms/specs/acrylic_medals.json` и тесты. Дополнительно для зелёного `make check` обновлены общие реестры `calc_service/materials/__init__.py`, `calc_service/tests/test_materials.py` (22 → 23 файла) и `calc_service/tests/test_mode_contract.py` (кейс `acrylic_medals`).
+- Эффект: —
+- Источник: задача `todo/pilot-acrylic-medals-calc.md`, коммиты c6460a6 11b4b97 ad3bd3f c007420 4589351 6c24dd8 d3c5632 6e7829f
+
 ## 2026-12-06 — ai-calc-authoring-skill
 
 - Период: 2026-11-20 — 2026-12-06 (17 дн.)

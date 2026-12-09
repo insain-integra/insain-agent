@@ -66,6 +66,7 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 | https://insain.ru/catalog/vizitki-po-akczii/ (Визитки по акции) | 83 CalcCardPromo | — | старый JS `insaincalc.calcPrintOffsetPromo` |
 | https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 84 CalcBadgeLamination | — | старый JS `insaincalc.calcBadge` |
 | https://insain.ru/catalog/kalkulyator-tisneniya/ (Калькулятор тиснения) | 89 CalcEmbossing duplicate | embossing | API через `insaincalc.calcApi` (резерв JS: форма 85, черновик 2586883) |
+| https://insain.ru/catalog/%d0%b0%d0%ba%d1%80%d0%b8%d0%bb%d0%be%d0%b2%d1%8b%d0%b5-%d0%bc%d0%b5%d0%b4%d0%b0%d0%bb%d0%b8/ (Акриловые медали) | 133 CalcAcrylicMedals | acrylic_medals | API через `insaincalc.calcApi` (конструктор по эталону 79, read_file) |
 
 В названиях форм 74 и 75 буква «А» кириллическая (`U+0410`): `CalcАcrylicKeychains`, `CalcАcrylicMagnets`.
 
@@ -73,17 +74,17 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 
 ## Итог
 
-Форм ezFC: 49. Опубликованных товаров с формой: 48 (форма 61 на трёх товарах, форма 64 на двух).
+Форм ezFC: 50. Опубликованных товаров с формой: 49 (форма 61 на трёх товарах, форма 64 на двух).
 
 | Статус | Форм | Опубликованных страниц |
 |---|---:|---:|
-| API через `insaincalc.calcApi` | 15 | 15 |
+| API через `insaincalc.calcApi` | 16 | 16 |
 | старый JS `insaincalc.calc…` | 31 | 33 |
 | не калькулятор | 3 | 0 |
 
 Непереведённых форм: **31** (вызова `calcApi` нет). 30 из них на опубликованных товарах. Ещё одна — `_ExternalTest` (id 10), страницы нет. Не калькуляторы без страницы: `setStickers` (71), `setPockets` (72), `setLayers` (77).
 
-К форме через `calcApi` привязаны 15 slug: `acrylic_prizes`, `embossing`, `flag`, `laser`, `mug`, `pennant`, `plaque`, `presswall`, `print_offset`, `print_roll`, `print_sheet`, `puzzle`, `rollup`, `sticker`, `uv_print`.
+К форме через `calcApi` привязаны 16 slug: `acrylic_medals`, `acrylic_prizes`, `embossing`, `flag`, `laser`, `mug`, `pennant`, `plaque`, `presswall`, `print_offset`, `print_roll`, `print_sheet`, `puzzle`, `rollup`, `sticker`, `uv_print`.
 
 Не привязаны ни к одной форме (23 из 38): `cut_plotter`, `cut_roller`, `milling`, `lamination`, `print_wide`, `print_inkjet`, `poly_sticker`, `poly_sticker_pack`, `uv_badge`, `cards`, `keychain`, `design`, `notebook`, `metal_pins`, `pad_print`, `magnet_acrylic`, `magnet_laminated`, `badge`, `calendar`, `heat_press`, `canvas`, `tablets`, `shild`.
 
