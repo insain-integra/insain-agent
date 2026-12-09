@@ -33,13 +33,13 @@ Site ops: Opus 5.5
 - **Нанесение (одно на изделие):** УФ-печать с лица (по умолчанию), УФ-печать с оборота, УФ-печать с двух сторон — на всю площадь слоя; лазерная гравировка заливкой — доля площади слоя `acrylicMedalsGraveFill = 0.5` из `common.json`. Варианта «без нанесения» нет.
 - **Лента — три варианта:** «Без ленты»; универсальная Sportpriz (кольцо и карабин уже в цене, отдельной фурнитуры и операции нет); с печатью Inari (без крепления, пришивается к медали операцией `SewRibbon`). Отдельных колец не закупаем.
 - **Пришивание `SewRibbon`** (новая позиция в `equipment/tools.json`, новая функция `calc_sew_ribbon(n, mode)` в `process_tools.py`): «Пришивание ленты к медали», `costProcess = 15` руб/шт — себестоимость, цена `cost × (1 + marginOperation + marginProcessManual)`; `processPerHour = 50`, `timePrepare = 0.25` ч (× `mode`, как в `calc_set_insert`) — время идёт только в `time_hours`/`time_ready`, оператор и амортизация в `cost` не входят. Применяется только к лентам группы `RibbonPrint`, по одной на медаль.
-- **Ленты в JSON:** новый файл `calc_service/data/materials/ribbon.json`, две группы (таблицы ниже); у каждой позиции `cost`, `cost_date: "2026-12-07"`, `cost_source`, `description`, `title`, `width`. Веса в прайсах нет — `weight` не задаётся (вклад в `weight_kg` = 0), владелец может прислать позже.
+- **Ленты в JSON:** новый файл `calc_service/data/materials/ribbon.json`, две группы (таблицы ниже); у каждой позиции `cost`, `cost_date: "2026-12-07"`, `cost_source`, `description`, `title`, `width`, `weight` — граммы на штуку, как в `attachment.json` (в `weight_kg` идёт `n × weight / 1000`). Веса — от владельца 10.12.2026 (таблицы ниже).
 - **Наценка и режимы:** новый ключ `marginAcrylicMedals: 0.0` в `common.json`; собственное производство, стандартный контракт `mode` 0/1/2 (`docs/migration-guide.md`), `price(0) < price(1) < price(2)`; цена ленты от `mode` не зависит.
 - **Форма:** эталон 79, загрузка макета (необязательная), черновик нового товара «Акриловые медали» (`draft`, 404 гостям).
 
 ### Группа `RibbonUniversal` — Sportpriz, розница сайта, руб/шт
 
-`cost_source: "Sportpriz, розница сайта"`. Одна цена на любой тираж. Код — `Ribbon` + артикул без спецсимволов.
+`cost_source: "Sportpriz, розница сайта"`. Одна цена на любой тираж. Код — `Ribbon` + артикул без спецсимволов. Вес с карабином: 22 мм — `weight: 4`, 25 мм — `weight: 5` (г/шт; общий для ширины — можно вынести в `Default` подгрупп или задать у каждой позиции).
 
 | Код | Артикул | Ширина, мм | Цвет / рисунок | `cost` |
 | --- | --- | --- | --- | --- |
@@ -69,6 +69,16 @@ Site ops: Opus 5.5
 | Блэкаут | 210, 152, 98, 68, 57, 53, 43 | 300, 214, 137, 94, 80, 70, 55 | 256, 186, 120, 85, 72, 64, 53 | 348, 245, 156, 111, 93, 82, 66 |
 
 Цены в ячейке — по порогам слева направо. `title` — «Лента с печатью <материал> <ширина> мм, <4+0|4+4>», `description` — то же + «, 85 см».
+
+Вес ленты с печатью — плотность × ширина × 0,85 м, округление до 0,1 г; 4+0 и 4+4 весят одинаково. В JSON у `weight` — комментарий с формулой, например `// 125 г/м² × 0,020 × 0,85 м`.
+
+| Материал | Плотность, г/м² (100% полиэстер) | `weight` 20 мм, г | `weight` 25 мм, г |
+| --- | --- | --- | --- |
+| Атлас | 125 | 2.1 | 2.7 |
+| Атлас люкс | 215 | 3.7 | 4.6 |
+| Репс | 137 | 2.3 | 2.9 |
+| Микрорепс | 137 | 2.3 | 2.9 |
+| Блэкаут | 350 | 6.0 | 7.4 |
 
 ## Scope
 
@@ -137,7 +147,7 @@ Site ops: Opus 5.5
 - [ ] `python -m pytest calc_service/tests/test_calculators/test_acrylic_prizes.py -q` — `passed`, `failed` нет; `git diff main -- calc_service/tests/test_calculators/test_acrylic_prizes.py` — пусто (эталоны призов не тронуты).
 - [ ] Ответы `POST /api/v1/calc/acrylic_prizes` на локальном API для 3 запросов (дефолт формы 91; 2 слоя с УФ и склейкой; гравировка, `mode=2`), снятые до выноса и после, совпадают побайтно по `cost`, `price`, `time_hours`, `time_ready` (сравнение приложено в «Журнал передач»).
 - [ ] `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_process_tools.py calc_service/tests/test_wp_plugin_forms.py -q` — `passed`, `failed` нет.
-- [ ] Тесты в `test_acrylic_medals.py`: 1 слой без ленты — `cost` равен `cost` у `calc_acrylic_layers` с теми же слоями; универсальная лента — больше ровно на `cost` ленты × тираж; лента с печатью — больше на `cost` ленты по ступени × тираж + `cost` `calc_sew_ribbon`, а `time_hours` — больше на время пришивания.
+- [ ] Тесты в `test_acrylic_medals.py`: 1 слой без ленты — `cost` равен `cost` у `calc_acrylic_layers` с теми же слоями; универсальная лента — больше ровно на `cost` ленты × тираж; лента с печатью — больше на `cost` ленты по ступени × тираж + `cost` `calc_sew_ribbon`, а `time_hours` — больше на время пришивания; `weight_kg` с лентой больше на `n × weight / 1000` (100 шт `RibbonV2WBLR` — +0.4 кг, 100 шт `RibbonPrintBlackout25_40` — +0.74 кг).
 - [ ] `python -c "import json5; d=json5.load(open('calc_service/data/materials/ribbon.json',encoding='utf-8')); print(len(d['RibbonUniversal'])-('Default' in d['RibbonUniversal']), len(d['RibbonPrint'])-('Default' in d['RibbonPrint']))"` — `10 20`.
 - [ ] Локальный API: `POST /api/v1/calc/acrylic_medals` и `GET /api/v1/tool_schema/acrylic_medals` — HTTP 200, ответ содержит `cost`, `price`, `unit_price`, `time_hours`, `time_ready`, `weight_kg`, `materials` (с `code`, `name`, `title`), `share_url`.
 - [ ] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — без ошибок, в пакете 15 полей из таблицы маппинга.
@@ -169,6 +179,7 @@ Site ops: Opus 5.5
 
 - 2026-12-06 — Analyst, Opus 5.5 — интервью по `create-calc-with-form` проведено, спецификация и маппинг заполнены — дальше человек (прайс лент и колец), затем Analyst → `черновик` → Implementer.
 - 2026-12-10 — Analyst, Opus 5.5 — блокер снят: прайсы Sportpriz и Inari (07.12.2026) перенесены в «Решения интервью»; кольца не закупаются (Sportpriz — с карабином, Inari — пришивание `SewRibbon`) — дальше Implementer.
+- 2026-12-10 — Analyst, Opus 5.5 — добавлены веса лент: Sportpriz 4/5 г, Inari по плотности материала — дальше Implementer.
 
 ## Найдено вне scope
 
