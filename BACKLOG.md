@@ -287,3 +287,5 @@
 - Из `pilot-acrylic-medals-calc`: В `common.json` ключ `marginAcrilycPrizes` с опечаткой (`Acrilyc`) — не переименовывать в этой задаче.
 - Из `pilot-acrylic-medals-calc`: В `materials/presswall.json` в `cost_source` записана единица («руб/шт») вместо поставщика; у части акрила в `hardsheet.json` (например, `AcrylTrans3`) нет `cost_date`.
 - Из `pilot-acrylic-medals-calc`: У нового товара 2586937 «Акриловые медали» WordPress при публикации создал кириллический slug `/catalog/акриловые-медали/` (`%d0%b0...`) — при желании заменить на латинский `akrilovye-medali` с 301-редиректом.
+- Из `search-db-cleanup`: В `/tmp` на VDS накопилось ~1,7 ГБ старых SQL-дампов (8 файлов сентября–декабря 2026) — удалены по подтверждению владельца, освобождено 1 726,4 МБ; на будущее стоит периодически ротировать дампы в `/tmp`.
+- Из `search-db-cleanup`: В `wp_insain_posts` 4 записи (`product_variation` #2586656 `Футболка LogicArt` и 3 черновика API-калькуляторов #2586881–2586883) не имели строк в `wp_insain_wc_product_meta_lookup` ещё до очистки (`13 470` строк vs `13 474` записей) — живые опубликованные товары не затронуты.

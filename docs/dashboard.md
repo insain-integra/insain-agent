@@ -2,7 +2,7 @@
 
 # Дашборд insain.ru
 
-Состояние на последнюю запись журнала: **10.12.2026**.
+Состояние на последнюю запись журнала: **12.12.2026**.
 
 Собрано из `docs/vision.md`, `todo/`, `docs/site/forms.md`, `docs/history/log.md`. Обновляет
 `python scripts/dev.py dashboard` и `python scripts/dev.py close <задача>`.
@@ -37,7 +37,7 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **12**. В работе/ревью: `search-db-cleanup.md`. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **11**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
@@ -47,7 +47,6 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 | `insainparse-admin-scripts.md` | черновик |
 | `metrics-baseline.md` | заблокировано: человек |
 | `registration-harden.md` | заблокировано: ждёт todo/smartcaptcha-replace.md |
-| `search-db-cleanup.md` | ревью |
 | `smartcaptcha-replace.md` | черновик |
 | `spam-users-cleanup.md` | заблокировано: ждёт todo/registration-harden.md |
 | `supplier-catalog-load.md` | заблокировано: ждёт todo/supplier-parser.md |
@@ -62,8 +61,8 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 ## Журнал (последние 5)
 
+- 2026-12-12 — search-db-cleanup
 - 2026-12-10 — pilot-acrylic-medals-calc
 - 2026-12-06 — ai-calc-authoring-skill
 - 2026-12-06 — forms-batch-switch
 - 2026-12-06 — presswall-banner-mode
-- 2026-12-06 — form-shields
