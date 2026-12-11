@@ -74,12 +74,13 @@
         {
             "name": "dpdDecor",
             "type": "dropdown",
-            "label": "Нанесение",
+            "label": "Нанесение на основе",
             "required": true,
             "get": true,
             "get_check": "index",
-            "preselect": "0",
+            "preselect": "1",
             "options": [
+                {"value": "none", "text": "Без нанесения"},
                 {"value": "uv_front", "text": "УФ-печать с лица"},
                 {"value": "uv_back", "text": "УФ-печать с оборота"},
                 {"value": "uv_both", "text": "УФ-печать с двух сторон"},
@@ -97,6 +98,7 @@
             ],
             "conditional": [
                 {"action": "show", "target": "dpdMaterialTop", "operator": "selected", "value": "1"},
+                {"action": "show", "target": "dpdTopDecor", "operator": "selected", "value": "1"},
                 {"action": "show", "target": "numTopWidth", "operator": "selected", "value": "1"},
                 {"action": "show", "target": "numTopHeight", "operator": "selected", "value": "1"}
             ]
@@ -110,8 +112,28 @@
             "preselect": "2",
             "options_from": {
                 "file": "materials/hardsheet.json",
-                "include": ["AcrylTrans3", "AcrylTrans5", "AcrylWhite3", "AcrylColor3"]
+                "include": [
+                    "AcrylTrans3",
+                    "AcrylTrans5",
+                    "AcrylWhite3",
+                    "AcrylColor3",
+                    "ZENOMARKLASER",
+                    "ROWMARKLASERMAX"
+                ]
             }
+        },
+        {
+            "name": "dpdTopDecor",
+            "type": "dropdown",
+            "label": "Нанесение на накладке",
+            "get": true,
+            "get_check": "index",
+            "preselect": "1",
+            "options": [
+                {"value": "none", "text": "Без нанесения"},
+                {"value": "uv_front", "text": "УФ-печать с лица"},
+                {"value": "grave", "text": "Лазерная гравировка"}
+            ]
         },
         {
             "name": "numTopWidth",

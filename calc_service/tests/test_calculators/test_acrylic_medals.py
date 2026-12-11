@@ -67,12 +67,14 @@ def test_slug_and_schemas(calc: AcrylicMedalsCalculator):
 
     param_schema = calc.get_param_schema()
     assert param_schema["slug"] == "acrylic_medals"
-    assert len(param_schema["params"]) >= 11
+    assert len(param_schema["params"]) >= 12
 
     options = calc.get_options()
     assert {s["value"] for s in options["shapes"]} == {"circle", "custom"}
     assert len(options["materials"]) == 4
-    assert len(options["decors"]) == 4
+    assert len(options["top_materials"]) == 6
+    assert len(options["decors"]) == 5
+    assert len(options["top_decors"]) == 3
     assert len(options["ribbons"]) == 30
     assert len(options["modes"]) == 3
 
@@ -88,6 +90,7 @@ def test_slug_and_schemas(calc: AcrylicMedalsCalculator):
         "decor",
         "two_layers",
         "top_material_id",
+        "top_decor",
         "top_width_mm",
         "top_height_mm",
         "ribbon_id",
@@ -147,17 +150,91 @@ def test_one_vs_two_layers(calc: AcrylicMedalsCalculator):
 
 def test_all_decor_variants(calc: AcrylicMedalsCalculator):
     base = {**REF_FORM_DEFAULT, "ribbon_id": None}
+    r_none = calc.execute({**base, "decor": "none"})
     r_front = calc.execute({**base, "decor": "uv_front"})
     r_back = calc.execute({**base, "decor": "uv_back"})
     r_both = calc.execute({**base, "decor": "uv_both"})
     r_grave = calc.execute({**base, "decor": "grave"})
 
+    assert r_none["cost"] > 0
+    assert r_none["cost"] < r_front["cost"]
+    assert r_none["price"] < r_front["price"]
     assert r_front["cost"] == pytest.approx(r_back["cost"])
     assert r_front["price"] == pytest.approx(r_back["price"])
     assert r_both["cost"] > r_front["cost"]
     assert r_both["price"] > r_front["price"]
     assert r_grave["cost"] > 0
     assert r_grave["price"] > r_grave["cost"]
+
+
+@pytest.mark.parametrize("qty", [10, 50, 100])
+@pytest.mark.parametrize("decor", ["none", "uv_front", "uv_both", "grave"])
+def test_two_layers_always_more_expensive_than_one_layer(
+    calc: AcrylicMedalsCalculator, qty: int, decor: str
+):
+    r_one = calc.execute(
+        {
+            **REF_FORM_DEFAULT,
+            "quantity": qty,
+            "decor": decor,
+            "two_layers": False,
+        }
+    )
+    for top_decor in ("none", "uv_front", "grave"):
+        r_two = calc.execute(
+            {
+                **REF_FORM_DEFAULT,
+                "quantity": qty,
+                "decor": decor,
+                "two_layers": True,
+                "top_material_id": "AcrylWhite3",
+                "top_decor": top_decor,
+                "top_width_mm": 50,
+                "top_height_mm": 50,
+            }
+        )
+        assert r_two["price"] > r_one["price"], f"qty={qty}, decor={decor}, top_decor={top_decor}"
+        assert r_two["cost"] > r_one["cost"], f"qty={qty}, decor={decor}, top_decor={top_decor}"
+
+
+@pytest.mark.parametrize(
+    "top_mat, expected_title",
+    [
+        ("ZENOMARKLASER", "Двухслойный пластик ZENOMARK 1.5мм"),
+        ("ROWMARKLASERMAX", "Двухслойный пластик ROWMARK 1.6мм"),
+    ],
+)
+def test_double_plastic_top_layer_with_engraving(
+    calc: AcrylicMedalsCalculator, top_mat: str, expected_title: str
+):
+    r_one = calc.execute(
+        {
+            **REF_FORM_DEFAULT,
+            "quantity": 50,
+            "decor": "uv_both",
+            "two_layers": False,
+        }
+    )
+    r_two = calc.execute(
+        {
+            **REF_FORM_DEFAULT,
+            "quantity": 50,
+            "decor": "uv_both",
+            "two_layers": True,
+            "top_material_id": top_mat,
+            "top_decor": "grave",
+            "top_width_mm": 50,
+            "top_height_mm": 50,
+        }
+    )
+    assert r_two["price"] > r_one["price"]
+    assert r_two["cost"] > r_one["cost"]
+    by_code = {m["code"]: m for m in r_two["materials"]}
+    assert {"AcrylTrans3", top_mat, "RibbonV2WBLR"}.issubset(by_code)
+    assert by_code[top_mat]["title"] == expected_title
+    for m in r_two["materials"]:
+        assert m["code"] not in m["title"]
+        assert m["code"] not in m["name"]
 
 
 def test_without_ribbon_matches_calc_acrylic_layers(calc: AcrylicMedalsCalculator):
@@ -230,6 +307,7 @@ def test_modes_strict_price_and_ready_order(calc: AcrylicMedalsCalculator):
         ({**REF_FORM_DEFAULT, "shape": "custom", "width_mm": 70, "height_mm": 151}, "40 до 150"),
         ({**REF_FORM_DEFAULT, "shape": "triangle"}, "форма"),
         ({**REF_FORM_DEFAULT, "material_id": "PVC3"}, "материал"),
+        ({**REF_FORM_DEFAULT, "material_id": "ZENOMARKLASER"}, "материал"),
         ({**REF_FORM_DEFAULT, "decor": "foil"}, "нанесения"),
         ({**REF_FORM_DEFAULT, "ribbon_id": "NoSuchRibbon"}, "ленты"),
         (
@@ -239,6 +317,22 @@ def test_modes_strict_price_and_ready_order(calc: AcrylicMedalsCalculator):
                 "top_material_id": "UnknownMat",
             },
             "накладки",
+        ),
+        (
+            {
+                **REF_FORM_DEFAULT,
+                "two_layers": True,
+                "top_decor": "uv_both",
+            },
+            "накладке",
+        ),
+        (
+            {
+                **REF_FORM_DEFAULT,
+                "two_layers": True,
+                "top_decor": "foil",
+            },
+            "накладке",
         ),
         (
             {
@@ -332,9 +426,10 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
             "elements": {
                 "dpdShape": {"value": ["circle70"], "index": "2"},
                 "dpdMaterial": {"value": ["AcrylTrans3"], "index": "0"},
-                "dpdDecor": {"value": ["uv_front"], "index": "0"},
+                "dpdDecor": {"value": ["uv_front"], "index": "1"},
                 "ckbTwoLayers": {"value": 0},
                 "dpdMaterialTop": {"value": ["AcrylWhite3"], "index": "2"},
+                "dpdTopDecor": {"value": ["uv_front"], "index": "1"},
                 "dpdRibbonType": {"value": ["universal"], "index": "1"},
                 "dpdRibbon": {"value": ["RibbonV2WBLR"], "index": "0"},
                 "dpdRibbonPrint": {"value": ["RibbonPrintSatin25_40"], "index": "2"},
@@ -342,14 +437,15 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
             },
         },
         {
-            # Свой размер, 2 слоя, лента с печатью, mode=0
+            # Свой размер, 2 слоя, накладка ZENOMARKLASER с гравировкой, лента с печатью, mode=0
             "placeholders": {"numN": 25, "numWidth": 90, "numHeight": 65, "numTopWidth": 55, "numTopHeight": 45},
             "elements": {
                 "dpdShape": {"value": ["custom"], "index": "4"},
                 "dpdMaterial": {"value": ["AcrylTrans5"], "index": "1"},
-                "dpdDecor": {"value": ["grave"], "index": "3"},
+                "dpdDecor": {"value": ["grave"], "index": "4"},
                 "ckbTwoLayers": {"value": ["1"]},
-                "dpdMaterialTop": {"value": ["AcrylColor3"], "index": "3"},
+                "dpdMaterialTop": {"value": ["ZENOMARKLASER"], "index": "4"},
+                "dpdTopDecor": {"value": ["grave"], "index": "2"},
                 "dpdRibbonType": {"value": ["print"], "index": "2"},
                 "dpdRibbon": {"value": ["RibbonV2WBLR"], "index": "0"},
                 "dpdRibbonPrint": {"value": ["RibbonPrintBlackout25_40"], "index": "18"},
@@ -357,14 +453,15 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
             },
         },
         {
-            # Без ленты, пустой rdoModeProduction -> fallback mode=1
+            # Без ленты, пустой rdoModeProduction -> fallback mode=1, 1 слой -> dpdTopDecor не пишется в URL
             "placeholders": {"numN": 15, "numWidth": 70, "numHeight": 70, "numTopWidth": 50, "numTopHeight": 50},
             "elements": {
                 "dpdShape": {"value": ["circle80"], "index": "3"},
                 "dpdMaterial": {"value": ["AcrylWhite3"], "index": "2"},
-                "dpdDecor": {"value": ["uv_both"], "index": "2"},
+                "dpdDecor": {"value": ["uv_both"], "index": "3"},
                 "ckbTwoLayers": {"value": []},
                 "dpdMaterialTop": {"value": ["AcrylWhite3"], "index": "2"},
+                "dpdTopDecor": {"value": ["grave"], "index": "2"},
                 "dpdRibbonType": {"value": ["none"], "index": "0"},
                 "dpdRibbon": {"value": ["RibbonV2WBLR"], "index": "0"},
                 "dpdRibbonPrint": {"value": ["RibbonPrintSatin25_40"], "index": "2"},
@@ -378,9 +475,10 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
             "elements": {
                 "dpdShape": {"value": ["circle70"], "index": "2"},
                 "dpdMaterial": {"value": ["AcrylTrans3"], "index": "0"},
-                "dpdDecor": {"value": ["uv_front"], "index": "0"},
+                "dpdDecor": {"value": ["uv_front"], "index": "1"},
                 "ckbTwoLayers": {"value": ["1"]},
                 "dpdMaterialTop": {"value": 0, "rawIndex": 0},
+                "dpdTopDecor": {"value": 0, "rawIndex": 0},
                 "dpdRibbonType": {"value": ["universal"], "index": "1"},
                 "dpdRibbon": {"value": ["RibbonV2WBLR"], "index": "0"},
                 "dpdRibbonPrint": {"value": ["RibbonPrintSatin25_40"], "index": "2"},
@@ -411,7 +509,9 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
         "ribbon_id": "RibbonV2WBLR",
         "mode": 1,
     }
+    assert "top_decor" not in s0["calledParams"]
     assert s0["syncedUrl"]["ckbTwoLayers"] == ""
+    assert s0["syncedUrl"]["dpdTopDecor"] == ""
     assert s0["syncedUrl"]["numWidth"] == ""
     assert s0["syncedUrl"]["dpdRibbonPrint"] == ""
 
@@ -425,29 +525,36 @@ console.log(JSON.stringify(scenarios.map(runScenario)));
         "material_id": "AcrylTrans5",
         "decor": "grave",
         "two_layers": True,
-        "top_material_id": "AcrylColor3",
+        "top_material_id": "ZENOMARKLASER",
+        "top_decor": "grave",
         "top_width_mm": 55,
         "top_height_mm": 45,
         "ribbon_id": "RibbonPrintBlackout25_40",
         "mode": 0,
     }
     assert s1["syncedUrl"]["ckbTwoLayers"] == "1"
+    assert s1["syncedUrl"]["dpdMaterialTop"] == "4"
+    assert s1["syncedUrl"]["dpdTopDecor"] == "2"
     assert s1["syncedUrl"]["numWidth"] == 90
     assert s1["syncedUrl"]["dpdRibbon"] == ""
     assert s1["syncedUrl"]["dpdRibbonPrint"] == "18"
     assert s1["syncedUrl"]["rdoModeProduction"] == 0
 
-    # Сценарий 2: без ленты, ribbon_id не передаётся
+    # Сценарий 2: без ленты, ribbon_id не передаётся, 1 слой -> dpdTopDecor пуст в URL
     s2 = out[2]
     assert "ribbon_id" not in s2["calledParams"]
+    assert "top_decor" not in s2["calledParams"]
     assert s2["calledParams"]["width_mm"] == 80
     assert s2["calledParams"]["height_mm"] == 80
     assert s2["calledParams"]["mode"] == 1
+    assert s2["syncedUrl"]["dpdTopDecor"] == ""
     assert s2["syncedUrl"]["dpdRibbon"] == ""
     assert s2["syncedUrl"]["dpdRibbonPrint"] == ""
     assert s2["shownError"] is None
 
-    # Сценарий 3: скрытый dropdown возвращает скаляр 0 — fallback AcrylWhite3, в syncUrl пусто
+    # Сценарий 3: скрытый dropdown возвращает скаляр 0 — fallback AcrylWhite3 и uv_front, в syncUrl пусто
     s3 = out[3]
     assert s3["calledParams"]["top_material_id"] == "AcrylWhite3"
+    assert s3["calledParams"]["top_decor"] == "uv_front"
     assert s3["syncedUrl"]["dpdMaterialTop"] == ""
+    assert s3["syncedUrl"]["dpdTopDecor"] == ""

@@ -46,6 +46,11 @@ var twoLayers = twoLayersVal === '1' || twoLayersVal === 1 || twoLayersVal === '
 var materialTopEl = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdMaterialTop');
 var topMaterialId = first(ezfc_functions.get_value_from(materialTopEl, true)) || 'AcrylWhite3';
 var materialTopIdx = optionIndex(ezfc_functions.get_value_from(materialTopEl, true, false, { return_value: 'index' }));
+
+var topDecorEl = ezfc_functions.get_element_id_by_name(__form_id__, 'dpdTopDecor');
+var topDecor = first(ezfc_functions.get_value_from(topDecorEl, true)) || 'uv_front';
+var topDecorIdx = optionIndex(ezfc_functions.get_value_from(topDecorEl, true, false, { return_value: 'index' }));
+
 var topWidthMm = Number({{numTopWidth}}) || 50;
 var topHeightMm = Number({{numTopHeight}}) || 50;
 
@@ -76,6 +81,7 @@ insaincalc.syncUrl({
     dpdDecor: decorIdx,
     ckbTwoLayers: twoLayers ? '1' : '',
     dpdMaterialTop: twoLayers ? materialTopIdx : '',
+    dpdTopDecor: twoLayers ? topDecorIdx : '',
     numTopWidth: twoLayers ? topWidthMm : '',
     numTopHeight: twoLayers ? topHeightMm : '',
     dpdRibbonType: ribbonTypeIdx,
@@ -97,6 +103,7 @@ var params = {
 
 if (twoLayers) {
     params.top_material_id = topMaterialId;
+    params.top_decor = topDecor;
     params.top_width_mm = topWidthMm;
     params.top_height_mm = topHeightMm;
 }

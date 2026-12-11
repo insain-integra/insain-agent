@@ -18,7 +18,9 @@ from common.process_tools import calc_sew_ribbon
 
 ALLOWED_SHAPES = ("circle", "custom")
 ALLOWED_MATERIALS = ("AcrylTrans3", "AcrylTrans5", "AcrylWhite3", "AcrylColor3")
-ALLOWED_DECORS = ("uv_front", "uv_back", "uv_both", "grave")
+ALLOWED_TOP_MATERIALS = ALLOWED_MATERIALS + ("ZENOMARKLASER", "ROWMARKLASERMAX")
+ALLOWED_DECORS = ("none", "uv_front", "uv_back", "uv_both", "grave")
+ALLOWED_TOP_DECORS = ("none", "uv_front", "grave")
 
 QTY_MIN = 1
 QTY_MAX = 1000
@@ -27,6 +29,7 @@ SIZE_MAX_MM = 150.0
 TOP_SIZE_MIN_MM = 20.0
 
 DECOR_LABELS = {
+    "none": "Без нанесения",
     "uv_front": "УФ-печать с лица",
     "uv_back": "УФ-печать с оборота",
     "uv_both": "УФ-печать с двух сторон",
@@ -119,10 +122,10 @@ class AcrylicMedalsCalculator(BaseCalculator):
                     "type": "enum",
                     "required": False,
                     "default": "uv_front",
-                    "title": "Нанесение",
+                    "title": "Нанесение на основе",
                     "choices": {
                         "inline": [
-                            {"id": k, "title": v} for k, v in DECOR_LABELS.items()
+                            {"id": k, "title": DECOR_LABELS[k]} for k in ALLOWED_DECORS
                         ]
                     },
                 },
@@ -142,7 +145,19 @@ class AcrylicMedalsCalculator(BaseCalculator):
                     "choices": {
                         "inline": [
                             {"id": code, "title": materials.hardsheet.get(code).title}
-                            for code in ALLOWED_MATERIALS
+                            for code in ALLOWED_TOP_MATERIALS
+                        ]
+                    },
+                },
+                {
+                    "name": "top_decor",
+                    "type": "enum",
+                    "required": False,
+                    "default": "uv_front",
+                    "title": "Нанесение на накладке",
+                    "choices": {
+                        "inline": [
+                            {"id": k, "title": DECOR_LABELS[k]} for k in ALLOWED_TOP_DECORS
                         ]
                     },
                 },
@@ -189,7 +204,7 @@ class AcrylicMedalsCalculator(BaseCalculator):
             ],
             "param_groups": {
                 "main": ["quantity", "shape", "width_mm", "height_mm", "material_id", "decor"],
-                "layers": ["two_layers", "top_material_id", "top_width_mm", "top_height_mm"],
+                "layers": ["two_layers", "top_material_id", "top_decor", "top_width_mm", "top_height_mm"],
                 "ribbon": ["ribbon_id"],
                 "mode": ["mode"],
             },
@@ -209,7 +224,16 @@ class AcrylicMedalsCalculator(BaseCalculator):
                 }
                 for code in ALLOWED_MATERIALS
             ],
-            "decors": [{"value": k, "label": v} for k, v in DECOR_LABELS.items()],
+            "top_materials": [
+                {
+                    "code": code,
+                    "name": materials.hardsheet.get(code).title,
+                    "title": materials.hardsheet.get(code).title,
+                }
+                for code in ALLOWED_TOP_MATERIALS
+            ],
+            "decors": [{"value": k, "label": DECOR_LABELS[k]} for k in ALLOWED_DECORS],
+            "top_decors": [{"value": k, "label": DECOR_LABELS[k]} for k in ALLOWED_TOP_DECORS],
             "ribbons": materials.ribbon.list_for_frontend(),
             "modes": [
                 {"value": ProductionMode.ECONOMY, "label": "Экономичный"},
@@ -262,7 +286,7 @@ class AcrylicMedalsCalculator(BaseCalculator):
                         "type": "string",
                         "enum": list(ALLOWED_DECORS),
                         "default": "uv_front",
-                        "description": "Нанесение: uv_front, uv_back, uv_both, grave",
+                        "description": "Нанесение на основе: none, uv_front, uv_back, uv_both, grave",
                     },
                     "two_layers": {
                         "type": "boolean",
@@ -271,9 +295,15 @@ class AcrylicMedalsCalculator(BaseCalculator):
                     },
                     "top_material_id": {
                         "type": "string",
-                        "enum": list(ALLOWED_MATERIALS),
+                        "enum": list(ALLOWED_TOP_MATERIALS),
                         "default": "AcrylWhite3",
                         "description": "Материал накладки при two_layers=true",
+                    },
+                    "top_decor": {
+                        "type": "string",
+                        "enum": list(ALLOWED_TOP_DECORS),
+                        "default": "uv_front",
+                        "description": "Нанесение на накладке при two_layers=true: none, uv_front, grave",
                     },
                     "top_width_mm": {
                         "type": "number",
@@ -373,17 +403,18 @@ class AcrylicMedalsCalculator(BaseCalculator):
         decor = str(params.get("decor") or "uv_front")
         if decor not in ALLOWED_DECORS:
             raise ValueError(
-                f"Неизвестный тип нанесения: {decor!r}. Допустимые: {', '.join(ALLOWED_DECORS)}"
+                f"Неизвестный тип нанесения на основе: {decor!r}. Допустимые: {', '.join(ALLOWED_DECORS)}"
             )
 
         two_layers = bool(params.get("two_layers", False))
         top_material_id = "AcrylWhite3"
+        top_decor = "uv_front"
         top_width_mm = width_mm
         top_height_mm = height_mm
 
         if two_layers:
             top_material_id = str(params.get("top_material_id") or "AcrylWhite3")
-            if top_material_id not in ALLOWED_MATERIALS:
+            if top_material_id not in ALLOWED_TOP_MATERIALS:
                 raise ValueError(
                     f"Неизвестный или недопустимый материал накладки: {top_material_id!r}"
                 )
@@ -393,6 +424,12 @@ class AcrylicMedalsCalculator(BaseCalculator):
                 raise ValueError(
                     f"Материал накладки {top_material_id!r} не найден в каталоге hardsheet"
                 ) from exc
+
+            top_decor = str(params.get("top_decor") or "uv_front")
+            if top_decor not in ALLOWED_TOP_DECORS:
+                raise ValueError(
+                    f"Неизвестный тип нанесения на накладке: {top_decor!r}. Допустимые: {', '.join(ALLOWED_TOP_DECORS)}"
+                )
 
             raw_tw = params.get("top_width_mm")
             raw_th = params.get("top_height_mm")
@@ -422,10 +459,12 @@ class AcrylicMedalsCalculator(BaseCalculator):
                 return {"len_cut": math.pi * w}
             return {}
 
-        def _decor_opts(w: float, h: float) -> Dict[str, Any]:
-            if decor in ("uv_front", "uv_back"):
+        def _decor_opts(decor_kind: str, w: float, h: float) -> Dict[str, Any]:
+            if decor_kind == "none":
+                return {}
+            if decor_kind in ("uv_front", "uv_back"):
                 return {"isUVPrint": {"size": [w, h]}}
-            if decor == "uv_both":
+            if decor_kind == "uv_both":
                 return {"isUVPrint": {"size": [w, h], "double_application": True}}
             fill_share = get_margin("acrylicMedalsGraveFill") or 0.5
             return {"isGrave": 1, "isGraveFill": [w * fill_share, h]}
@@ -433,7 +472,8 @@ class AcrylicMedalsCalculator(BaseCalculator):
         layers: List[Dict[str, Any]]
         if not two_layers:
             opts: Dict[str, Any] = {"isCutLaser": _cut_opts(width_mm, height_mm)}
-            opts.update(_decor_opts(width_mm, height_mm))
+            if decor != "none":
+                opts.update(_decor_opts(decor, width_mm, height_mm))
             layers = [
                 {
                     "materialID": material_id,
@@ -443,14 +483,18 @@ class AcrylicMedalsCalculator(BaseCalculator):
                 }
             ]
         else:
+            base_opts: Dict[str, Any] = {"isCutLaser": _cut_opts(width_mm, height_mm)}
+            if decor != "none":
+                base_opts.update(_decor_opts(decor, width_mm, height_mm))
             base_layer = {
                 "materialID": material_id,
                 "size": [width_mm, height_mm],
                 "isTop": False,
-                "options": {"isCutLaser": _cut_opts(width_mm, height_mm)},
+                "options": base_opts,
             }
             top_opts: Dict[str, Any] = {"isCutLaser": _cut_opts(top_width_mm, top_height_mm)}
-            top_opts.update(_decor_opts(top_width_mm, top_height_mm))
+            if top_decor != "none":
+                top_opts.update(_decor_opts(top_decor, top_width_mm, top_height_mm))
             top_layer = {
                 "materialID": top_material_id,
                 "size": [top_width_mm, top_height_mm],

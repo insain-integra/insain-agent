@@ -37,11 +37,11 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **12**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **12**. В работе/ревью: `acrylic-medals-top-layer.md`. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
-| `acrylic-medals-top-layer.md` | черновик |
+| `acrylic-medals-top-layer.md` | выкатка |
 | `ezfc-options-source-reset.md` | черновик |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |

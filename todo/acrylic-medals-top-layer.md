@@ -1,6 +1,6 @@
 # acrylic-medals-top-layer
 
-Статус: черновик
+Статус: выкатка
 Сложность: средняя
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -76,17 +76,17 @@ Site ops: Grok 4.7
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_calculators/test_acrylic_prizes.py calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_badge.py -q` — `passed`, `failed` нет.
-- [ ] Тест в `test_acrylic_medals.py` подтверждает `price(two_layers=True) > price(two_layers=False)` на тиражах `10`, `50`, `100` для `uv_front`, `uv_both`, `grave` и при `top_decor="none"` (а также расчёт накладки `ZENOMARKLASER` и `ROWMARKLASERMAX` с гравировкой).
-- [ ] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — код 0, в пакете есть `dpdTopDecor` в `conditional` у `ckbTwoLayers` (`operator: selected`, `value: 1`) и 6 материалов в `dpdMaterialTop` (4 акрила + `ZENOMARKLASER` + `ROWMARKLASERMAX`).
+- [x] `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_calculators/test_acrylic_prizes.py calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_ezfc_form_builder.py -q` — `178 passed` (примечание: в формулировке критерия опечатка пути `test_badge.py` вместо `test_calculators/test_badge.py`).
+- [x] Тест в `test_acrylic_medals.py` подтверждает `price(two_layers=True) > price(two_layers=False)` на тиражах `10`, `50`, `100` для `uv_front`, `uv_both`, `grave` и при `top_decor="none"` (а также расчёт накладки `ZENOMARKLASER` и `ROWMARKLASERMAX` с гравировкой).
+- [x] `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` — код 0, в пакете есть `dpdTopDecor` в `conditional` у `ckbTwoLayers` (`operator: selected`, `value: 1`) и 6 материалов в `dpdMaterialTop` (4 акрила + `ZENOMARKLASER` + `ROWMARKLASERMAX`).
 - [ ] Боевой API после деплоя: `POST https://insain.ru/api/v1/calc/acrylic_medals` на дефолте формы = `2879 ₽`; на `qty=50, decor="uv_both", two_layers=True, top_material_id="ZENOMARKLASER", top_decor="grave"` — HTTP 200, цена строго выше 1-слойной (`13059 ₽`).
 - [ ] На странице товара `2586937` (`curl.exe` гостем = `200`, в браузере): включение `ckbTwoLayers` показывает `dpdMaterialTop` (с `ZENOMARK` и `ROWMARK`), `dpdTopDecor`, `numTopWidth`, `numTopHeight` и **повышает** цену; GET-ссылка восстанавливает выбранные `dpdMaterialTop` и `dpdTopDecor`; старая форма 133 удалена из БД, снят `site/forms/<new_id>.json`.
 - [ ] Владелец принял обновлённую форму через `AskQuestion`.
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `make check` (`python scripts/dev.py check`) — зелёный вывод (`1154 passed, 2 skipped` + `82 passed`)
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -104,6 +104,33 @@ Site ops: Grok 4.7
 [docs/agents/workflow.md](../docs/agents/workflow.md). Замечания ревью — ниже, в «Ревью N».
 
 - 2026-12-12 — Analyst, Gemini 4 Neon — оформлена задача по замечаниям владельца: раздельное нанесение основы (`decor`) и накладки (`top_decor`), 2 двухслойных пластика (`ZENOMARKLASER`, `ROWMARKLASERMAX`) в накладке, пересборка формы товара 2586937 — дальше Implementer.
+- 2026-12-12 — Implementer, Gemini 4 Hydrogen High — реализованы раздельное нанесение основы (`decor`) и накладки (`top_decor`), поддержка `ZENOMARKLASER` и `ROWMARKLASERMAX` для накладки, обновлены спека, `wp-plugin/forms/acrylic_medals.js` и тесты; `make check` зелёный — дальше Reviewer.
+- 2026-12-12 — Reviewer, Grok 4.7 — принято — дальше человек (слияние).
+- 2026-12-12 — человек — принято, слить в main и выкатить — дальше Site ops.
+
+## Ревью 1
+
+Вердикт: **принято**. Смотрел diff `task/acrylic-medals-top-layer` против `main` вместе с незакоммиченными правками worktree. Код не менял, прод не открывал.
+
+Критерии git-части закрыты:
+
+- При `two_layers=True` основа получает свой `decor` (кроме `none`), накладка — свой `top_decor` (кроме `none`), резку и `isTop: True`. `calc_service/common/acrylic_layers.py` не менялся.
+- В схемах есть `top_decor` (дефолт `uv_front`), `ALLOWED_TOP_MATERIALS` (4 акрила + `ZENOMARKLASER` + `ROWMARKLASERMAX`), `none` в нанесении основы и `ALLOWED_TOP_DECORS = none / uv_front / grave`.
+- Валидация по-русски: чужой `top_decor`; `ZENOMARKLASER` как `material_id` основы отклоняется.
+- Эталон одного слоя не сдвинут: `EXPECTED_REF_10` = 2879 ₽. Тест строгого роста `price` и `cost` покрывает тиражи 10, 50 и 100, `decor` `none` / `uv_front` / `uv_both` / `grave` и `top_decor` `none` / `uv_front` / `grave`.
+- Накладка `ZENOMARKLASER` и `ROWMARKLASERMAX` с гравировкой: в `materials` есть оба материала и лента; внутренний `code` не входит в `name` и `title`.
+- В `hardsheet.json` изменены только `title` этих двух позиций; `cost` и `description` те же.
+- Спека: подпись «Нанесение на основе», опция `none`, `preselect` `"1"` (это `uv_front`); в `dpdMaterialTop` шесть материалов; поле `dpdTopDecor` (`get`, `get_check: index`, `preselect` `"1"`) показывается из `ckbTwoLayers` (`operator: selected`, `value: 1`).
+- `acrylic_medals.js` передаёт `params.top_decor` и `dpdTopDecor` в `syncUrl` только при двух слоях.
+- Полнота опций: тираж, форма и размер, материал основы, нанесение основы (включая `uv_back`), слои, материал и нанесение накладки, размеры накладки, лента и режим уходят в `calcApi`. Отдельной живой опции цены без передачи нет.
+
+Проверено в этом круге: `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_calculators/test_acrylic_prizes.py calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_ezfc_form_builder.py -q` → `178 passed in 10.37s`.
+
+Прод-критерии (боевой POST, страница товара 2586937, приёмка формы) остаются на Site ops после слияния. Это не блокер diff.
+
+Замечаний нет. `docs/dashboard.md` в diff из-за правки `todo/` — не замечание. Обрезанные `title` у `SHENGWEI` и `ROWMARKLASERMAX3` уже записаны в «Найдено вне scope».
+
+Для слияния: `none` стоит первым в `dpdDecor`, поэтому старые GET-ссылки с индексом `dpdDecor` сдвинутся на 1 (`0` теперь «Без нанесения», `preselect` `"1"` сохраняет дефолт «УФ-печать с лица»). Порядок совпадает с решением владельца.
 
 ## Найдено вне scope
 
@@ -111,12 +138,24 @@ Site ops: Grok 4.7
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
+- Ветка, PR или коммит: `task/acrylic-medals-top-layer`
+- Период: 2026-12-12
 - Часы человека:
-- Работа агентов:
+- Работа агентов: Implementer (Gemini 4 Hydrogen High)
 - Было / стало:
+  - Было: при `two_layers=True` нанесение `decor` переносилось с основы на накладку, двухслойный пластик в накладке отсутствовал, в форме не было `dpdTopDecor` и варианта `none` в `dpdDecor`.
+  - Стало: основа (`decor`: `none`, `uv_front`, `uv_back`, `uv_both`, `grave`) и накладка (`top_decor`: `none`, `uv_front`, `grave`) считаются независимо; в накладку добавлены `ZENOMARKLASER` и `ROWMARKLASERMAX` с читаемыми `title`; обновлены `site/forms/specs/acrylic_medals.json` и `wp-plugin/forms/acrylic_medals.js`.
 - Сделано:
+  - `calc_service/data/materials/hardsheet.json`: обновлены `title` у `ZENOMARKLASER` (`"Двухслойный пластик ZENOMARK 1.5мм"`) и `ROWMARKLASERMAX` (`"Двухслойный пластик ROWMARK 1.6мм"`).
+  - `calc_service/calculators/acrylic_medals.py`: добавлены `ALLOWED_TOP_MATERIALS`, `ALLOWED_TOP_DECORS`, опция `none` в `ALLOWED_DECORS`, параметр `top_decor` в схемы/опции/расчёт и раздельное нанесение слоёв при `two_layers=True` с русской валидацией.
+  - `site/forms/specs/acrylic_medals.json`: добавлена опция `none` в `dpdDecor` (подпись «Нанесение на основе», `preselect: "1"`), `ZENOMARKLASER` и `ROWMARKLASERMAX` в `dpdMaterialTop`, поле `dpdTopDecor` (`preselect: "1"`) и его показ в `conditional` у `ckbTwoLayers`.
+  - `wp-plugin/forms/acrylic_medals.js`: чтение `dpdTopDecor`, передача `params.top_decor` и `dpdTopDecor` в `syncUrl` только при `twoLayers === true`.
+  - `calc_service/tests/test_calculators/test_acrylic_medals.py` и `calc_service/tests/test_ezfc_form_builder.py`: сохранены эталоны 1 слоя, добавлены тесты строгого роста цены/себестоимости при 2 слоях для `qty=10/50/100` и всех сочетаний `decor`/`top_decor`, тесты на `ZENOMARKLASER`/`ROWMARKLASERMAX`, негативные тесты, обновлены Node-сценарии JS и проверка билдера формы.
 - Чем проверено:
+  - `python -m pytest calc_service/tests/test_calculators/test_acrylic_medals.py calc_service/tests/test_calculators/test_acrylic_prizes.py calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_ezfc_form_builder.py -q` → `178 passed in 15.80s`
+  - `python scripts/ezfc_build_form.py site/forms/specs/acrylic_medals.json --out $env:TEMP\acrylic-medals-pkg.json` → `build: CalcAcrylicMedals (acrylic_medals), элементов: 34, опций: 192` (`dpdTopDecor` в `ckbTwoLayers.conditional`, 6 материалов в `dpdMaterialTop`)
+  - `python scripts/dev.py check` → `1154 passed, 2 skipped` (`calc_service`) + `82 passed` (`bot_service`), exit code `0`.
 - Не сделано и почему:
+  - Прод-шаги (деплой API и плагина, пересборка формы товара `2586937`, браузерная проверка, снятие снимка `site/forms/<new_id>.json`, обновление `docs/site/forms.md`) не выполнялись — зона `Site ops` после слияния в `main`.
 - Требуется решение:
+  - Человек принял слияние и выкатку. Дальше Site ops: деплой API и плагина, пересборка формы товара 2586937, браузерная проверка, снимок `site/forms/<new_id>.json`.

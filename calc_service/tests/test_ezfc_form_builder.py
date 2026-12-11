@@ -320,7 +320,10 @@ def test_acrylic_medals_spec_uses_selected_conditional_operators():
         ("selected", "1"),
         ("selected", "1"),
         ("selected", "1"),
+        ("selected", "1"),
     ]
+    assert len(by_name["dpdMaterialTop"]["data"]["options"]) == 6
+    assert [o["value"] for o in by_name["dpdTopDecor"]["data"]["options"]] == ["none", "uv_front", "grave"]
 
     ribbon_cond = by_name["dpdRibbonType"]["data"]["conditional"]
     assert [(c["operator"], c["value"]) for c in ribbon_cond] == [
