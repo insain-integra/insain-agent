@@ -168,6 +168,8 @@ Nginx, активный файл `/etc/nginx/sites-enabled/insain.ru` (`ls -l`: 
 
 29.11.2026 (`ai-seo-org-schema`): mu-plugins на проде — `insain-geo-yoast-fix.php` (только на сервере) и `insain-org-schema.php` (из git `wp-mu-plugins/`, `Organization` и `LocalBusiness` в JSON-LD по записям `region` WT).
 
+12.12.2026 (`search-db-cleanup`): деактивированы `yith-woocommerce-ajax-search` 2.23.0 и `litespeed-cache` 7.8.1 (файлы сохранены), удалён старый debug-лог LiteSpeed 4,7 ГБ; очищены сироты и сжаты таблицы `wp_insain_wc_product_meta_lookup` (577 → 4,6 МБ) и `wp_insain_term_relationships` (6 → 2 МБ); `innodb_buffer_pool_size` увеличен с 128M до 512M (`/etc/mysql/mariadb.conf.d/99-insain-tuning.cnf`).
+
 ## Бот
 
 Бот на VDS не запущен: на проде поднят только calc-api. Снимок 25–26.10.2026 это фиксирует.
