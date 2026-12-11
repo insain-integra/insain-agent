@@ -66,7 +66,7 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 | https://insain.ru/catalog/vizitki-po-akczii/ (Визитки по акции) | 83 CalcCardPromo | — | старый JS `insaincalc.calcPrintOffsetPromo` |
 | https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 84 CalcBadgeLamination | — | старый JS `insaincalc.calcBadge` |
 | https://insain.ru/catalog/kalkulyator-tisneniya/ (Калькулятор тиснения) | 89 CalcEmbossing duplicate | embossing | API через `insaincalc.calcApi` (резерв JS: форма 85, черновик 2586883) |
-| https://insain.ru/catalog/%d0%b0%d0%ba%d1%80%d0%b8%d0%bb%d0%be%d0%b2%d1%8b%d0%b5-%d0%bc%d0%b5%d0%b4%d0%b0%d0%bb%d0%b8/ (Акриловые медали) | 133 CalcAcrylicMedals | acrylic_medals | API через `insaincalc.calcApi` (конструктор по эталону 79, read_file) |
+| https://insain.ru/catalog/%d0%b0%d0%ba%d1%80%d0%b8%d0%bb%d0%be%d0%b2%d1%8b%d0%b5-%d0%bc%d0%b5%d0%b4%d0%b0%d0%bb%d0%b8/ (Акриловые медали) | 134 CalcAcrylicMedals | acrylic_medals | API через `insaincalc.calcApi` (конструктор по эталону 79, read_file) |
 
 В названиях форм 74 и 75 буква «А» кириллическая (`U+0410`): `CalcАcrylicKeychains`, `CalcАcrylicMagnets`.
 
