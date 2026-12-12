@@ -2,7 +2,7 @@
 
 # Дашборд insain.ru
 
-Состояние на последнюю запись журнала: **12.12.2026**.
+Состояние на последнюю запись журнала: **13.12.2026**.
 
 Собрано из `docs/vision.md`, `todo/`, `docs/site/forms.md`, `docs/history/log.md`. Обновляет
 `python scripts/dev.py dashboard` и `python scripts/dev.py close <задача>`.
@@ -25,7 +25,6 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 | Файл | Цель | Статус |
 | --- | --- | --- |
-| `EPIC-ai-calc-builder.md` | G6 | черновик |
 | `EPIC-ai-seo.md` | G4 | в работе |
 | `EPIC-antispam-recaptcha.md` | отложено (`docs/vision.md`) | черновик |
 | `EPIC-bot.md` | G5 | черновик |
@@ -61,8 +60,8 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 
 ## Журнал (последние 5)
 
+- 2026-12-13 — EPIC-ai-calc-builder
 - 2026-12-12 — acrylic-medals-top-layer
 - 2026-12-12 — search-db-cleanup
 - 2026-12-10 — pilot-acrylic-medals-calc
 - 2026-12-06 — ai-calc-authoring-skill
-- 2026-12-06 — forms-batch-switch
