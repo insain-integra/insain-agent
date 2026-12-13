@@ -28,9 +28,9 @@ G1 по реестру: **16** на API, **30** старый JS на опубл�
 | `EPIC-ai-seo.md` | G4 | в работе |
 | `EPIC-antispam-recaptcha.md` | отложено (`docs/vision.md`) | черновик |
 | `EPIC-bot.md` | G5 | черновик |
-| `EPIC-dashboard.md` | G6 | в работе |
+| `EPIC-dashboard.md` | G6 | заблокировано: ждёт todo/metrics-baseline.md |
 | `EPIC-forms-to-api.md` | G1 | в работе |
-| `EPIC-site-content.md` | G2 | черновик |
+| `EPIC-site-content.md` | G2 | в работе |
 | `EPIC-spam-users-cleanup.md` | отложено (`docs/vision.md`) | черновик |
 | `EPIC-supplier-catalog.md` | G7 | черновик |
 

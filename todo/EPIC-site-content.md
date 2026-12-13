@@ -1,6 +1,6 @@
 # EPIC-site-content
 
-Статус: черновик
+Статус: в работе
 Цель: G2
 
 ## Цель
@@ -16,4 +16,7 @@
 
 ## Порядок
 
-`site-content-guardrails` (2026-11-16), `site-content-speedup` (2026-12-03) и пилот `ai-seo-ins-products` (2026-12-04, `docs/history/log.md`) закрыты: ускорены тесты/чекеры, добавлен пакетный `wp_content_sync.py`, skill `site-woo-product` обкатан на пилоте (4 карточки `INS…`) и снят со статуса «каркас». Дальше — массовая волна `INS…` и остальные задачи `todo/EPIC-ai-seo.md` параллельно с G1 при отсутствии пересечений в `## Файлы`.
+На 13.12.2026 опробованы 2 из 4 направлений: страницы и SEO (`site-page-seo`, `ai-seo-h1-structure`) и товары WooCommerce (`site-woo-product`, `ai-seo-ins-products`). Владелец откатил тексты четырёх пилотных карточек 04.12.2026 (`BACKLOG.md`); массовое обновление ещё не начато.
+
+1. Для карточек `INS…` сначала `todo/ins-price-matrix.md`, затем `todo/ins-prod-template.md`. Массовое обновление — после приёмки шаблона.
+2. Осталось опробовать меню/шаблон темы и медиа. Меню — в Волне 2 `todo/EPIC-ai-seo.md` после `todo/supplier-old-cleanup.md`. Для медиа отдельной задачи пока нет.

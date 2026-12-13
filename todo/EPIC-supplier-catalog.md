@@ -20,4 +20,4 @@
 1. Параллельно — «Файлы» не пересекаются (WordPress-товары и git-код парсера):
    - `todo/supplier-old-cleanup.md` — решение владельца: снимать сразу, не дожидаясь нового парсера
    - `todo/supplier-parser.md`
-2. `todo/supplier-catalog-load.md` — после `supplier-parser`; стоит в `заблокировано: ждёт todo/supplier-parser.md`.
+2. `todo/supplier-catalog-load.md` — только после закрытия **обеих** задач: `supplier-parser` и `supplier-old-cleanup`. На 13.12.2026 обе в черновиках. В шапке загрузки указан только `supplier-parser`: если его закроют первым, после автоматического снятия блокировки поставить загрузке `заблокировано: ждёт todo/supplier-old-cleanup.md`.

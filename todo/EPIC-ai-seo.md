@@ -16,7 +16,7 @@
 - **G3 (`todo/metrics-baseline.md`):** заявки и заказы с сайта. До выкладки пилота согласовать с владельцем приоритетные изделия и исходные показатели; пока нет данных, не считать пример из референса самым прибыльным товаром Инсайн.
 - **G7 (`todo/EPIC-supplier-catalog.md`):** 694 карточки `prg…` удаляются в `todo/supplier-old-cleanup.md`, поэтому `T06` выполняется только для ~63 карточек `INS…`, а требования `T06` встроены в `todo/supplier-parser.md` и `todo/supplier-catalog-load.md`. Правки меню (`T07`) и общие 301-редиректы (`T09`) идут после `todo/supplier-old-cleanup.md`.
 
-## Задачи Волны 0 (в работе сейчас)
+## Волна 0 — закрыта 21.11.2026
 
 - `site-content-guardrails` (закрыто 2026-11-16, `docs/history/log.md`) — правила безопасности правок WP/WPBakery/Yoast, дополнение `docs/site/access-tools.md`, каркас skill контура сайта (G2, предпосылка `T03`).
 - `wt-geotargeting-update` (закрыто 2026-11-21, `docs/history/log.md`) — предпосылка `T01`/`T11`: WT Geotargeting Pro 1.7.6 → 1.18.1 на проде, шапка и лицензия живы.
@@ -24,9 +24,9 @@
 - `ai-seo-cleanup-noindex` (закрыто 2026-11-17, `docs/history/log.md`) — `T02`: выставить `noindex` и убрать из sitemap служебные Woo, технические CPT (`porto_builder`, `faq`) и страницы-заглушки; перевод заглушек в 410/301 перенесён в Волну 2 (`ai-seo-redirects-indexation`).
 - `ai-seo-h1-structure` (закрыто 2026-11-16, `docs/history/log.md`) — `T03`: один `<h1>` на главной, категориях и карточках. Предпосылка `site-content-guardrails` закрыта (2026-11-16, `docs/history/log.md`).
 
-## Планируемые волны (файлы `todo/` заводятся перед стартом волны)
+## Следующие волны
 
-### Волна 1 — контент и разметка (после Волны 0 и подтверждения факт-листа владельцем)
+### Волна 1 — контент и разметка (в работе)
 
 - **ai-seo-faq-and-facts** (`ai-seo-faq-and-facts` (закрыто 2026-12-03, `docs/history/log.md`), `T04` + `T05`): сроки 18/14 лет, счётчики `/about/`, контакты `/contacts/all/`, рубрика календарей 2020–2021 удалена, `/faq/` — страница с 19 вопросами и `FAQPage`. Вопрос про реквизиты один: таблица на `/rekvizity/` зависит от города.
 - **ai-seo-org-schema** (`ai-seo-org-schema` (закрыто 2026-11-29, `docs/history/log.md`), `T08`, после `ai-seo-geo-yoast`): JSON-LD `Organization` (главная) и `LocalBusiness` (5 страниц `/contacts/<city>/`) с подтверждёнными реквизитами.
@@ -66,17 +66,16 @@
 - **ai-seo-html-nav-popup** (`T07`, после `supplier-old-cleanup` и `ai-seo-h1-structure`): программно скрывать в HTML-меню пустые категории `product_cat` (сохраняя в админке всю структуру из 287 пунктов для будущей загрузки поставщиков), `noindex` пустым рубрикам, перенос поп-апа выбора города после `<main>`, обёртка `<nav>` / `<main>` / `<article>`, smoke форм ezFC.
 - **ai-seo-redirects-indexation** (`T09` + `T10` + `T12`, после `supplier-old-cleanup` и `ai-seo-faq-and-facts`): 301 со старых URL (`/catalog_hg?rid=…`) и 410/301 со страниц-заглушек из `ai-seo-cleanup-noindex` (`/services/`, `/careers/`, `/our-office/`, `/contact-us-advanced/`, `/site-map/`, `/header-types/`, `/sample-page/`, `/test-mode/`, демо-`faq`) тем же механизмом, что выбран в `supplier-old-cleanup`; регистрация в Яндекс Вебмастере, Google Search Console, Bing Webmaster Tools + IndexNow; выкладка `/llms.txt`.
 
-### Волна 3 — производительность, внешние карточки и регламент (после G1 — 30.11.2026)
+### Волна 3 — производительность, внешние карточки и регламент (после завершения G1)
 
 - **ai-seo-perf-assets** (`T13`, после G1): настройка страничного кэша для гостей (убрать безусловный `Set-Cookie: wt_geo_data`), сокращение числа JS/CSS и неиспользуемых модулей Porto/WPBakery без риска для форм ezFC.
 - **ai-seo-external-and-reglament** (`T14` старт + `T15` регламент): выравнивание Яндекс Бизнеса и 2ГИС для 5 городов + оформление постоянного регламента в `docs/site/` для ежемесячного мониторинга ботов (`GPTBot` и др.), переходов из ИИ и публикаций ответов раз в 2 недели.
 
 ## Порядок
 
-1. `site-content-guardrails` закрыта (2026-11-16, `docs/history/log.md`). `wt-geotargeting-update` и `ai-seo-geo-yoast` закрыты (2026-11-21, `docs/history/log.md`). `ai-seo-cleanup-noindex` закрыта 2026-11-17 (`docs/history/log.md`).
-2. `ai-seo-h1-structure` (закрыто 2026-11-16, `docs/history/log.md`) можно стартовать: предпосылка закрыта.
-3. Факт-лист для Волны 1 (адреса, телефоны, ИНН, ссылки `sameAs`, цифры заказов/сроков и ответы для FAQ) подтверждён владельцем 24.11.2026 — `docs/site/facts.md`; открытые вопросы в нём решаются до старта задачи, которой они касаются.
-4. После `todo/supplier-old-cleanup.md` заводятся задачи Волны 2; после G1 — задачи Волны 3.
+1. Волна 0 закрыта, факт-лист `docs/site/facts.md` подтверждён владельцем 24.11.2026. Открытые вопросы в нём решаются до старта задачи, которой они касаются.
+2. На 13.12.2026 следующий шаг Волны 1 — `todo/ins-price-matrix.md` (черновик). `todo/ins-prod-template.md` ждёт матрицу. Перед массовой волной уточнить состав карточек: 58 — остаток по пилоту до отката, а в `search-db-cleanup` от 12.12.2026 учтено 104 товара `INS…` без разбивки по статусам (`docs/history/log.md`).
+3. После `todo/supplier-old-cleanup.md` заводятся задачи Волны 2; после G1 — задачи Волны 3.
 
 ### Порядок работ по витрине
 

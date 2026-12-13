@@ -1,6 +1,6 @@
 # EPIC-dashboard
 
-Статус: в работе
+Статус: заблокировано: ждёт todo/metrics-baseline.md
 Цель: G6
 
 ## Цель
@@ -14,5 +14,5 @@
 
 ## Порядок
 
-1. `dashboard-harness` (закрыто 2026-11-15, `docs/history/log.md`)
-2. live-метрики — после `todo/metrics-baseline.md`
+1. Автосборка дашборда и журнала готова (`dashboard-harness`, 15.11.2026).
+2. На 13.12.2026 `todo/metrics-baseline.md` ждёт от владельца доступов к Яндекс Метрике и amoCRM. После закрытия этой задачи оформить отдельную задачу на срез `--live`.
