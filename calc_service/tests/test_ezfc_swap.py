@@ -32,6 +32,32 @@ def test_batch_1_manifest_valid_and_has_14_forms():
     assert all(p["draft_product"] > 0 for p in manifest["pairs"])
 
 
+def test_batch_2_manifest_valid_and_has_10_forms():
+    mod = _load_module()
+    manifest = mod.load_manifest("2", None)
+    assert manifest["batch"] == "batch-2"
+    pairs = manifest["pairs"]
+    assert len(pairs) == 10
+
+    live_ids = {p["live_form"] for p in pairs}
+    copy_ids = {p["copy_form"] for p in pairs}
+    draft_ids = {p["draft_product"] for p in pairs}
+    assert len(live_ids) == 10
+    assert len(copy_ids) == 10
+    assert len(draft_ids) == 10
+    assert live_ids.isdisjoint(copy_ids)
+
+    batch1 = mod.load_manifest("1", None)
+    b1_forms = {p["live_form"] for p in batch1["pairs"]} | {p["copy_form"] for p in batch1["pairs"]}
+    b1_drafts = {p["draft_product"] for p in batch1["pairs"]}
+    assert live_ids.isdisjoint(b1_forms)
+    assert copy_ids.isdisjoint(b1_forms)
+    assert draft_ids.isdisjoint(b1_drafts)
+
+    assert all(p["url"].startswith("/catalog/") for p in pairs)
+    assert all(p["draft_product"] > 0 for p in pairs)
+
+
 def test_validate_manifest_rejects_same_ids_and_duplicates():
     mod = _load_module()
     with pytest.raises(ValueError, match="совпадают"):

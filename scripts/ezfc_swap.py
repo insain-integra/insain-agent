@@ -51,8 +51,23 @@ BATCH_1_PAIRS: list[dict[str, Any]] = [
     {"slug": "print_offset", "live_form": 82, "copy_form": 100, "draft_product": 2586895, "url": "/catalog/listovki-po-akczii/"},
 ]
 
+# Пакет 2: 10 форм из todo/forms-batch-switch-2.md (хвост slug + пачка 4).
+BATCH_2_PAIRS: list[dict[str, Any]] = [
+    {"slug": "print_sheet", "live_form": 19, "copy_form": 107, "draft_product": 2586903, "url": "/catalog/vizitki/"},
+    {"slug": "print_offset", "live_form": 83, "copy_form": 109, "draft_product": 2586905, "url": "/catalog/vizitki-po-akczii/"},
+    {"slug": "sticker", "live_form": 29, "copy_form": 108, "draft_product": 2586904, "url": "/catalog/stikerpak/"},
+    {"slug": "poly_sticker", "live_form": 30, "copy_form": 106, "draft_product": 2586902, "url": "/catalog/naklejki-s-polimernoj-zalivkoj/"},
+    {"slug": "poly_sticker_pack", "live_form": 70, "copy_form": 112, "draft_product": 2586908, "url": "/catalog/stikerpaki-s-polimernoj-zalivkoj/"},
+    {"slug": "notebook", "live_form": 45, "copy_form": 102, "draft_product": 2586897, "url": "/catalog/kalkulyator-bloknotov/"},
+    {"slug": "milling", "live_form": 35, "copy_form": 111, "draft_product": 2586907, "url": "/catalog/frezerovka-listovyh-materialov/"},
+    {"slug": "pad_print", "live_form": 38, "copy_form": 110, "draft_product": 2586906, "url": "/catalog/tampopechat/"},
+    {"slug": "heat_press", "live_form": 40, "copy_form": 105, "draft_product": 2586901, "url": "/catalog/kalkulyator-naneseniya-na-odezhdu/"},
+    {"slug": "canvas", "live_form": 80, "copy_form": 103, "draft_product": 2586898, "url": "/catalog/canvas/"},
+]
+
 BATCHES: dict[str, dict[str, Any]] = {
     "1": {"batch": "batch-1", "pairs": BATCH_1_PAIRS},
+    "2": {"batch": "batch-2", "pairs": BATCH_2_PAIRS},
 }
 
 
