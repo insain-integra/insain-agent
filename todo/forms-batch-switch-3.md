@@ -77,6 +77,9 @@ Site ops: Opus 5.5
 - [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 - [x] Reviewer — ревью 1: `принято` по diff git-части (`check --auto` и `test_ezfc_swap.py` повторно зелёные)
 - [x] Reviewer — ревью 2: `принято` по diff smoke (`22 passed`, `check --auto` зелёный)
+- [x] Reviewer — ревью 3: `принято` по diff фикса `<?php` в PHP-шаблонах smoke (`29 passed`)
+- [x] `python -m pytest -q calc_service/tests/test_ezfc_swap.py calc_service/tests/test_todo_files.py` — код выхода 0 (фикс `<?php`)
+- [x] `python scripts/dev.py check --auto` — код выхода 0 (фикс `<?php`)
 
 ## Риски
 
@@ -139,6 +142,21 @@ Site ops: Opus 5.5
 - 01.01.2027 — Implementer, Grok 4.7 — smoke без `wp-login.php`: короткая WP-сессия через wp-cli/SSH, cookie `LOGGED_IN_COOKIE`, отзыв токена в `finally`; `test_ezfc_swap.py` 22 passed, `dev.py check` код 0; прод и `apply` не трогал — дальше Reviewer
 - 01.01.2027 — Reviewer, Auto — **принято** по diff доработки smoke (wp-cli/SSH, без `wp-login.php`; 22 теста, `check --auto` зелёный); живой `smoke`/`apply` не в круге — дальше человек (коммит/слияние) и Site ops
 - 01.01.2027 — человек — принято (Ревью 2: доработка smoke через wp-cli/SSH), коммит в `main`, push и запуск Site ops (Opus 5.6) — дальше Site ops
+- 01.01.2027 — Site ops, Opus 5.6 — сухая проверка сессии до `apply` упала: PHP-шаблоны в `scripts/ezfc_swap.py` без `<?php`; `check` и `apply` не запускались, `ezfc_form_id` на проде не менялись — дальше человек
+
+```text
+Блокер: issue_smoke_session() на проде падает («не удалось выполнить wp-cli по SSH»), smoke --batch 3 не пройдёт. По условию задачи apply не запускался.
+Пробовал: безвредный PHP через wp eval-file - : без <?php код выводится текстом (rc 0), с <?php выполняется. С тегом, добавленным в памяти (файл не менялся), выпуск, cookie и отзыв сессии → OK, код выхода 0.
+Гипотеза: причина подтверждена: в _PHP_SMOKE_SESSION_CREATE и _PHP_SMOKE_SESSION_DESTROY нет открывающего <?php; тесты подменяют SSH и этого не видят.
+Вопрос: как продолжить пакет 3?
+  1. Добавить <?php в оба шаблона и проверку тега в тест, короткое ревью, коммит; затем Site ops с начала: сессия, check, apply, smoke 10/10, 404, браузер (Рекомендуется).
+  2. Выполнить apply сейчас, smoke запустить с тегом, добавленным в памяти, без правки файла; исправление в git сделать после.
+  3. Отложить пакет 3; прод остаётся как есть, откатывать нечего.
+Следующая сессия: вариант 1 — Implementer, модель Grok 4.7, затем Site ops, модель Opus 5.6; вариант 2 — Site ops, модель Opus 5.6
+```
+- 01.01.2027 — человек — выбран вариант 1: добавить `<?php` в оба PHP-шаблона `scripts/ezfc_swap.py` (+ тест), проверить, закоммитить/запушить в `main` и сразу выполнить Site ops (`apply` + `smoke 10/10` + 404 + браузер) — дальше Implementer
+- 01.01.2027 — Implementer, Grok 4.7 — в `_PHP_SMOKE_SESSION_CREATE` и `_PHP_SMOKE_SESSION_DESTROY` добавлен `<?php`; тест проверяет, что шаблоны и stdin `wp eval-file -` начинаются с `<?php\n`; `test_ezfc_swap.py` + `test_todo_files.py` 29 passed, `check --auto` код 0; прод не трогал — дальше Reviewer
+- 01.01.2027 — Reviewer, Auto — **принято** по diff фикса `<?php` в шаблонах smoke (только префикс в двух константах + тесты; `29 passed`); `apply`/живой `smoke` не в круге — дальше человек (коммит/push) и Site ops
 
 ## Ревью 1
 
@@ -193,6 +211,28 @@ Site ops: Opus 5.5
 
 **Не в этом круге (ожидаемо):** `apply --batch 3`, живой `smoke --batch 3` (10/10), HTTP 404 черновиков, браузерный smoke на проде — Site ops после коммита/слияния diff smoke в `main` и `lock prod`.
 
+## Ревью 3
+
+**Итог:** принято
+
+**Diff (круг фикса `<?php`, незакоммичено против `main`):** `scripts/ezfc_swap.py`, `calc_service/tests/test_ezfc_swap.py`, `todo/forms-batch-switch-3.md`, `docs/dashboard.md`.
+
+**Сверка критериев круга:**
+
+| Критерий | Результат |
+| --- | --- |
+| `_PHP_SMOKE_SESSION_CREATE` и `_PHP_SMOKE_SESSION_DESTROY` начинаются с `<?php\n` | в diff только добавление `<?php` в открывающую строку обоих raw-шаблонов; остальное тело PHP без изменений |
+| Тест ловит отсутствие тега: шаблоны, `_php_with_payload`, stdin `wp eval-file -` | `test_php_session_templates_start_with_php_open_tag`; доп. `assert php.startswith("<?php\n")` в `test_issue_smoke_session_sends_base64_payload_over_ssh` и `test_destroy_smoke_session_sends_token_as_base64` — без `<?php` в константах эти проверки упали бы |
+| Регресс логики smoke (base64 payload, Cookie, destroy в `finally`) | в `scripts/ezfc_swap.py` кроме двух префиксов `<?php` изменений нет; `issue_smoke_session` / `destroy_smoke_session` / `run_smoke` не тронуты |
+
+**Проверено Reviewer (независимо):**
+
+- `python -m pytest -q calc_service/tests/test_ezfc_swap.py calc_service/tests/test_todo_files.py` → `29 passed in 0.38s`
+
+**Замечания:** нет (`блокер` / `желательно` / `вне scope`).
+
+**Не в этом круге (ожидаемо):** `apply --batch 3`, живой `smoke --batch 3` (10/10), HTTP 404 черновиков, браузерный smoke на проде — Site ops после коммита/push в `main` и `lock prod`.
+
 ## Найдено вне scope
 
 - (заполняется по ходу работы)
@@ -203,19 +243,21 @@ Site ops: Opus 5.5
 - Период: 01.01.2027
 - Часы человека: —
 - Работа агентов: Implementer — Grok 4.7
-- Было / стало: `smoke` входил через `wp-login.php` и получал HTTP 403 от `simple-google-recaptcha`. Стало: короткая WP-сессия (~10 мин) выпускается через wp-cli по SSH для `INSAIN_SMOKE_USER`, страницы запрашиваются с cookie `LOGGED_IN_COOKIE`, токен отзывается в `finally`. Форма входа и reCAPTCHA на сайте не менялись. Прод (`apply`/`smoke`) не запускался.
+- Было / стало: PHP-шаблоны smoke (`_PHP_SMOKE_SESSION_CREATE`, `_PHP_SMOKE_SESSION_DESTROY`) уходили в `wp eval-file -` без `<?php`, и wp-cli печатал код текстом. Стало: оба шаблона и stdin `wp eval-file -` начинаются с `<?php\n`. Прод этой сессией не трогался.
 - Сделано:
-  1. `login_smoke_user()` заменён на `issue_smoke_session()` / `destroy_smoke_session()`: `get_user_by('login')`, `user_can(..., 'read_material')`, `WP_Session_Tokens::create`, `wp_generate_auth_cookie(..., 'logged_in', $token)`, `LOGGED_IN_COOKIE`.
-  2. Логин и token уходят в PHP как JSON в base64; сырые строки в PHP и в remote shell не подставляются (`wp eval-file -` по SSH).
-  3. `run_smoke()` ставит заголовок `Cookie: <LOGGED_IN_COOKIE>=<cookie>` и в `finally` вызывает `WP_Session_Tokens::destroy`.
-  4. `INSAIN_SMOKE_USER` обязателен; `INSAIN_SMOKE_PASSWORD` для SSH-сессии не нужен (если задан — не используется и в вывод не попадает).
-  5. Unit-тесты: выпуск сессии, Cookie, отзыв при успехе и при исключении, отказ без `INSAIN_SMOKE_USER` и без `read_material`, отсутствие секретов в stdout.
+  1. В начало `_PHP_SMOKE_SESSION_CREATE` и `_PHP_SMOKE_SESSION_DESTROY` добавлен открывающий тег `<?php`.
+  2. Тест `test_php_session_templates_start_with_php_open_tag`: оба шаблона, отрендеренный скрипт и stdin `wp eval-file -` начинаются с `<?php\n`. Та же проверка добавлена в тесты выпуска и отзыва сессии.
 - Чем проверено:
-  - `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `22 passed in 0.53s`
-  - `python scripts/dev.py check` → `1172 passed, 2 skipped in 518.94s`; `82 passed in 3.39s`; код выхода `0`
-- Не сделано и почему: живой `smoke --batch 3` на проде, `apply`, 404 черновиков и браузерный smoke — зона Site ops после ревью. Общие файлы `docs/site/forms.md` и `todo/EPIC-forms-to-api.md` не правились. `site/ux/` не трогался.
-- Требуется решение: нет на этом шаге. После ревью Site ops: `check --batch 3`, затем `apply` (подтверждение человека уже есть в журнале) и `smoke --batch 3`.
+  - `python -m pytest -q calc_service/tests/test_ezfc_swap.py calc_service/tests/test_todo_files.py` → `29 passed in 0.37s`
+  - `python scripts/dev.py check --auto` → `1173 passed, 2 skipped in 189.05s`; `82 passed in 2.74s`; код выхода `0`
+- Не сделано и почему: живой `smoke --batch 3`, `apply`, 404 черновиков и браузерный smoke — зона Site ops после ревью и коммита. Общие файлы `docs/site/forms.md` и `todo/EPIC-forms-to-api.md` не правились. `site/ux/` не трогался.
+- Требуется решение: нет на этом шаге. После ревью: коммит/push в `main`, затем Site ops (`check --batch 3`, `apply` — подтверждение человека уже есть в журнале, `smoke --batch 3`).
 - Как откатить: git — не коммитить / откатить незакоммиченные правки в `scripts/ezfc_swap.py` и `calc_service/tests/test_ezfc_swap.py`. Прод этой сессией не менялся.
+
+### Implementer, доработка smoke без wp-login.php (ранее)
+
+- Сделано: короткая WP-сессия через wp-cli/SSH, cookie `LOGGED_IN_COOKIE`, отзыв токена в `finally`. Reviewer 2 принял. Слито в `main`.
+- Чем проверено тогда: `test_ezfc_swap.py` → `22 passed`; `dev.py check` → код `0`.
 
 ### Implementer, git-часть пакета 3 (ранее, до слияния)
 
@@ -260,6 +302,14 @@ CHECK OK: ошибок нет, дрейф=0 пар. Запись не выпол
 - Не сделано: `apply`, `smoke`, 404 черновиков, браузерный smoke. Причина — последний блокер журнала.
 - Требуется решение: вариант из последнего блокера.
 - Как откатить: нечего, `ezfc_form_id` не менялись, бэкап не создавался.
+
+### Site ops, четвёртый запуск (01.01.2027, `ezfc_form_id` не менялись)
+
+- Сделано: сухая проверка `issue_smoke_session` + `destroy_smoke_session` → ошибка «не удалось выполнить wp-cli по SSH», код `1`. Причина найдена: в PHP-шаблонах нет `<?php`, wp-cli выводит код текстом.
+- Проверено: с `<?php`, добавленным в памяти, одна сессия на 60 с выпущена и сразу отозвана (`issue OK`, `cookie header OK`, `destroy OK`, код `0`). Файл скрипта не менялся. Загрузка страниц с этой cookie не проверялась.
+- Не сделано: `check`, `apply`, `smoke`, 404 черновиков, браузерный smoke. Причина — последний блокер журнала.
+- Требуется решение: вариант из последнего блокера.
+- Как откатить: нечего, бэкап не создавался.
 
 ### Дописка для общих файлов (вносить в `main` после успешного swap на проде)
 

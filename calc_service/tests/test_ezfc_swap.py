@@ -453,6 +453,7 @@ def test_issue_smoke_session_sends_base64_payload_over_ssh(monkeypatch):
     tricky_login = "smoke-user';phpinfo();//"
     session = mod.issue_smoke_session(tricky_login, ssh_host="example-host")
     php = captured["input"].decode("utf-8")
+    assert php.startswith("<?php\n")
     assert tricky_login not in php
     assert "phpinfo" not in php
     assert "smoke-user" not in php
@@ -542,6 +543,7 @@ def test_destroy_smoke_session_sends_token_as_base64(monkeypatch):
     monkeypatch.setattr(mod.subprocess, "run", fake_run)
     mod.destroy_smoke_session(_FAKE_SESSION, ssh_host="example-host")
     php = captured["input"].decode("utf-8")
+    assert php.startswith("<?php\n")
     assert "session-token-value" not in php
     assert "WP_Session_Tokens::get_instance" in php
     assert "destroy" in php
@@ -583,6 +585,35 @@ def test_fetch_page_sets_cookie_header(monkeypatch):
     assert status == 200
     assert "ok" in html
     assert seen["cookie"] == _FAKE_COOKIE_HEADER
+
+
+def test_php_session_templates_start_with_php_open_tag(monkeypatch):
+    """wp eval-file - исполняет PHP только если скрипт начинается с <?php."""
+    mod = _load_module()
+    assert mod._PHP_SMOKE_SESSION_CREATE.startswith("<?php\n")
+    assert mod._PHP_SMOKE_SESSION_DESTROY.startswith("<?php\n")
+
+    captured: dict = {}
+
+    class FakeProc:
+        returncode = 0
+        stdout = b'{"ok": true}'
+        stderr = b""
+
+    def fake_run(cmd, input=None, capture_output=False, check=False):
+        captured.setdefault("inputs", []).append(input)
+        return FakeProc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    create_php = mod._php_with_payload(mod._PHP_SMOKE_SESSION_CREATE, "e30=")
+    destroy_php = mod._php_with_payload(mod._PHP_SMOKE_SESSION_DESTROY, "e30=")
+    assert create_php.startswith("<?php\n")
+    assert destroy_php.startswith("<?php\n")
+    mod._ssh_wp_eval_php(create_php, ssh_host="example-host")
+    mod._ssh_wp_eval_php(destroy_php, ssh_host="example-host")
+    assert len(captured["inputs"]) == 2
+    for raw in captured["inputs"]:
+        assert raw.decode("utf-8").startswith("<?php\n")
 
 
 def test_php_session_templates_use_core_wp_apis():

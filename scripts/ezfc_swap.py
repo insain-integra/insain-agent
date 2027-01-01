@@ -43,7 +43,7 @@ SMOKE_SESSION_TTL = 600
 _B64_RE = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
 
 # PHP без пользовательских строк: логин, token и id подставляются как JSON в base64.
-_PHP_SMOKE_SESSION_CREATE = r"""
+_PHP_SMOKE_SESSION_CREATE = r"""<?php
 $raw = "__PAYLOAD_B64__";
 $in = json_decode(base64_decode(trim((string) $raw), true), true);
 if (!is_array($in) || empty($in["login"]) || !is_string($in["login"])) {
@@ -90,7 +90,7 @@ echo json_encode(array(
 ));
 """
 
-_PHP_SMOKE_SESSION_DESTROY = r"""
+_PHP_SMOKE_SESSION_DESTROY = r"""<?php
 $raw = "__PAYLOAD_B64__";
 $in = json_decode(base64_decode(trim((string) $raw), true), true);
 if (!is_array($in)) {
