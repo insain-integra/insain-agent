@@ -72,9 +72,38 @@ BATCH_2_PAIRS: list[dict[str, Any]] = [
     {"slug": "canvas", "live_form": 80, "copy_form": 103, "draft_product": 2586898, "url": "/catalog/canvas/"},
 ]
 
+# Пакет 3: 7 форм пачки 5 из todo/forms-batch-switch-3.md (10 опубликованных страниц).
+BATCH_3_PAIRS: list[dict[str, Any]] = [
+    {"slug": "button_pins", "live_form": 12, "copy_form": 101, "draft_product": 2586896, "url": "/catalog/znachki-zakatnye-kruglye/"},
+    {"slug": "metal_pins", "live_form": 34, "copy_form": 113, "draft_product": 2586909, "url": "/catalog/znachki-metallicheskie-s-emalyami/"},
+    {
+        "slug": "badge",
+        "live_form": 64,
+        "copy_form": 114,
+        "draft_product": 2586910,
+        "url": "/catalog/bejdzhi-s-uf-pechatyu/",
+        "extra_urls": ["/catalog/bejdzhi-s-lazernoj-gravirovkoj/"],
+    },
+    {"slug": "badge", "live_form": 31, "copy_form": 123, "draft_product": 2586920, "url": "/catalog/bejdzhi-s-polimernoj-zalivkoj/"},
+    {"slug": "badge", "live_form": 60, "copy_form": 124, "draft_product": 2586929, "url": "/catalog/znachki-polimernye/"},
+    {
+        "slug": "badge",
+        "live_form": 61,
+        "copy_form": 125,
+        "draft_product": 2586930,
+        "url": "/catalog/znachki-plastikovye-s-gravirovkoj/",
+        "extra_urls": [
+            "/catalog/znachki-plastikovye-s-uf-pechatyu/",
+            "/catalog/znachki-derevyannye/",
+        ],
+    },
+    {"slug": "badge", "live_form": 84, "copy_form": 126, "draft_product": 2586931, "url": "/catalog/bejdzhi-laminirovannye/"},
+]
+
 BATCHES: dict[str, dict[str, Any]] = {
     "1": {"batch": "batch-1", "pairs": BATCH_1_PAIRS},
     "2": {"batch": "batch-2", "pairs": BATCH_2_PAIRS},
+    "3": {"batch": "batch-3", "pairs": BATCH_3_PAIRS},
 }
 
 
@@ -84,6 +113,42 @@ def _stdout_utf8() -> None:
             sys.stdout.reconfigure(encoding="utf-8")
         except (OSError, ValueError):
             pass
+
+
+def _clean_extra_urls(raw: Any, slug: str) -> list[str]:
+    """Нормализовать опциональное поле extra_urls: список непустых уникальных строк."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise ValueError(f"пара {slug}: extra_urls должен быть списком")
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for idx, item in enumerate(raw, 1):
+        if not isinstance(item, str):
+            raise ValueError(f"пара {slug}: extra_urls[{idx}] должен быть строкой")
+        url = item.strip()
+        if not url:
+            raise ValueError(f"пара {slug}: пустой extra_urls[{idx}]")
+        if url in seen:
+            raise ValueError(f"пара {slug}: дубль extra_urls={url}")
+        seen.add(url)
+        cleaned.append(url)
+    return cleaned
+
+
+def pair_smoke_urls(pair: dict[str, Any]) -> list[str]:
+    """Все URL пары для smoke: основной url и опциональные extra_urls."""
+    urls: list[str] = []
+    primary = str(pair.get("url") or "").strip()
+    if primary:
+        urls.append(primary)
+    extra = pair.get("extra_urls") or []
+    if isinstance(extra, list):
+        for item in extra:
+            url = str(item).strip()
+            if url and url not in urls:
+                urls.append(url)
+    return urls
 
 
 def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
@@ -97,6 +162,7 @@ def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
     seen_live: set[int] = set()
     seen_copy: set[int] = set()
     seen_draft: set[int] = set()
+    seen_urls: set[str] = set()
     cleaned: list[dict[str, Any]] = []
 
     for idx, pair in enumerate(pairs, 1):
@@ -107,6 +173,7 @@ def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
         copy = pair.get("copy_form")
         draft = pair.get("draft_product", 0)
         url = str(pair.get("url", "")).strip()
+        extra_urls = _clean_extra_urls(pair.get("extra_urls"), slug)
 
         if not slug:
             raise ValueError(f"пара #{idx}: пустой slug")
@@ -126,20 +193,26 @@ def validate_manifest(manifest: dict[str, Any]) -> dict[str, Any]:
         if draft > 0 and draft in seen_draft:
             raise ValueError(f"пара {slug}: дубль draft_product={draft}")
 
+        for smoke_url in ([url] if url else []) + extra_urls:
+            if smoke_url in seen_urls:
+                raise ValueError(f"пара {slug}: дубль url={smoke_url}")
+            seen_urls.add(smoke_url)
+
         seen_live.add(live)
         seen_copy.add(copy)
         if draft > 0:
             seen_draft.add(draft)
 
-        cleaned.append(
-            {
-                "slug": slug,
-                "live_form": live,
-                "copy_form": copy,
-                "draft_product": draft,
-                "url": url,
-            }
-        )
+        cleaned_pair: dict[str, Any] = {
+            "slug": slug,
+            "live_form": live,
+            "copy_form": copy,
+            "draft_product": draft,
+            "url": url,
+        }
+        if extra_urls:
+            cleaned_pair["extra_urls"] = extra_urls
+        cleaned.append(cleaned_pair)
 
     batch = re.sub(r"[^a-zA-Z0-9_-]", "", str(manifest.get("batch", "custom"))) or "custom"
     return {"batch": batch, "pairs": cleaned}
@@ -436,13 +509,18 @@ def run_smoke(manifest: dict[str, Any], *, site_base: str = SITE_BASE, timeout: 
         print(f"FAIL smoke: {exc}", flush=True)
         return 1
 
+    targets: list[dict[str, Any]] = []
+    for pair in manifest["pairs"]:
+        for url in pair_smoke_urls(pair):
+            targets.append({**pair, "url": url})
+
     failed = 0
-    print(f"SMOKE {manifest['batch']} ({len(manifest['pairs'])} страниц):", flush=True)
+    print(f"SMOKE {manifest['batch']} ({len(targets)} страниц):", flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(
             pool.map(
                 lambda p: _smoke_one(p, base, timeout, auth_opener=auth_opener),
-                manifest["pairs"],
+                targets,
             )
         )
     for ok, line in results:
@@ -450,7 +528,7 @@ def run_smoke(manifest: dict[str, Any], *, site_base: str = SITE_BASE, timeout: 
         if not ok:
             failed += 1
 
-    print(f"Итого smoke: {len(manifest['pairs']) - failed}/{len(manifest['pairs'])} OK", flush=True)
+    print(f"Итого smoke: {len(targets) - failed}/{len(targets)} OK", flush=True)
     return 0 if failed == 0 else 1
 
 

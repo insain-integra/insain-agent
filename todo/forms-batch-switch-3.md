@@ -1,6 +1,6 @@
 # forms-batch-switch-3
 
-Статус: черновик
+Статус: выкатка
 Сложность: средняя
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -63,18 +63,19 @@ Site ops: Opus 5.5
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest -q calc_service/tests/test_ezfc_swap.py` — зелёный, включая проверку пакета 3 (7 форм, 10 URL, нет пересечений с пакетами 1 и 2).
+- [x] `python -m pytest -q calc_service/tests/test_ezfc_swap.py` — зелёный, включая проверку пакета 3 (7 форм, 10 URL, нет пересечений с пакетами 1 и 2).
 - [ ] `python scripts/ezfc_swap.py check --batch 3` — код выхода `0` (`CHECK OK`, `drift = 0`), в `publish_posts` ровно 10 товаров (`4927,4928` для 64 и `4918,4922,4926` для 61), вывод таблицы записан в «Результат».
 - [ ] `python scripts/ezfc_swap.py apply --batch 3` — код выхода `0` (`APPLY OK`, 17 записей `ezfc_form_id`), путь бэкапа `/tmp/ezfc-swap-batch-3-….json` записан в «Результат».
 - [ ] `python scripts/ezfc_swap.py smoke --batch 3` — `10/10 OK` (все 10 боевых URL возвращают `200`, содержат `ezfc-form-<copy>` и `calcApi('<slug>'`).
 - [ ] Черновики со старыми формами недоступны гостям (`HTTP 404` для 2–3 контрольных черновиков без cookies).
 - [ ] Браузерный smoke 3 контрольных боевых страниц (`button_pins`, `badge` 114, `badge` 125): `POST /api/v1/calc/<slug>` → `200`, ошибок `insaincalc`/`ezfc` в консоли нет, цены записаны в «Результат».
-- [ ] `python scripts/dev.py check` — код выхода `0`.
+- [x] `python scripts/dev.py check` — код выхода `0`.
 
 ## Проверки
 
-- [ ] `python scripts/dev.py check` — код выхода 0
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `python scripts/dev.py check` — код выхода 0
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] Reviewer — ревью 1: `принято` по diff git-части (`check --auto` и `test_ezfc_swap.py` повторно зелёные)
 
 ## Риски
 
@@ -92,6 +93,36 @@ Site ops: Opus 5.5
 
 - 17.12.2026 — человек — подготовлена задача пакета 3 (пачка 5: 7 форм, 10 опубликованных страниц) под новый чат Orchestrator — дальше Implementer
 - 01.01.2027 — Analyst, Grok 4.7 — ждёт `ezfc-materials-table` (закрыто 2027-01-01, `docs/history/log.md`): общий `scripts/ezfc_swap.py`, сначала ворота проверки таблицы материалов — дальше человек
+- 01.01.2027 — Implementer, Grok 4.7 — git-часть пакета 3: `BATCH_3_PAIRS`, `extra_urls`, тест 7 форм / 10 URL; `make check` зелёный; прод не трогал — дальше Reviewer
+- 01.01.2027 — Reviewer, Auto — **принято** по diff git-части (7 пар, `extra_urls`, smoke 10 URL, 14 тестов, `check --auto` зелёный); прод-критерии не входили в круг — дальше человек (слияние / `выкатка`)
+- 01.01.2027 — человек — принято (git-часть), слияние в `main` и запуск Site ops (Opus 5.6) — дальше Site ops
+
+## Ревью 1
+
+**Итог:** принято
+
+**Diff:** `scripts/ezfc_swap.py`, `calc_service/tests/test_ezfc_swap.py`, `todo/forms-batch-switch-3.md`, `docs/dashboard.md` (против `main`, в ветке пока без коммита).
+
+**Сверка scope и критериев (только git):**
+
+| Проверка | Результат |
+| --- | --- |
+| `BATCH_3_PAIRS` = 7 пар из таблицы задачи (формы 12→101 … 84→126, черновики 2586896…2586931, slug/url) | совпадает |
+| `extra_urls` у пары 64 (лазерная гравировка) и 61 (УФ + деревянные) | как в задаче |
+| Ключ `"3"` / `batch-3` в `BATCHES`, `load_manifest("3")` | есть |
+| `extra_urls` опционально; пакеты 1 и 2 без поля; `validate_manifest` нормализует список | `test_extra_urls_optional_and_batches_1_2_unchanged` |
+| `smoke` обходит все URL пары (`pair_smoke_urls` → 10 целей для пакета 3) | `test_batch_3_manifest_valid_and_has_7_forms_10_urls`, `test_smoke_checks_extra_urls` |
+| Нет пересечений live/copy/draft/url с пакетами 1 и 2 | в тесте пакета 3 |
+| Инварианты AGENTS.md (цены, scope, русские сообщения ошибок) | нарушений в diff нет |
+
+**Проверено Reviewer (независимо):**
+
+- `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `14 passed in 0.16s`
+- `python scripts/dev.py check --auto` → `1164 passed, 2 skipped`; `82 passed`; код выхода `0`
+
+**Замечания:** нет (`блокер` / `желательно` / `вне scope`).
+
+**Не в этом круге (ожидаемо):** `check`/`apply`/`smoke --batch 3` на проде, 404 черновиков, браузерный smoke — критерии приёмки для Site ops после слияния в `main` и `lock prod`.
 
 ## Найдено вне scope
 
@@ -99,13 +130,41 @@ Site ops: Opus 5.5
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
-- Часы человека:
-- Работа агентов:
-- Было / стало:
+- Ветка, PR или коммит: `task/forms-batch-switch-3`, незакоммичено (коммит — по просьбе человека / при слиянии)
+- Период: 01.01.2027
+- Часы человека: —
+- Работа агентов: Implementer — Grok 4.7
+- Было / стало: в `scripts/ezfc_swap.py` были пакеты 1 и 2, smoke проверял один URL на пару. Стало: пакет 3 (`--batch 3`, 7 пар), опциональное `extra_urls`, smoke пакета 3 обходит 10 URL. Прод не менялся.
 - Сделано:
+  1. Добавлены `BATCH_3_PAIRS` (7 пар из таблицы задачи) и ключ `"3"` в `BATCHES`.
+  2. Поддержано опциональное `extra_urls` у пары (пакеты 1 и 2 без поля); `smoke` проверяет основной URL и все `extra_urls`.
+  3. Тест `test_batch_3_manifest_valid_and_has_7_forms_10_urls` плюс проверки обратной совместимости и smoke по `extra_urls`.
+  4. Прод (`check`/`apply`/`smoke`, черновики, браузер) не выполнялся: это Site ops после ревью, слияния и `выкатка`.
 - Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
-- Как откатить:
+  - `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `14 passed in 0.46s`
+  - `python scripts/dev.py check` → `1164 passed, 2 skipped in 591.98s`; `82 passed in 8.84s`; код выхода `0`
+  - `load_manifest("3")` → `batch-3`, 7 пар, 10 URL
+- Не сделано и почему: все прод-критерии (`check --batch 3`, `apply`, HTTP-smoke 10 URL, 404 черновиков, браузерный smoke) — зона Site ops после слияния в `main`. Общие файлы `docs/site/forms.md` и `todo/EPIC-forms-to-api.md` не правились.
+- Требуется решение: нет на этом шаге. После ревью и слияния Site ops: `check --batch 3` без записи; при `drift > 0` или ошибках — стоп человеку; `apply --batch 3` только после подтверждения человека в журнале.
+- Как откатить: git — не коммитить / откатить незакоммиченные правки в worktree. Прод не менялся.
+
+### Дописка для общих файлов (вносить в `main` после успешного swap на проде)
+
+`docs/site/forms.md` — 10 строк опубликованных страниц пакета 3 (имена копий уточнить по БД после swap; шаблон как у пакетов 1–2):
+
+| Страница (URL) | Форма ezFC | slug API | Статус |
+|---|---|---|---|
+| https://insain.ru/catalog/znachki-zakatnye-kruglye/ (Значки закатные круглые) | 101 … duplicate | button_pins | API через `insaincalc.calcApi` (резерв JS: форма 12, черновик 2586896) |
+| https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/ (Значки металлические с эмалями) | 113 … duplicate | metal_pins | API через `insaincalc.calcApi` (резерв JS: форма 34, черновик 2586909) |
+| https://insain.ru/catalog/bejdzhi-s-uf-pechatyu/ (Бейджи с УФ-печатью) | 114 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
+| https://insain.ru/catalog/bejdzhi-s-lazernoj-gravirovkoj/ (Бейджи с лазерной гравировкой) | 114 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
+| https://insain.ru/catalog/bejdzhi-s-polimernoj-zalivkoj/ (Бейджи с полимерной заливкой) | 123 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 31, черновик 2586920) |
+| https://insain.ru/catalog/znachki-polimernye/ (Значки полимерные) | 124 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 60, черновик 2586929) |
+| https://insain.ru/catalog/znachki-plastikovye-s-gravirovkoj/ (Значки пластиковые с гравировкой) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/znachki-plastikovye-s-uf-pechatyu/ (Значки пластиковые с УФ-печатью) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/znachki-derevyannye/ (Значки деревянные) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 126 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 84, черновик 2586931) |
+
+Итог реестра после пакета 3: на API **33 из 46** опубликованных форм реестра (было 26; +7 форм пакета 3; страниц API 26→36). Старый JS на опубликованных: 13 форм / 13 страниц. Непереведённых форм: 14 (включая `_ExternalTest`).
+
+`todo/EPIC-forms-to-api.md`: на API станет **32 из 45** форм эпика (`79 puzzle` + пакет 1 из 14 + пакет 2 из 10 + пакет 3 из 7). Останется переключить **13 форм** (пачки 6–7: `tablets`, `calendar`, `magnet_laminated`, `cards`, `keychain`, `magnet_acrylic`). Форма 134 `acrylic_medals` по-прежнему вне исходных 45.

@@ -58,6 +58,110 @@ def test_batch_2_manifest_valid_and_has_10_forms():
     assert all(p["draft_product"] > 0 for p in pairs)
 
 
+def _manifest_urls(mod, pairs):
+    urls: list[str] = []
+    for pair in pairs:
+        urls.extend(mod.pair_smoke_urls(pair))
+    return urls
+
+
+def test_batch_3_manifest_valid_and_has_7_forms_10_urls():
+    mod = _load_module()
+    manifest = mod.load_manifest("3", None)
+    assert manifest["batch"] == "batch-3"
+    pairs = manifest["pairs"]
+    assert len(pairs) == 7
+
+    live_ids = {p["live_form"] for p in pairs}
+    copy_ids = {p["copy_form"] for p in pairs}
+    draft_ids = {p["draft_product"] for p in pairs}
+    assert len(live_ids) == 7
+    assert len(copy_ids) == 7
+    assert len(draft_ids) == 7
+    assert live_ids.isdisjoint(copy_ids)
+
+    urls = _manifest_urls(mod, pairs)
+    assert len(urls) == 10
+    assert len(set(urls)) == 10
+    assert all(u.startswith("/catalog/") for u in urls)
+    assert all(p["draft_product"] > 0 for p in pairs)
+
+    expected = {
+        12: (101, 2586896, "button_pins"),
+        34: (113, 2586909, "metal_pins"),
+        64: (114, 2586910, "badge"),
+        31: (123, 2586920, "badge"),
+        60: (124, 2586929, "badge"),
+        61: (125, 2586930, "badge"),
+        84: (126, 2586931, "badge"),
+    }
+    by_live = {p["live_form"]: p for p in pairs}
+    assert set(by_live) == set(expected)
+    for live, (copy, draft, slug) in expected.items():
+        pair = by_live[live]
+        assert pair["copy_form"] == copy
+        assert pair["draft_product"] == draft
+        assert pair["slug"] == slug
+
+    assert "/catalog/bejdzhi-s-lazernoj-gravirovkoj/" in by_live[64]["extra_urls"]
+    assert by_live[61]["extra_urls"] == [
+        "/catalog/znachki-plastikovye-s-uf-pechatyu/",
+        "/catalog/znachki-derevyannye/",
+    ]
+
+    for batch_id in ("1", "2"):
+        other = mod.load_manifest(batch_id, None)
+        other_forms = {p["live_form"] for p in other["pairs"]} | {
+            p["copy_form"] for p in other["pairs"]
+        }
+        other_drafts = {p["draft_product"] for p in other["pairs"]}
+        other_urls = set(_manifest_urls(mod, other["pairs"]))
+        assert live_ids.isdisjoint(other_forms)
+        assert copy_ids.isdisjoint(other_forms)
+        assert draft_ids.isdisjoint(other_drafts)
+        assert set(urls).isdisjoint(other_urls)
+
+
+def test_extra_urls_optional_and_batches_1_2_unchanged():
+    mod = _load_module()
+    for batch_id, count in (("1", 14), ("2", 10)):
+        manifest = mod.load_manifest(batch_id, None)
+        assert len(manifest["pairs"]) == count
+        assert all("extra_urls" not in p for p in manifest["pairs"])
+        assert len(_manifest_urls(mod, manifest["pairs"])) == count
+
+    cleaned = mod.validate_manifest(
+        {
+            "batch": "custom",
+            "pairs": [
+                {
+                    "slug": "badge",
+                    "live_form": 64,
+                    "copy_form": 114,
+                    "draft_product": 1,
+                    "url": "/catalog/bejdzhi-s-uf-pechatyu/",
+                    "extra_urls": ["/catalog/bejdzhi-s-lazernoj-gravirovkoj/"],
+                }
+            ],
+        }
+    )
+    assert cleaned["pairs"][0]["extra_urls"] == ["/catalog/bejdzhi-s-lazernoj-gravirovkoj/"]
+
+    with pytest.raises(ValueError, match="extra_urls"):
+        mod.validate_manifest(
+            {
+                "pairs": [
+                    {
+                        "slug": "badge",
+                        "live_form": 64,
+                        "copy_form": 114,
+                        "extra_urls": "не список",
+                    }
+                ]
+            }
+        )
+
+
 def test_validate_manifest_rejects_same_ids_and_duplicates():
     mod = _load_module()
     with pytest.raises(ValueError, match="совпадают"):
@@ -231,3 +335,42 @@ def test_smoke_fails_without_read_material_credentials(monkeypatch, capsys):
     assert rc == 1
     assert "read_material" in out
     assert "INSAIN_SMOKE_USER" in out
+
+
+def test_smoke_checks_extra_urls(monkeypatch, capsys):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
+    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+    seen: list[str] = []
+    guest_html = (
+        '<form id="ezfc-form-114" class="ezfc-form">'
+        "<script>insaincalc.calcApi('badge', {quantity: 1});</script></form>"
+    )
+    auth_html = guest_html + '<div class="data-material-table">&nbsp;</div>'
+
+    def fake_fetch(url, timeout, opener=None):
+        seen.append(url)
+        if opener is None:
+            return 200, guest_html
+        return 200, auth_html
+
+    monkeypatch.setattr(mod, "_fetch_page", fake_fetch)
+    manifest = {
+        "batch": "test-extra",
+        "pairs": [
+            {
+                "slug": "badge",
+                "live_form": 64,
+                "copy_form": 114,
+                "draft_product": 1,
+                "url": "/catalog/bejdzhi-s-uf-pechatyu/",
+                "extra_urls": ["/catalog/bejdzhi-s-lazernoj-gravirovkoj/"],
+            }
+        ],
+    }
+    rc = mod.run_smoke(manifest, site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "2/2 OK" in out
+    assert any(u.endswith("/catalog/bejdzhi-s-uf-pechatyu/") for u in seen)
+    assert any(u.endswith("/catalog/bejdzhi-s-lazernoj-gravirovkoj/") for u in seen)
