@@ -1,6 +1,6 @@
 # ezfc-materials-table
 
-Статус: черновик
+Статус: выкатка
 Сложность: средняя
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -55,16 +55,16 @@ Site ops: Opus 5.5
 
 ## Критерии приёмки
 
-- [ ] `python -m pytest -q calc_service/tests/test_ezfc_swap.py` — зелёный; тест падает, если у копии нет `htmMaterial`/`data-material-table` или smoke не видит таблицу.
+- [x] `python -m pytest -q calc_service/tests/test_ezfc_swap.py` — зелёный; тест падает, если у копии нет `htmMaterial`/`data-material-table` или smoke не видит таблицу.
 - [ ] SQL на проде: у формы 99 есть `htmMaterial` и `data-material-table`, `hidden=0`. У формы 23 по-прежнему нет `htmMaterial`.
 - [ ] Под пользователем с `read_material` страница из цели после расчёта показывает «Расход материалов» с названием, размером и количеством; внутренних `code` нет. `POST /api/v1/calc/print_roll` → 200.
 - [ ] `python scripts/ezfc_swap.py check --batch 2` — код 0.
-- [ ] `python scripts/dev.py check` — код 0.
+- [x] `python scripts/dev.py check` — код 0.
 
 ## Проверки
 
-- [ ] `python scripts/dev.py check` — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `python scripts/dev.py check` — зелёный вывод
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -81,6 +81,37 @@ Site ops: Opus 5.5
 Строка на сессию: `<дата> — <роль>, <модель> — <итог> — дальше <роль>`. Блокер — по формату [docs/agents/workflow.md](../docs/agents/workflow.md).
 
 - 01.01.2027 — Analyst, Grok 4.7 — сверка прода: нет таблицы только у формы 99; задача на блок материалов и ворота swap — дальше человек
+- 01.01.2027 — человек — сначала очистить main (коммит или убрать чужие правки), затем Implementer — дальше человек
+- 01.01.2027 — человек — сам очистит main и напишет «продолжай» — дальше человек
+- 01.01.2027 — человек — запустить Implementer сейчас, `site/ux/` не трогать — дальше Implementer
+- 01.01.2027 — Implementer, Grok 4.7 — git-ворота: check требует htmMaterial/data-material-table, smoke с сессией read_material; pytest и dev.py check зелёные — дальше Reviewer
+- 01.01.2027 — Reviewer, Auto — принято по git-diff; критерии прода открыты — дальше человек (слияние), затем Site ops
+- 01.01.2027 — человек — принято: слить в main, выкатить git-часть и передать Site ops — дальше Site ops
+
+## Ревью 1
+
+**Вердикт:** принято (git-часть scope).
+
+**Критерии (git):**
+
+| Критерий | Проверка |
+| --- | --- |
+| pytest `test_ezfc_swap.py` | `11 passed` (повтор Reviewer), тесты на PHP `mat`, `check_copy_material_block`, smoke FAIL без таблицы/учётки |
+| `dev.py check` | `check --auto` → 1161 passed, 2 skipped; 82 passed; код 0 |
+| PHP check/apply — блок материалов | `ezfc_swap_apply.php`: счётчик `has_material`, ошибка «нет htmMaterial с data-material-table», `ezfc_swap_stop` до записи; колонка `mat` в выводе |
+| smoke — сессия read_material | Гость: форма + `calcApi`; затем `_fetch_page` с `auth_opener`; без `INSAIN_SMOKE_*` или без маркера — exit 1; пароль/логин в вывод тестами не утекают |
+| Инварианты AGENTS.md | Цен/кода калькуляторов нет; секреты в git не добавлены; комментарии по-русски |
+
+**Критерии (прод):** SQL форма 99, браузер с расчётом, `check --batch 2`, `site/forms/99.json` — не проверялись локально; по задаче это Site ops после слияния, не блокер ревью git-части.
+
+**`docs/dashboard.md`:** смена статуса задачи на «ревью» — ожидаемо при `make check` / правке `todo/` (reviewer.md), вне scope как замечание нет.
+
+**Замечания:**
+
+- `желательно`: в `run_smoke` один `auth_opener` передаётся в `ThreadPoolExecutor` (до 4 потоков); `CookieJar`/opener не гарантированно thread-safe — при флаках на проде рассмотреть opener на поток или последовательные auth-запросы.
+- `желательно`: `check_copy_material_block` в Python только для unit-тестов; боевой `check` идёт через PHP — ок по scope, но дублирования логики на стороне `ezfc_swap.py check` нет (осознанно).
+
+**Сверка полноты опций ezFC:** не применимо — задача не перевод формы на API и не копия для приёмки, только ворота swap и блок материалов.
 
 ## Найдено вне scope
 
@@ -88,12 +119,12 @@ Site ops: Opus 5.5
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
-- Часы человека:
-- Работа агентов:
-- Было / стало:
-- Сделано:
-- Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+- Ветка, PR или коммит: `task/ezfc-materials-table`, без коммита (по правилу сессии)
+- Период: 01.01.2027
+- Часы человека: 0
+- Работа агентов: Implementer Grok 4.7, git-часть
+- Было / стало: `ezfc_swap.py check`/`apply` не смотрели блок материалов, `smoke` ходил только гостем. Стало: копия без `htmMaterial` с `data-material-table` — ошибка check/apply; smoke после `calcApi` запрашивает страницу с сессией `read_material` и требует `data-material-table`.
+- Сделано: в `scripts/ezfc_swap_apply.php` для каждой копии обязателен `htmMaterial` с `data-material-table` (иначе ошибка, запись не идёт; в таблице check колонка `mat`). В `scripts/ezfc_swap.py smoke` гостевой HTML по-прежнему проверяет форму и `calcApi`, затем отдельный запрос с логином `INSAIN_SMOKE_USER` / `INSAIN_SMOKE_PASSWORD` (окружение или локальный `.env`); без учётки или без таблицы — FAIL; логин и пароль в вывод не пишутся. Тесты: отсутствие блока — ошибка проверки; smoke без `data-material-table` — FAIL.
+- Чем проверено: `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `11 passed in 0.21s`. `python scripts/dev.py check` → `1161 passed, 2 skipped in 177.21s`; `82 passed in 4.22s`; код 0.
+- Не сделано и почему: прод, форма 99, SQL, браузер с `read_material`, `check --batch 2`, снимок `site/forms/99.json` — контур Site ops после слияния. Коммит и push не делались.
+- Требуется решение: нет. Для smoke на проде Site ops задаёт `INSAIN_SMOKE_USER` и `INSAIN_SMOKE_PASSWORD` пользователя с `read_material` в окружении или локальном `.env`.

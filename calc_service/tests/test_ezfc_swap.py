@@ -113,3 +113,121 @@ def test_php_apply_uses_update_post_meta_and_supports_restore():
     assert "wpdb->update" not in php
     assert "wpdb->insert" not in php
     assert "wpdb->delete" not in php
+
+
+def test_php_check_requires_htm_material_table():
+    php = PHP_PATH.read_text(encoding="utf-8")
+    assert "htmMaterial" in php
+    assert "data-material-table" in php
+    assert "нет htmMaterial с data-material-table" in php
+
+
+def test_copy_without_material_block_is_check_error():
+    mod = _load_module()
+    encoded_ok = {
+        "name": "htmMaterial",
+        "html": (
+            "[access capability=&quot;read_material&quot;]\r\n"
+            "&lt;div class=&quot;data-material-table&quot;&gt;&nbsp;&lt;/div&gt;"
+        ),
+    }
+    ok, issues = mod.check_copy_material_block([{"parsed": encoded_ok}])
+    assert ok is True
+    assert issues == []
+
+    missing_name, missing_issues = mod.check_copy_material_block(
+        [{"parsed": {"name": "htmCost", "html": "<div class='data-material-table'></div>"}}]
+    )
+    assert missing_name is False
+    assert any("htmMaterial" in msg and "data-material-table" in msg for msg in missing_issues)
+
+    no_marker, no_marker_issues = mod.check_copy_material_block(
+        [{"data": {"name": "htmMaterial", "html": "<div class='data-material'></div>"}}]
+    )
+    assert no_marker is False
+    assert any("data-material-table" in msg for msg in no_marker_issues)
+
+    empty_ok, empty_issues = mod.check_copy_material_block([])
+    assert empty_ok is False
+    assert empty_issues
+
+
+def test_check_smoke_material_html_requires_table():
+    mod = _load_module()
+    ok, issues = mod.check_smoke_material_html(
+        '<div class="data-material-table"><table></table></div>'
+    )
+    assert ok is True
+    assert issues == []
+
+    bad, bad_issues = mod.check_smoke_material_html("<form id='ezfc-form-86'></form>")
+    assert bad is False
+    assert any("data-material-table" in msg for msg in bad_issues)
+
+
+def _smoke_manifest():
+    return {
+        "batch": "test",
+        "pairs": [
+            {
+                "slug": "plaque",
+                "live_form": 69,
+                "copy_form": 86,
+                "draft_product": 1,
+                "url": "/catalog/kalkulyator-nagradnyh-plaketok/",
+            }
+        ],
+    }
+
+
+_GUEST_HTML = (
+    '<form id="ezfc-form-86" class="ezfc-form">'
+    "<script>insaincalc.calcApi('plaque', {quantity: 1});</script></form>"
+)
+
+
+def test_smoke_fails_without_material_table(monkeypatch, capsys):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
+    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+
+    def fake_fetch(url, timeout, opener=None):
+        return 200, _GUEST_HTML
+
+    monkeypatch.setattr(mod, "_fetch_page", fake_fetch)
+    rc = mod.run_smoke(_smoke_manifest(), site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "FAIL" in out
+    assert "data-material-table" in out
+    assert "secret-pass" not in out
+    assert "smoke-user" not in out
+
+
+def test_smoke_ok_when_logged_in_html_has_material_table(monkeypatch, capsys):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
+    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+    auth_html = _GUEST_HTML + '<div class="data-material-table">&nbsp;</div>'
+
+    def fake_fetch(url, timeout, opener=None):
+        if opener is None:
+            return 200, _GUEST_HTML
+        return 200, auth_html
+
+    monkeypatch.setattr(mod, "_fetch_page", fake_fetch)
+    rc = mod.run_smoke(_smoke_manifest(), site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "OK" in out
+    assert "secret-pass" not in out
+
+
+def test_smoke_fails_without_read_material_credentials(monkeypatch, capsys):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: None)
+    rc = mod.run_smoke(_smoke_manifest(), site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "read_material" in out
+    assert "INSAIN_SMOKE_USER" in out

@@ -187,7 +187,7 @@ $drift_pairs = array();
 $plan = array();
 
 echo "пакет {$batch}, пар: " . count($manifest['pairs']) . ', режим: ' . ($apply ? 'APPLY' : 'CHECK (dry-run)') . "\n";
-echo "slug\tlive→copy\tpublish_posts\tdraft_post\tapi\tdisc_cwh\tgets\tdrift\tfopts_diff\n";
+echo "slug\tlive→copy\tpublish_posts\tdraft_post\tapi\tdisc_cwh\tgets\tmat\tdrift\tfopts_diff\n";
 
 foreach ($manifest['pairs'] as $pair) {
     $slug = isset($pair['slug']) ? (string) $pair['slug'] : '?';
@@ -218,6 +218,7 @@ foreach ($manifest['pairs'] as $pair) {
     $disc_total_cwh = 0;
     $disc_unit_cwh = 0;
     $gets_count = 0;
+    $has_material = 0;
     foreach ($copy_els as $el) {
         $d = $el['parsed'];
         $name = isset($d['name']) ? (string) $d['name'] : '';
@@ -233,6 +234,12 @@ foreach ($manifest['pairs'] as $pair) {
         if (isset($d['GET']) && trim((string) $d['GET']) !== '') {
             $gets_count++;
         }
+        if ($name === 'htmMaterial') {
+            $html = isset($d['html']) ? (string) $d['html'] : '';
+            if (strpos($html, 'data-material-table') !== false) {
+                $has_material++;
+            }
+        }
     }
     $disc_ok = ($disc_total_cwh > 0 && $disc_unit_cwh > 0) ? 1 : 0;
     if ($has_api === 0) {
@@ -243,6 +250,9 @@ foreach ($manifest['pairs'] as $pair) {
     }
     if ($gets_count === 0) {
         $errors[] = "{$slug} (копия {$copy}): не прописаны GET-поля";
+    }
+    if ($has_material === 0) {
+        $errors[] = "{$slug} (копия {$copy}): нет htmMaterial с data-material-table";
     }
 
     // Опубликованные товары на боевой форме
@@ -292,7 +302,7 @@ foreach ($manifest['pairs'] as $pair) {
     }
 
     echo sprintf(
-        "%s\t%d→%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\n",
+        "%s\t%d→%d\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n",
         $slug,
         $live,
         $copy,
@@ -301,6 +311,7 @@ foreach ($manifest['pairs'] as $pair) {
         $has_api,
         $disc_ok,
         $gets_count,
+        $has_material > 0 ? 1 : 0,
         count($drift),
         $fopts_diff
     );

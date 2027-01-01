@@ -36,11 +36,11 @@ G1 по реестру: **26** на API, **20** старый JS на опубл�
 
 ## Задачи
 
-Открытых файлов задач: **14**. В работе/ревью: нет. Заблокировано: `forms-batch-switch-3.md`, `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **14**. В работе/ревью: `ezfc-materials-table.md`. Заблокировано: `forms-batch-switch-3.md`, `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
-| `ezfc-materials-table.md` | черновик |
+| `ezfc-materials-table.md` | выкатка |
 | `ezfc-options-source-reset.md` | черновик |
 | `forms-batch-switch-3.md` | заблокировано: ждёт todo/ezfc-materials-table.md |
 | `ins-price-matrix.md` | черновик |

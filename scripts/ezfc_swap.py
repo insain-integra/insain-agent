@@ -8,6 +8,10 @@
   python scripts/ezfc_swap.py restore --backup /tmp/ezfc-swap-batch-1-....json [--apply]
   python scripts/ezfc_swap.py check --manifest path/to/manifest.json
 
+smoke после проверки calcApi запрашивает страницу от пользователя с правом
+read_material. Учётные данные: INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD
+(окружение или локальный .env, в git и в вывод не попадают).
+
 Старые боевые формы не удаляются и не меняются: они переезжают на черновики товаров
 для прямого сравнения, а откат любого пакета — одна команда restore.
 """
@@ -16,12 +20,15 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.cookiejar
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -160,6 +167,141 @@ def check_smoke_html(html: str, copy_form: int, slug: str) -> tuple[bool, list[s
     return (len(issues) == 0, issues)
 
 
+def check_smoke_material_html(html: str) -> tuple[bool, list[str]]:
+    """Проверить HTML страницы от пользователя с read_material: блок таблицы материалов."""
+    if "data-material-table" not in html:
+        return False, ["нет data-material-table"]
+    return True, []
+
+
+def check_copy_material_block(elements: Sequence[dict[str, Any]]) -> tuple[bool, list[str]]:
+    """Проверить элементы копии: есть htmMaterial, в HTML которого есть data-material-table."""
+    for el in elements:
+        data: Any = None
+        if isinstance(el, dict):
+            if isinstance(el.get("parsed"), dict):
+                data = el["parsed"]
+            elif isinstance(el.get("data"), dict):
+                data = el["data"]
+            else:
+                data = el
+        if not isinstance(data, dict):
+            continue
+        name = str(data.get("name", ""))
+        html = str(data.get("html", ""))
+        if name == "htmMaterial" and "data-material-table" in html:
+            return True, []
+    return False, ["нет htmMaterial с data-material-table"]
+
+
+def _load_local_env() -> None:
+    """Подхватить локальный .env, не перезаписывая уже заданное окружение."""
+    env_path = ROOT / ".env"
+    if not env_path.is_file():
+        return
+    try:
+        text = env_path.read_text(encoding="utf-8")
+    except OSError:
+        return
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip("'\"").strip()
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def load_smoke_credentials() -> tuple[str, str] | None:
+    """Логин и пароль пользователя smoke с read_material. Значения в вывод не пишутся."""
+    _load_local_env()
+    user = os.environ.get("INSAIN_SMOKE_USER", "").strip()
+    password = os.environ.get("INSAIN_SMOKE_PASSWORD", "").strip()
+    if user and password:
+        return user, password
+    return None
+
+
+def _decode_body(raw: bytes, encoding_header: str) -> str:
+    if encoding_header.lower() == "gzip":
+        raw = gzip.decompress(raw)
+    return raw.decode("utf-8", errors="replace")
+
+
+def _fetch_page(
+    url: str,
+    timeout: float,
+    *,
+    opener: urllib.request.OpenerDirector | None = None,
+) -> tuple[int, str]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "insain-ezfc-smoke/1.0",
+            "Accept-Encoding": "gzip",
+            "Connection": "close",
+        },
+    )
+    open_fn = opener.open if opener is not None else urllib.request.urlopen
+    with open_fn(req, timeout=timeout) as resp:
+        status = int(resp.status)
+        raw = resp.read()
+        html = _decode_body(raw, resp.headers.get("Content-Encoding", ""))
+    return status, html
+
+
+def login_smoke_user(
+    site_base: str,
+    user: str,
+    password: str,
+    timeout: float,
+) -> urllib.request.OpenerDirector:
+    """Войти в WordPress и вернуть opener с сессией. Пароль в исключения не попадает."""
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    login_url = f"{site_base.rstrip('/')}/wp-login.php"
+    try:
+        _fetch_page(login_url, timeout, opener=opener)
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"вход smoke не удался: HTTP {exc.code}") from None
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"вход smoke не удался: {type(exc).__name__}") from None
+    payload = urllib.parse.urlencode(
+        {
+            "log": user,
+            "pwd": password,
+            "wp-submit": "Log In",
+            "redirect_to": f"{site_base.rstrip('/')}/",
+            "testcookie": "1",
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        login_url,
+        data=payload,
+        headers={
+            "User-Agent": "insain-ezfc-smoke/1.0",
+            "Accept-Encoding": "gzip",
+            "Connection": "close",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Referer": login_url,
+        },
+    )
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            resp.read()
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"вход smoke не удался: HTTP {exc.code}") from None
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"вход smoke не удался: {type(exc).__name__}") from None
+
+    logged_in = any(c.name.startswith("wordpress_logged_in") for c in jar)
+    if not logged_in:
+        raise RuntimeError("вход smoke не удался: нет сессии WordPress")
+    return opener
+
+
 def _run_cmd(cmd: Sequence[str]) -> int:
     proc = subprocess.run(cmd, check=False)
     return proc.returncode
@@ -232,45 +374,77 @@ def run_remote_restore(
     return _run_cmd(["ssh", ssh_host, remote_cmd])
 
 
-def _smoke_one(pair: dict[str, Any], base: str, timeout: float) -> tuple[bool, str]:
+def _smoke_one(
+    pair: dict[str, Any],
+    base: str,
+    timeout: float,
+    *,
+    auth_opener: urllib.request.OpenerDirector,
+) -> tuple[bool, str]:
     url_path = pair.get("url") or ""
     if not url_path:
         return True, f"  SKIP {pair['slug']}: не задан url"
     full_url = url_path if url_path.startswith("http") else f"{base}{url_path}"
-    req = urllib.request.Request(
-        full_url,
-        headers={
-            "User-Agent": "insain-ezfc-smoke/1.0",
-            "Accept-Encoding": "gzip",
-            "Connection": "close",
-        },
-    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            status = resp.status
-            raw = resp.read()
-            if resp.headers.get("Content-Encoding", "").lower() == "gzip":
-                raw = gzip.decompress(raw)
-            html = raw.decode("utf-8", errors="replace")
+        status, html = _fetch_page(full_url, timeout)
     except urllib.error.HTTPError as exc:
         return False, f"  FAIL {pair['slug']} ({pair['copy_form']}): HTTP {exc.code} — {full_url}"
     except Exception as exc:  # noqa: BLE001
         return False, f"  FAIL {pair['slug']} ({pair['copy_form']}): {exc} — {full_url}"
 
     ok, issues = check_smoke_html(html, pair["copy_form"], pair["slug"])
-    if status == 200 and ok:
+    if status != 200 or not ok:
+        detail = f"HTTP {status}" + ("; " + ", ".join(issues) if issues else "")
+        return False, f"  FAIL {pair['slug']} (form {pair['copy_form']}): {detail} — {url_path}"
+
+    try:
+        auth_status, auth_html = _fetch_page(full_url, timeout, opener=auth_opener)
+    except urllib.error.HTTPError as exc:
+        return False, (
+            f"  FAIL {pair['slug']} ({pair['copy_form']}): "
+            f"сессия read_material HTTP {exc.code} — {full_url}"
+        )
+    except Exception as exc:  # noqa: BLE001
+        return False, (
+            f"  FAIL {pair['slug']} ({pair['copy_form']}): "
+            f"сессия read_material {exc} — {full_url}"
+        )
+
+    mat_ok, mat_issues = check_smoke_material_html(auth_html)
+    if auth_status == 200 and mat_ok:
         return True, f"  OK   {pair['slug']} (form {pair['copy_form']}): 200 — {url_path}"
-    detail = f"HTTP {status}" + ("; " + ", ".join(issues) if issues else "")
+    detail = f"сессия read_material HTTP {auth_status}" + (
+        "; " + ", ".join(mat_issues) if mat_issues else ""
+    )
     return False, f"  FAIL {pair['slug']} (form {pair['copy_form']}): {detail} — {url_path}"
 
 
 def run_smoke(manifest: dict[str, Any], *, site_base: str = SITE_BASE, timeout: float = 20.0) -> int:
     """Быстрый HTTP-smoke боевых URL пакета после swap."""
     base = site_base.rstrip("/")
+    creds = load_smoke_credentials()
+    if creds is None:
+        print(
+            "FAIL smoke: нет учётных данных пользователя с read_material "
+            "(задайте INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD)",
+            flush=True,
+        )
+        return 1
+    try:
+        auth_opener = login_smoke_user(base, creds[0], creds[1], timeout)
+    except RuntimeError as exc:
+        print(f"FAIL smoke: {exc}", flush=True)
+        return 1
+
     failed = 0
     print(f"SMOKE {manifest['batch']} ({len(manifest['pairs'])} страниц):", flush=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lambda p: _smoke_one(p, base, timeout), manifest["pairs"]))
+        results = list(
+            pool.map(
+                lambda p: _smoke_one(p, base, timeout, auth_opener=auth_opener),
+                manifest["pairs"],
+            )
+        )
     for ok, line in results:
         print(line, flush=True)
         if not ok:
