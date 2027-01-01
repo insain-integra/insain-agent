@@ -290,12 +290,40 @@ _GUEST_HTML = (
 )
 
 
+_FAKE_SESSION = {
+    "user_id": 17,
+    "token": "session-token-value",
+    "cookie_name": "wordpress_logged_in_testhash",
+    "cookie": "cookie-value-secret",
+}
+_FAKE_COOKIE_HEADER = "wordpress_logged_in_testhash=cookie-value-secret"
+
+
+def _patch_smoke_session(monkeypatch, mod, destroyed: list | None = None):
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", ""))
+    monkeypatch.setattr(mod, "issue_smoke_session", lambda *a, **k: dict(_FAKE_SESSION))
+
+    def fake_destroy(session, ssh_host=None):
+        if destroyed is not None:
+            destroyed.append(session.get("user_id"))
+
+    monkeypatch.setattr(mod, "destroy_smoke_session", fake_destroy)
+
+
+def _assert_no_smoke_secrets(text: str) -> None:
+    assert "secret-pass" not in text
+    assert "smoke-user" not in text
+    assert "session-token-value" not in text
+    assert "cookie-value-secret" not in text
+    assert _FAKE_COOKIE_HEADER not in text
+
+
 def test_smoke_fails_without_material_table(monkeypatch, capsys):
     mod = _load_module()
-    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
-    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+    destroyed: list = []
+    _patch_smoke_session(monkeypatch, mod, destroyed)
 
-    def fake_fetch(url, timeout, opener=None):
+    def fake_fetch(url, timeout, opener=None, cookie=None):
         return 200, _GUEST_HTML
 
     monkeypatch.setattr(mod, "_fetch_page", fake_fetch)
@@ -304,18 +332,20 @@ def test_smoke_fails_without_material_table(monkeypatch, capsys):
     assert rc == 1
     assert "FAIL" in out
     assert "data-material-table" in out
-    assert "secret-pass" not in out
-    assert "smoke-user" not in out
+    assert destroyed == [17]
+    _assert_no_smoke_secrets(out)
 
 
 def test_smoke_ok_when_logged_in_html_has_material_table(monkeypatch, capsys):
     mod = _load_module()
-    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
-    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+    destroyed: list = []
+    _patch_smoke_session(monkeypatch, mod, destroyed)
     auth_html = _GUEST_HTML + '<div class="data-material-table">&nbsp;</div>'
+    seen_cookies: list[str | None] = []
 
-    def fake_fetch(url, timeout, opener=None):
-        if opener is None:
+    def fake_fetch(url, timeout, opener=None, cookie=None):
+        seen_cookies.append(cookie)
+        if not cookie:
             return 200, _GUEST_HTML
         return 200, auth_html
 
@@ -324,7 +354,9 @@ def test_smoke_ok_when_logged_in_html_has_material_table(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert rc == 0
     assert "OK" in out
-    assert "secret-pass" not in out
+    assert _FAKE_COOKIE_HEADER in seen_cookies
+    assert destroyed == [17]
+    _assert_no_smoke_secrets(out)
 
 
 def test_smoke_fails_without_read_material_credentials(monkeypatch, capsys):
@@ -339,8 +371,8 @@ def test_smoke_fails_without_read_material_credentials(monkeypatch, capsys):
 
 def test_smoke_checks_extra_urls(monkeypatch, capsys):
     mod = _load_module()
-    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", "secret-pass"))
-    monkeypatch.setattr(mod, "login_smoke_user", lambda *a, **k: object())
+    destroyed: list = []
+    _patch_smoke_session(monkeypatch, mod, destroyed)
     seen: list[str] = []
     guest_html = (
         '<form id="ezfc-form-114" class="ezfc-form">'
@@ -348,9 +380,9 @@ def test_smoke_checks_extra_urls(monkeypatch, capsys):
     )
     auth_html = guest_html + '<div class="data-material-table">&nbsp;</div>'
 
-    def fake_fetch(url, timeout, opener=None):
+    def fake_fetch(url, timeout, opener=None, cookie=None):
         seen.append(url)
-        if opener is None:
+        if not cookie:
             return 200, guest_html
         return 200, auth_html
 
@@ -374,3 +406,199 @@ def test_smoke_checks_extra_urls(monkeypatch, capsys):
     assert "2/2 OK" in out
     assert any(u.endswith("/catalog/bejdzhi-s-uf-pechatyu/") for u in seen)
     assert any(u.endswith("/catalog/bejdzhi-s-lazernoj-gravirovkoj/") for u in seen)
+    assert destroyed == [17]
+
+
+def test_load_smoke_credentials_requires_user_not_password(monkeypatch):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "_load_local_env", lambda: None)
+    monkeypatch.delenv("INSAIN_SMOKE_USER", raising=False)
+    monkeypatch.setenv("INSAIN_SMOKE_PASSWORD", "secret-pass")
+    assert mod.load_smoke_credentials() is None
+
+    monkeypatch.setenv("INSAIN_SMOKE_USER", "smoke-user")
+    monkeypatch.delenv("INSAIN_SMOKE_PASSWORD", raising=False)
+    creds = mod.load_smoke_credentials()
+    assert creds is not None
+    assert creds[0] == "smoke-user"
+    assert creds[1] == ""
+
+
+def test_issue_smoke_session_sends_base64_payload_over_ssh(monkeypatch):
+    import base64
+    import json
+
+    mod = _load_module()
+    captured: dict = {}
+
+    class FakeProc:
+        returncode = 0
+        stdout = json.dumps(
+            {
+                "ok": True,
+                "user_id": 17,
+                "cookie_name": "wordpress_logged_in_testhash",
+                "cookie": "cookie-value-secret",
+                "token": "session-token-value",
+            }
+        ).encode("utf-8")
+        stderr = b""
+
+    def fake_run(cmd, input=None, capture_output=False, check=False):
+        captured["cmd"] = cmd
+        captured["input"] = input
+        return FakeProc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    tricky_login = "smoke-user';phpinfo();//"
+    session = mod.issue_smoke_session(tricky_login, ssh_host="example-host")
+    php = captured["input"].decode("utf-8")
+    assert tricky_login not in php
+    assert "phpinfo" not in php
+    assert "smoke-user" not in php
+    assert "get_user_by" in php
+    assert "read_material" in php
+    assert "WP_Session_Tokens::get_instance" in php
+    assert "wp_generate_auth_cookie" in php
+    assert "LOGGED_IN_COOKIE" in php
+    assert captured["cmd"][:2] == ["ssh", "example-host"]
+    assert "wp eval-file -" in captured["cmd"][2]
+    assert "--path=/var/www/insain.ru" in captured["cmd"][2]
+    marker = '$raw = "'
+    start = php.index(marker) + len(marker)
+    end = php.index('"', start)
+    payload = json.loads(base64.b64decode(php[start:end]).decode("utf-8"))
+    assert payload["login"] == tricky_login
+    assert payload["ttl"] == 600
+    assert session["user_id"] == 17
+    assert session["cookie_name"] == "wordpress_logged_in_testhash"
+
+
+def test_issue_smoke_session_rejects_missing_read_material(monkeypatch):
+    mod = _load_module()
+
+    def fake_eval(php, ssh_host):
+        return {"ok": False, "error": "no_read_material"}
+
+    monkeypatch.setattr(mod, "_ssh_wp_eval_php", fake_eval)
+    with pytest.raises(RuntimeError, match="read_material"):
+        mod.issue_smoke_session("smoke-user")
+
+
+def test_smoke_fails_when_user_lacks_read_material(monkeypatch, capsys):
+    mod = _load_module()
+    monkeypatch.setattr(mod, "load_smoke_credentials", lambda: ("smoke-user", ""))
+
+    def boom(*a, **k):
+        raise RuntimeError("у пользователя smoke нет права read_material")
+
+    destroyed: list = []
+    monkeypatch.setattr(mod, "issue_smoke_session", boom)
+    monkeypatch.setattr(
+        mod, "destroy_smoke_session", lambda session, ssh_host=None: destroyed.append(1)
+    )
+    rc = mod.run_smoke(_smoke_manifest(), site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "read_material" in out
+    assert destroyed == []
+    _assert_no_smoke_secrets(out)
+
+
+def test_smoke_destroys_session_when_check_raises(monkeypatch, capsys):
+    mod = _load_module()
+    destroyed: list = []
+    _patch_smoke_session(monkeypatch, mod, destroyed)
+
+    def boom(*a, **k):
+        raise RuntimeError("сбой проверки страницы")
+
+    monkeypatch.setattr(mod, "_smoke_one", boom)
+    rc = mod.run_smoke(_smoke_manifest(), site_base="https://example.test")
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert destroyed == [17]
+    assert "сбой проверки страницы" in out
+    _assert_no_smoke_secrets(out)
+
+
+def test_destroy_smoke_session_sends_token_as_base64(monkeypatch):
+    import base64
+    import json
+
+    mod = _load_module()
+    captured: dict = {}
+
+    class FakeProc:
+        returncode = 0
+        stdout = b'{"ok": true}'
+        stderr = b""
+
+    def fake_run(cmd, input=None, capture_output=False, check=False):
+        captured["input"] = input
+        captured["cmd"] = cmd
+        return FakeProc()
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    mod.destroy_smoke_session(_FAKE_SESSION, ssh_host="example-host")
+    php = captured["input"].decode("utf-8")
+    assert "session-token-value" not in php
+    assert "WP_Session_Tokens::get_instance" in php
+    assert "destroy" in php
+    marker = '$raw = "'
+    start = php.index(marker) + len(marker)
+    end = php.index('"', start)
+    payload = json.loads(base64.b64decode(php[start:end]).decode("utf-8"))
+    assert payload["user_id"] == 17
+    assert payload["token"] == "session-token-value"
+
+
+def test_fetch_page_sets_cookie_header(monkeypatch):
+    mod = _load_module()
+    seen: dict = {}
+
+    class FakeResp:
+        status = 200
+        headers = {"Content-Encoding": ""}
+
+        def read(self):
+            return b"<html>ok</html>"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        seen["cookie"] = req.get_header("Cookie")
+        return FakeResp()
+
+    monkeypatch.setattr(mod.urllib.request, "urlopen", fake_urlopen)
+    status, html = mod._fetch_page(
+        "https://example.test/catalog/",
+        5.0,
+        cookie=_FAKE_COOKIE_HEADER,
+    )
+    assert status == 200
+    assert "ok" in html
+    assert seen["cookie"] == _FAKE_COOKIE_HEADER
+
+
+def test_php_session_templates_use_core_wp_apis():
+    mod = _load_module()
+    create_php = mod._PHP_SMOKE_SESSION_CREATE
+    destroy_php = mod._PHP_SMOKE_SESSION_DESTROY
+    assert "get_user_by('login'" in create_php or 'get_user_by("login"' in create_php
+    assert "user_can(" in create_php
+    assert "read_material" in create_php
+    assert "WP_Session_Tokens::get_instance" in create_php
+    assert "->create(" in create_php
+    assert "wp_generate_auth_cookie(" in create_php
+    assert "'logged_in'" in create_php or '"logged_in"' in create_php
+    assert "LOGGED_IN_COOKIE" in create_php
+    assert "->destroy(" in destroy_php
+    assert "wp-login.php" not in create_php
+    script = SCRIPT_PATH.read_text(encoding="utf-8")
+    assert "login_smoke_user" not in script
+    assert "/wp-login.php" not in script

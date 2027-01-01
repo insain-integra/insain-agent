@@ -64,7 +64,7 @@ Site ops: Opus 5.5
 ## Критерии приёмки
 
 - [x] `python -m pytest -q calc_service/tests/test_ezfc_swap.py` — зелёный, включая проверку пакета 3 (7 форм, 10 URL, нет пересечений с пакетами 1 и 2).
-- [ ] `python scripts/ezfc_swap.py check --batch 3` — код выхода `0` (`CHECK OK`, `drift = 0`), в `publish_posts` ровно 10 товаров (`4927,4928` для 64 и `4918,4922,4926` для 61), вывод таблицы записан в «Результат».
+- [x] `python scripts/ezfc_swap.py check --batch 3` — код выхода `0` (`CHECK OK`, `drift = 0`), в `publish_posts` ровно 10 товаров (`4927,4928` для 64 и `4918,4922,4926` для 61), вывод таблицы записан в «Результат».
 - [ ] `python scripts/ezfc_swap.py apply --batch 3` — код выхода `0` (`APPLY OK`, 17 записей `ezfc_form_id`), путь бэкапа `/tmp/ezfc-swap-batch-3-….json` записан в «Результат».
 - [ ] `python scripts/ezfc_swap.py smoke --batch 3` — `10/10 OK` (все 10 боевых URL возвращают `200`, содержат `ezfc-form-<copy>` и `calcApi('<slug>'`).
 - [ ] Черновики со старыми формами недоступны гостям (`HTTP 404` для 2–3 контрольных черновиков без cookies).
@@ -76,6 +76,7 @@ Site ops: Opus 5.5
 - [x] `python scripts/dev.py check` — код выхода 0
 - [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 - [x] Reviewer — ревью 1: `принято` по diff git-части (`check --auto` и `test_ezfc_swap.py` повторно зелёные)
+- [x] Reviewer — ревью 2: `принято` по diff smoke (`22 passed`, `check --auto` зелёный)
 
 ## Риски
 
@@ -96,6 +97,48 @@ Site ops: Opus 5.5
 - 01.01.2027 — Implementer, Grok 4.7 — git-часть пакета 3: `BATCH_3_PAIRS`, `extra_urls`, тест 7 форм / 10 URL; `make check` зелёный; прод не трогал — дальше Reviewer
 - 01.01.2027 — Reviewer, Auto — **принято** по diff git-части (7 пар, `extra_urls`, smoke 10 URL, 14 тестов, `check --auto` зелёный); прод-критерии не входили в круг — дальше человек (слияние / `выкатка`)
 - 01.01.2027 — человек — принято (git-часть), слияние в `main` и запуск Site ops (Opus 5.6) — дальше Site ops
+- 01.01.2027 — Site ops, Opus 5.6 — прод-шаг 1: `check --batch 3` → `CHECK OK`, код выхода 0, 10 товаров, drift 0; записи на прод не было; `apply` ждёт подтверждения — дальше человек
+
+```text
+Блокер: нет подтверждения человека на apply --batch 3 (переключение 10 боевых страниц). Дополнительно: smoke --batch 3 сейчас не пройдёт — на этой машине не заданы INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD.
+Пробовал: python scripts/ezfc_swap.py check --batch 3 → CHECK OK, дрейф=0, код выхода 0; load_smoke_credentials() → None (окружение и локальный .env). apply и smoke не запускались.
+Гипотеза: apply по регламенту требует решения человека; учётные данные стали обязательны для smoke после ezfc-materials-table, локально их ещё не завели.
+Вопрос: что делать с apply --batch 3?
+  1. Задать INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD в локальном .env (пользователь с правом read_material), затем apply и полный smoke (Рекомендуется).
+  2. Выполнить apply сейчас; вместо smoke скрипта проверить 10 страниц гостем через curl (200, ezfc-form-<copy>, calcApi) и 3 страницы в браузере; критерий smoke 10/10 останется открытым до появления учётных данных.
+  3. Не выполнять apply, отложить пакет 3; прод остаётся как есть, откатывать нечего.
+Следующая сессия: Site ops, модель Opus 5.6
+```
+- 01.01.2027 — человек — подтверждён `apply --batch 3` и полный smoke + браузер (учётка `INSAIN_SMOKE_*` добавлена в `.env`) — дальше Site ops
+- 01.01.2027 — Site ops, Opus 5.6 — повторный `check --batch 3` → `CHECK OK`, drift 0, 10 товаров; `INSAIN_SMOKE_*` на машине не найдены, поэтому `apply` не запускался, записи на прод не было — дальше человек
+
+```text
+Блокер: INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD не заданы, smoke --batch 3 не пройдёт. apply --batch 3 человеком подтверждён, но без учётных данных не выполняется.
+Пробовал: load_smoke_credentials() is not None → False; в D:\Projects\insain-agent\.env нет строк с этими ключами, файл не менялся с 25.10.2026 11:56; в переменных окружения процесса, пользователя и системы их тоже нет.
+Гипотеза: правка .env не сохранена в редакторе или внесена в другой файл.
+Вопрос: как продолжить пакет 3?
+  1. Добавить и сохранить обе строки в D:\Projects\insain-agent\.env (пользователь с правом read_material), затем повторить Site ops: check, apply, smoke, 404, браузер (Рекомендуется).
+  2. Выполнить apply без учётных данных: 10 страниц проверить гостем через curl (200, ezfc-form-<copy>, calcApi), 3 страницы в браузере; критерий smoke 10/10 останется открытым.
+  3. Отложить пакет 3; прод остаётся как есть, откатывать нечего.
+Следующая сессия: Site ops, модель Opus 5.6
+```
+- 01.01.2027 — человек — добавил и сохранил `INSAIN_SMOKE_*` в `.env`, подтвердил запуск `apply --batch 3` + полный smoke + браузер — дальше Site ops
+- 01.01.2027 — Site ops, Opus 5.6 — `check --batch 3` → `CHECK OK`, drift 0, 10 товаров; пробный вход smoke-пользователя до записи → HTTP 403 (reCAPTCHA на `wp-login.php`), поэтому `apply` не запускался, записи на прод не было — дальше человек
+
+```text
+Блокер: smoke --batch 3 не может войти на сайт: форма wp-login.php защищена плагином simple-google-recaptcha 3.9, скрипт без браузера токен reCAPTCHA не получает. После apply smoke упал бы, и по условиям задачи пришлось бы откатывать 10 боевых страниц.
+Пробовал: login_smoke_user() → HTTP 403; повтор с чтением ответа → «reCAPTCHA Error: Google reCAPTCHA verification failed». Учётные данные загружаются, пользователь на сайте есть, право read_material у него есть. До проверки пароля дело не дошло, его правильность не подтверждена.
+Гипотеза: login_smoke_user() в scripts/ezfc_swap.py не учитывает reCAPTCHA; дело не в .env и не в пакете 3.
+Вопрос: как продолжить пакет 3?
+  1. Доработать scripts/ezfc_swap.py: короткую сессию smoke-пользователя выпускать через wp-cli по SSH, без формы входа; reCAPTCHA остаётся включённой. Затем check, apply, smoke 10/10, 404, браузер (Рекомендуется).
+  2. Выполнить apply сейчас без smoke скрипта: 10 страниц проверить гостем (200, ezfc-form-<copy>, calcApi), таблицу материалов на них — в Chrome под админом, расчёт — на 3 страницах; критерий smoke 10/10 останется открытым.
+  3. Отложить пакет 3; прод остаётся как есть, откатывать нечего.
+Следующая сессия: вариант 1 — Implementer, модель Grok 4.7, затем Site ops, модель Opus 5.6; вариант 2 — Site ops, модель Opus 5.6
+```
+- 01.01.2027 — человек — выбран вариант 1: доработать `scripts/ezfc_swap.py` для выпуска короткой WP-сессии smoke-пользователя через `wp-cli` по SSH (без формы входа, reCAPTCHA не трогать), затем `apply` + `smoke` + браузер — дальше Implementer
+- 01.01.2027 — Implementer, Grok 4.7 — smoke без `wp-login.php`: короткая WP-сессия через wp-cli/SSH, cookie `LOGGED_IN_COOKIE`, отзыв токена в `finally`; `test_ezfc_swap.py` 22 passed, `dev.py check` код 0; прод и `apply` не трогал — дальше Reviewer
+- 01.01.2027 — Reviewer, Auto — **принято** по diff доработки smoke (wp-cli/SSH, без `wp-login.php`; 22 теста, `check --auto` зелёный); живой `smoke`/`apply` не в круге — дальше человек (коммит/слияние) и Site ops
+- 01.01.2027 — человек — принято (Ревью 2: доработка smoke через wp-cli/SSH), коммит в `main`, push и запуск Site ops (Opus 5.6) — дальше Site ops
 
 ## Ревью 1
 
@@ -124,46 +167,116 @@ Site ops: Opus 5.5
 
 **Не в этом круге (ожидаемо):** `check`/`apply`/`smoke --batch 3` на проде, 404 черновиков, браузерный smoke — критерии приёмки для Site ops после слияния в `main` и `lock prod`.
 
+## Ревью 2
+
+**Итог:** принято
+
+**Diff (круг smoke, незакоммичено против `main`):** `scripts/ezfc_swap.py`, `calc_service/tests/test_ezfc_swap.py`, `todo/forms-batch-switch-3.md`, `docs/dashboard.md` (статус задачи → `ревью`).
+
+**Сверка критериев круга:**
+
+| Критерий | Результат |
+| --- | --- |
+| `smoke` не вызывает `wp-login.php`; сессия через `wp eval-file -` по SSH | `login_smoke_user` удалён; в скрипте нет `/wp-login.php`; PHP: `get_user_by`, `user_can(…, read_material)`, `WP_Session_Tokens::create`, `wp_generate_auth_cookie(…, logged_in, $token)`, `LOGGED_IN_COOKIE`; TTL `SMOKE_SESSION_TTL=600` |
+| `run_smoke()`: Cookie и `finally` → `destroy` | `smoke_cookie_header` → `_fetch_page(…, cookie=…)`; в `finally` — `destroy_smoke_session`; ошибки — русский `RuntimeError` без cookie/token в тексте |
+| Безопасность PHP/SSH | Логин/token/id только JSON→base64 в плейсхолдер `__PAYLOAD_B64__`; `_B64_RE`; тест с `smoke-user';phpinfo();//` — сырой логин не в PHP |
+| `INSAIN_SMOKE_USER` обязателен; пароль для SSH-сессии не обязателен | `load_smoke_credentials()` возвращает `(user, password)` при непустом user; `password` может быть `""`; `test_load_smoke_credentials_requires_user_not_password` |
+| Unit-тесты (моки SSH/HTTP) | 22 теста: выпуск, Cookie, destroy при успехе и при исключении в `_smoke_one`, отказ без user / без `read_material`, секреты не в stdout |
+| Регресс пакетов 1–2 / git-часть пакета 3 | `BATCHES`, `extra_urls`, манифест пакета 3 — без изменений в этом diff |
+
+**Проверено Reviewer (независимо):**
+
+- `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `22 passed in 0.28s`
+- `python scripts/dev.py check --auto` → `1172 passed, 2 skipped`; `82 passed`; код выхода `0`
+
+**Замечания:** нет (`блокер` / `желательно` / `вне scope`).
+
+**Не в этом круге (ожидаемо):** `apply --batch 3`, живой `smoke --batch 3` (10/10), HTTP 404 черновиков, браузерный smoke на проде — Site ops после коммита/слияния diff smoke в `main` и `lock prod`.
+
 ## Найдено вне scope
 
 - (заполняется по ходу работы)
 
 ## Результат
 
-- Ветка, PR или коммит: `task/forms-batch-switch-3`, незакоммичено (коммит — по просьбе человека / при слиянии)
+- Ветка, PR или коммит: `main`, незакоммичено (коммит — по просьбе человека / при слиянии)
 - Период: 01.01.2027
 - Часы человека: —
 - Работа агентов: Implementer — Grok 4.7
-- Было / стало: в `scripts/ezfc_swap.py` были пакеты 1 и 2, smoke проверял один URL на пару. Стало: пакет 3 (`--batch 3`, 7 пар), опциональное `extra_urls`, smoke пакета 3 обходит 10 URL. Прод не менялся.
+- Было / стало: `smoke` входил через `wp-login.php` и получал HTTP 403 от `simple-google-recaptcha`. Стало: короткая WP-сессия (~10 мин) выпускается через wp-cli по SSH для `INSAIN_SMOKE_USER`, страницы запрашиваются с cookie `LOGGED_IN_COOKIE`, токен отзывается в `finally`. Форма входа и reCAPTCHA на сайте не менялись. Прод (`apply`/`smoke`) не запускался.
 - Сделано:
-  1. Добавлены `BATCH_3_PAIRS` (7 пар из таблицы задачи) и ключ `"3"` в `BATCHES`.
-  2. Поддержано опциональное `extra_urls` у пары (пакеты 1 и 2 без поля); `smoke` проверяет основной URL и все `extra_urls`.
-  3. Тест `test_batch_3_manifest_valid_and_has_7_forms_10_urls` плюс проверки обратной совместимости и smoke по `extra_urls`.
-  4. Прод (`check`/`apply`/`smoke`, черновики, браузер) не выполнялся: это Site ops после ревью, слияния и `выкатка`.
+  1. `login_smoke_user()` заменён на `issue_smoke_session()` / `destroy_smoke_session()`: `get_user_by('login')`, `user_can(..., 'read_material')`, `WP_Session_Tokens::create`, `wp_generate_auth_cookie(..., 'logged_in', $token)`, `LOGGED_IN_COOKIE`.
+  2. Логин и token уходят в PHP как JSON в base64; сырые строки в PHP и в remote shell не подставляются (`wp eval-file -` по SSH).
+  3. `run_smoke()` ставит заголовок `Cookie: <LOGGED_IN_COOKIE>=<cookie>` и в `finally` вызывает `WP_Session_Tokens::destroy`.
+  4. `INSAIN_SMOKE_USER` обязателен; `INSAIN_SMOKE_PASSWORD` для SSH-сессии не нужен (если задан — не используется и в вывод не попадает).
+  5. Unit-тесты: выпуск сессии, Cookie, отзыв при успехе и при исключении, отказ без `INSAIN_SMOKE_USER` и без `read_material`, отсутствие секретов в stdout.
 - Чем проверено:
-  - `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `14 passed in 0.46s`
-  - `python scripts/dev.py check` → `1164 passed, 2 skipped in 591.98s`; `82 passed in 8.84s`; код выхода `0`
-  - `load_manifest("3")` → `batch-3`, 7 пар, 10 URL
-- Не сделано и почему: все прод-критерии (`check --batch 3`, `apply`, HTTP-smoke 10 URL, 404 черновиков, браузерный smoke) — зона Site ops после слияния в `main`. Общие файлы `docs/site/forms.md` и `todo/EPIC-forms-to-api.md` не правились.
-- Требуется решение: нет на этом шаге. После ревью и слияния Site ops: `check --batch 3` без записи; при `drift > 0` или ошибках — стоп человеку; `apply --batch 3` только после подтверждения человека в журнале.
-- Как откатить: git — не коммитить / откатить незакоммиченные правки в worktree. Прод не менялся.
+  - `python -m pytest -q calc_service/tests/test_ezfc_swap.py` → `22 passed in 0.53s`
+  - `python scripts/dev.py check` → `1172 passed, 2 skipped in 518.94s`; `82 passed in 3.39s`; код выхода `0`
+- Не сделано и почему: живой `smoke --batch 3` на проде, `apply`, 404 черновиков и браузерный smoke — зона Site ops после ревью. Общие файлы `docs/site/forms.md` и `todo/EPIC-forms-to-api.md` не правились. `site/ux/` не трогался.
+- Требуется решение: нет на этом шаге. После ревью Site ops: `check --batch 3`, затем `apply` (подтверждение человека уже есть в журнале) и `smoke --batch 3`.
+- Как откатить: git — не коммитить / откатить незакоммиченные правки в `scripts/ezfc_swap.py` и `calc_service/tests/test_ezfc_swap.py`. Прод этой сессией не менялся.
+
+### Implementer, git-часть пакета 3 (ранее, до слияния)
+
+- Сделано: `BATCH_3_PAIRS`, `extra_urls`, тест 7 форм / 10 URL. Reviewer 1 принял. Слито в `main` (`6ff1026`).
+- Чем проверено тогда: `test_ezfc_swap.py` → `14 passed`; `dev.py check` → код `0`.
+
+### Site ops, шаг 1: `check --batch 3` (01.01.2027, без записи на прод)
+
+Команда: `python scripts/ezfc_swap.py check --batch 3`, код выхода `0`.
+
+```text
+пакет batch-3, пар: 7, режим: CHECK (dry-run)
+slug	live→copy	publish_posts	draft_post	api	disc_cwh	gets	mat	drift	fopts_diff
+button_pins	12→101	4818	2586896	1	1	4	1	0	0
+metal_pins	34→113	3141	2586909	1	1	24	1	0	0
+badge	64→114	4927,4928	2586910	1	1	15	1	0	0
+badge	31→123	4931	2586920	1	1	10	1	0	0
+badge	60→124	3462	2586929	1	1	10	1	0	0
+badge	61→125	4918,4922,4926	2586930	1	1	15	1	0	0
+badge	84→126	4929	2586931	1	1	9	1	0	0
+
+CHECK OK: ошибок нет, дрейф=0 пар. Запись не выполнялась.
+```
+
+- Сверка: в `publish_posts` ровно 10 товаров, состав совпадает с задачей; `drift = 0` и `fopts_diff = 0` у всех 7 пар.
+- Не сделано: `apply`, `smoke`, 404 черновиков, браузерный smoke — ждут подтверждения человека (блокер в журнале).
+- Требуется решение: вариант из блокера. Для `smoke` нужны `INSAIN_SMOKE_USER` и `INSAIN_SMOKE_PASSWORD`, сейчас не заданы.
+- Как откатить: нечего, `ezfc_form_id` не менялись. На VDS остались только служебные `/tmp/ezfc_swap_apply.php` и `/tmp/ezfc-swap-pkg-batch-3.json`.
+
+### Site ops, повторный запуск (01.01.2027, без записи на прод)
+
+- Сделано: `python scripts/ezfc_swap.py check --batch 3` → `CHECK OK: ошибок нет, дрейф=0 пар`, код выхода `0`; таблица совпала с шагом 1 (7 пар, 10 товаров в `publish_posts`).
+- Не сделано: `apply`, `smoke`, 404 черновиков, браузерный smoke. Причина: `load_smoke_credentials() is not None` → `False`, подробности в последнем блокере журнала.
+- Требуется решение: вариант из последнего блокера.
+- Как откатить: нечего, `ezfc_form_id` не менялись, бэкап не создавался.
+
+### Site ops, третий запуск (01.01.2027, без записи на прод)
+
+- Сделано: `python scripts/ezfc_swap.py check --batch 3` → `CHECK OK: ошибок нет, дрейф=0 пар`, код выхода `0`; таблица совпала с шагом 1. Первый запуск оборвался на `scp: Connection closed` (код `255`), повтор прошёл.
+- Проверено до записи: вход smoke-пользователя → HTTP 403, `reCAPTCHA Error`; пользователь найден, `read_material` есть. Chrome через Browser MCP работает, сессия на сайте активна.
+- Имена 7 копий взяты из БД (только чтение) и внесены в дописку ниже.
+- Не сделано: `apply`, `smoke`, 404 черновиков, браузерный smoke. Причина — последний блокер журнала.
+- Требуется решение: вариант из последнего блокера.
+- Как откатить: нечего, `ezfc_form_id` не менялись, бэкап не создавался.
 
 ### Дописка для общих файлов (вносить в `main` после успешного swap на проде)
 
-`docs/site/forms.md` — 10 строк опубликованных страниц пакета 3 (имена копий уточнить по БД после swap; шаблон как у пакетов 1–2):
+`docs/site/forms.md` — 10 строк опубликованных страниц пакета 3 (имена копий сверены с `wp_insain_ezfc_forms` 01.01.2027; шаблон как у пакетов 1–2):
 
 | Страница (URL) | Форма ezFC | slug API | Статус |
 |---|---|---|---|
-| https://insain.ru/catalog/znachki-zakatnye-kruglye/ (Значки закатные круглые) | 101 … duplicate | button_pins | API через `insaincalc.calcApi` (резерв JS: форма 12, черновик 2586896) |
-| https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/ (Значки металлические с эмалями) | 113 … duplicate | metal_pins | API через `insaincalc.calcApi` (резерв JS: форма 34, черновик 2586909) |
-| https://insain.ru/catalog/bejdzhi-s-uf-pechatyu/ (Бейджи с УФ-печатью) | 114 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
-| https://insain.ru/catalog/bejdzhi-s-lazernoj-gravirovkoj/ (Бейджи с лазерной гравировкой) | 114 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
-| https://insain.ru/catalog/bejdzhi-s-polimernoj-zalivkoj/ (Бейджи с полимерной заливкой) | 123 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 31, черновик 2586920) |
-| https://insain.ru/catalog/znachki-polimernye/ (Значки полимерные) | 124 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 60, черновик 2586929) |
-| https://insain.ru/catalog/znachki-plastikovye-s-gravirovkoj/ (Значки пластиковые с гравировкой) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
-| https://insain.ru/catalog/znachki-plastikovye-s-uf-pechatyu/ (Значки пластиковые с УФ-печатью) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
-| https://insain.ru/catalog/znachki-derevyannye/ (Значки деревянные) | 125 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
-| https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 126 … duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 84, черновик 2586931) |
+| https://insain.ru/catalog/znachki-zakatnye-kruglye/ (Значки закатные круглые) | 101 CalcButtonPins duplicate | button_pins | API через `insaincalc.calcApi` (резерв JS: форма 12, черновик 2586896) |
+| https://insain.ru/catalog/znachki-metallicheskie-s-emalyami/ (Значки металлические с эмалями) | 113 CalcMetalPins duplicate | metal_pins | API через `insaincalc.calcApi` (резерв JS: форма 34, черновик 2586909) |
+| https://insain.ru/catalog/bejdzhi-s-uf-pechatyu/ (Бейджи с УФ-печатью) | 114 CalcBadge duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
+| https://insain.ru/catalog/bejdzhi-s-lazernoj-gravirovkoj/ (Бейджи с лазерной гравировкой) | 114 CalcBadge duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 64, черновик 2586910) |
+| https://insain.ru/catalog/bejdzhi-s-polimernoj-zalivkoj/ (Бейджи с полимерной заливкой) | 123 CalcPolyBadge duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 31, черновик 2586920) |
+| https://insain.ru/catalog/znachki-polimernye/ (Значки полимерные) | 124 CalcPolyPin duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 60, черновик 2586929) |
+| https://insain.ru/catalog/znachki-plastikovye-s-gravirovkoj/ (Значки пластиковые с гравировкой) | 125 CalcPins duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/znachki-plastikovye-s-uf-pechatyu/ (Значки пластиковые с УФ-печатью) | 125 CalcPins duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/znachki-derevyannye/ (Значки деревянные) | 125 CalcPins duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 61, черновик 2586930) |
+| https://insain.ru/catalog/bejdzhi-laminirovannye/ (Бейджи ламинированные) | 126 CalcBadgeLamination duplicate | badge | API через `insaincalc.calcApi` (резерв JS: форма 84, черновик 2586931) |
 
 Итог реестра после пакета 3: на API **33 из 46** опубликованных форм реестра (было 26; +7 форм пакета 3; страниц API 26→36). Старый JS на опубликованных: 13 форм / 13 страниц. Непереведённых форм: 14 (включая `_ExternalTest`).
 

@@ -9,8 +9,9 @@
   python scripts/ezfc_swap.py check --manifest path/to/manifest.json
 
 smoke после проверки calcApi запрашивает страницу от пользователя с правом
-read_material. Учётные данные: INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD
-(окружение или локальный .env, в git и в вывод не попадают).
+read_material. Логин: INSAIN_SMOKE_USER (окружение или локальный .env, в git и
+в вывод не попадает). Пароль INSAIN_SMOKE_PASSWORD для smoke не нужен: короткая
+сессия WordPress выпускается через wp-cli по SSH, без формы wp-login.php.
 
 Старые боевые формы не удаляются и не меняются: они переезжают на черновики товаров
 для прямого сравнения, а откат любого пакета — одна команда restore.
@@ -19,8 +20,8 @@ read_material. Учётные данные: INSAIN_SMOKE_USER и INSAIN_SMOKE_PA
 from __future__ import annotations
 
 import argparse
+import base64
 import gzip
-import http.cookiejar
 import json
 import os
 import re
@@ -28,7 +29,6 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
-import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -39,6 +39,81 @@ PHP_APPLY_PATH = ROOT / "scripts" / "ezfc_swap_apply.php"
 DEFAULT_SSH_HOST = "insain-prod"
 WP_PATH = "/var/www/insain.ru"
 SITE_BASE = "https://insain.ru"
+SMOKE_SESSION_TTL = 600
+_B64_RE = re.compile(r"^[A-Za-z0-9+/]+={0,2}$")
+
+# PHP без пользовательских строк: логин, token и id подставляются как JSON в base64.
+_PHP_SMOKE_SESSION_CREATE = r"""
+$raw = "__PAYLOAD_B64__";
+$in = json_decode(base64_decode(trim((string) $raw), true), true);
+if (!is_array($in) || empty($in["login"]) || !is_string($in["login"])) {
+    echo json_encode(array("ok" => false, "error" => "bad_payload"));
+    return;
+}
+$login = $in["login"];
+$ttl = isset($in["ttl"]) ? (int) $in["ttl"] : 600;
+if ($ttl < 60) {
+    $ttl = 60;
+}
+if ($ttl > 3600) {
+    $ttl = 3600;
+}
+$user = get_user_by("login", $login);
+if (!$user) {
+    echo json_encode(array("ok" => false, "error" => "user_not_found"));
+    return;
+}
+if (!user_can($user, "read_material")) {
+    echo json_encode(array("ok" => false, "error" => "no_read_material"));
+    return;
+}
+$expiration = time() + $ttl;
+$manager = WP_Session_Tokens::get_instance($user->ID);
+$token = $manager->create($expiration);
+if (!is_string($token) || $token === "") {
+    echo json_encode(array("ok" => false, "error" => "token_create_failed"));
+    return;
+}
+$cookie = wp_generate_auth_cookie($user->ID, $expiration, "logged_in", $token);
+if (!is_string($cookie) || $cookie === "") {
+    $manager->destroy($token);
+    echo json_encode(array("ok" => false, "error" => "cookie_failed"));
+    return;
+}
+echo json_encode(array(
+    "ok" => true,
+    "user_id" => (int) $user->ID,
+    "cookie_name" => LOGGED_IN_COOKIE,
+    "cookie" => $cookie,
+    "token" => $token,
+    "expiration" => $expiration,
+));
+"""
+
+_PHP_SMOKE_SESSION_DESTROY = r"""
+$raw = "__PAYLOAD_B64__";
+$in = json_decode(base64_decode(trim((string) $raw), true), true);
+if (!is_array($in)) {
+    echo json_encode(array("ok" => false, "error" => "bad_payload"));
+    return;
+}
+$user_id = isset($in["user_id"]) ? (int) $in["user_id"] : 0;
+$token = isset($in["token"]) ? (string) $in["token"] : "";
+if ($user_id <= 0 || $token === "") {
+    echo json_encode(array("ok" => false, "error" => "bad_payload"));
+    return;
+}
+WP_Session_Tokens::get_instance($user_id)->destroy($token);
+echo json_encode(array("ok" => true));
+"""
+
+_SMOKE_SESSION_ERRORS = {
+    "bad_payload": "некорректные данные для сессии smoke",
+    "user_not_found": "пользователь smoke не найден",
+    "no_read_material": "у пользователя smoke нет права read_material",
+    "token_create_failed": "не удалось создать сессию smoke",
+    "cookie_failed": "не удалось выпустить cookie сессии smoke",
+}
 
 # Пакет 1: 14 форм из todo/forms-batch-switch.md (проверены на копиях и приняты).
 BATCH_1_PAIRS: list[dict[str, Any]] = [
@@ -288,11 +363,14 @@ def _load_local_env() -> None:
 
 
 def load_smoke_credentials() -> tuple[str, str] | None:
-    """Логин и пароль пользователя smoke с read_material. Значения в вывод не пишутся."""
+    """Логин smoke-пользователя с read_material. Пароль для SSH-сессии не обязателен.
+
+    Возвращает (логин, пароль); пароль может быть пустой строкой. Значения в вывод не пишутся.
+    """
     _load_local_env()
     user = os.environ.get("INSAIN_SMOKE_USER", "").strip()
     password = os.environ.get("INSAIN_SMOKE_PASSWORD", "").strip()
-    if user and password:
+    if user:
         return user, password
     return None
 
@@ -308,15 +386,18 @@ def _fetch_page(
     timeout: float,
     *,
     opener: urllib.request.OpenerDirector | None = None,
+    cookie: str | None = None,
 ) -> tuple[int, str]:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "insain-ezfc-smoke/1.0",
-            "Accept-Encoding": "gzip",
-            "Connection": "close",
-        },
-    )
+    headers = {
+        "User-Agent": "insain-ezfc-smoke/1.0",
+        "Accept-Encoding": "gzip",
+        "Connection": "close",
+    }
+    if cookie:
+        if any(ch in cookie for ch in "\r\n"):
+            raise RuntimeError("сессия smoke: некорректная cookie")
+        headers["Cookie"] = cookie
+    req = urllib.request.Request(url, headers=headers)
     open_fn = opener.open if opener is not None else urllib.request.urlopen
     with open_fn(req, timeout=timeout) as resp:
         status = int(resp.status)
@@ -325,54 +406,159 @@ def _fetch_page(
     return status, html
 
 
-def login_smoke_user(
-    site_base: str,
-    user: str,
-    password: str,
-    timeout: float,
-) -> urllib.request.OpenerDirector:
-    """Войти в WordPress и вернуть opener с сессией. Пароль в исключения не попадает."""
-    jar = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-    login_url = f"{site_base.rstrip('/')}/wp-login.php"
-    try:
-        _fetch_page(login_url, timeout, opener=opener)
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"вход smoke не удался: HTTP {exc.code}") from None
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"вход smoke не удался: {type(exc).__name__}") from None
-    payload = urllib.parse.urlencode(
-        {
-            "log": user,
-            "pwd": password,
-            "wp-submit": "Log In",
-            "redirect_to": f"{site_base.rstrip('/')}/",
-            "testcookie": "1",
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        login_url,
-        data=payload,
-        headers={
-            "User-Agent": "insain-ezfc-smoke/1.0",
-            "Accept-Encoding": "gzip",
-            "Connection": "close",
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Referer": login_url,
-        },
-    )
-    try:
-        with opener.open(req, timeout=timeout) as resp:
-            resp.read()
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"вход smoke не удался: HTTP {exc.code}") from None
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"вход smoke не удался: {type(exc).__name__}") from None
+def _encode_smoke_payload(data: dict[str, Any]) -> str:
+    """JSON → base64 только из безопасного алфавита, без сырых строк в PHP."""
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    payload = base64.b64encode(raw).decode("ascii")
+    if not payload or not _B64_RE.fullmatch(payload):
+        raise RuntimeError("некорректные данные для сессии smoke")
+    return payload
 
-    logged_in = any(c.name.startswith("wordpress_logged_in") for c in jar)
-    if not logged_in:
-        raise RuntimeError("вход smoke не удался: нет сессии WordPress")
-    return opener
+
+def _php_with_payload(template: str, payload_b64: str) -> str:
+    if not _B64_RE.fullmatch(payload_b64):
+        raise RuntimeError("некорректные данные для сессии smoke")
+    if "__PAYLOAD_B64__" not in template:
+        raise RuntimeError("некорректный шаблон сессии smoke")
+    return template.replace("__PAYLOAD_B64__", payload_b64)
+
+
+def _parse_wp_json(stdout: str) -> dict[str, Any] | None:
+    """Достать JSON-объект из stdout wp-cli, игнорируя предупреждения плагинов."""
+    text = stdout or ""
+    for line in reversed(text.splitlines()):
+        candidate = line.strip()
+        if candidate.startswith("{") and candidate.endswith("}"):
+            try:
+                data = json.loads(candidate)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict):
+                return data
+    start = text.rfind("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        try:
+            data = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            return None
+        if isinstance(data, dict):
+            return data
+    return None
+
+
+def _ssh_wp_eval_php(php: str, *, ssh_host: str) -> dict[str, Any]:
+    """Выполнить PHP через wp eval-file - по SSH. Stdout с cookie в исключения не попадает."""
+    remote_cmd = f"sudo -u www-data wp eval-file - --path={WP_PATH}"
+    try:
+        proc = subprocess.run(
+            ["ssh", ssh_host, remote_cmd],
+            input=php.encode("utf-8"),
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        raise RuntimeError("не удалось выполнить wp-cli по SSH") from None
+    stdout = proc.stdout.decode("utf-8", errors="replace") if proc.stdout else ""
+    parsed = _parse_wp_json(stdout)
+    if proc.returncode != 0 or parsed is None:
+        raise RuntimeError("не удалось выполнить wp-cli по SSH")
+    return parsed
+
+
+def _session_error_message(parsed: dict[str, Any] | None, fallback: str) -> str:
+    if not parsed:
+        return fallback
+    code = str(parsed.get("error") or "")
+    return _SMOKE_SESSION_ERRORS.get(code, fallback)
+
+
+def smoke_cookie_header(session: dict[str, Any]) -> str:
+    """Собрать заголовок Cookie: LOGGED_IN_COOKIE=<cookie>. Значение в вывод не пишется."""
+    name = str(session.get("cookie_name") or "").strip()
+    value = str(session.get("cookie") or "")
+    if not name or not value:
+        raise RuntimeError("не удалось выпустить cookie сессии smoke")
+    if any(ch in name or ch in value for ch in "\r\n;"):
+        raise RuntimeError("сессия smoke: некорректная cookie")
+    return f"{name}={value}"
+
+
+def issue_smoke_session(
+    user: str,
+    *,
+    ssh_host: str = DEFAULT_SSH_HOST,
+    ttl: int = SMOKE_SESSION_TTL,
+) -> dict[str, Any]:
+    """Выпустить короткую WP-сессию smoke-пользователя через wp-cli. Секреты не печатаются."""
+    login = (user or "").strip()
+    if not login:
+        raise RuntimeError("нет INSAIN_SMOKE_USER для сессии smoke")
+    payload = _encode_smoke_payload({"login": login, "ttl": int(ttl)})
+    php = _php_with_payload(_PHP_SMOKE_SESSION_CREATE, payload)
+    try:
+        parsed = _ssh_wp_eval_php(php, ssh_host=ssh_host)
+    except RuntimeError:
+        raise
+    except Exception:
+        raise RuntimeError("не удалось выпустить сессию smoke") from None
+    if not parsed.get("ok"):
+        raise RuntimeError(_session_error_message(parsed, "не удалось выпустить сессию smoke"))
+    user_id = parsed.get("user_id")
+    token = parsed.get("token")
+    cookie_name = parsed.get("cookie_name")
+    cookie = parsed.get("cookie")
+    if (
+        not isinstance(user_id, int)
+        or isinstance(user_id, bool)
+        or user_id <= 0
+        or not isinstance(token, str)
+        or not token
+        or not isinstance(cookie_name, str)
+        or not cookie_name
+        or not isinstance(cookie, str)
+        or not cookie
+    ):
+        if isinstance(user_id, int) and not isinstance(user_id, bool) and user_id > 0 and isinstance(token, str) and token:
+            try:
+                destroy_smoke_session({"user_id": user_id, "token": token}, ssh_host=ssh_host)
+            except RuntimeError:
+                pass
+        raise RuntimeError("не удалось выпустить сессию smoke")
+    return {
+        "user_id": user_id,
+        "token": token,
+        "cookie_name": cookie_name,
+        "cookie": cookie,
+    }
+
+
+def destroy_smoke_session(
+    session: dict[str, Any],
+    *,
+    ssh_host: str = DEFAULT_SSH_HOST,
+) -> None:
+    """Отозвать токен сессии smoke. Token и cookie в исключения не попадают."""
+    user_id = session.get("user_id")
+    token = session.get("token")
+    if (
+        not isinstance(user_id, int)
+        or isinstance(user_id, bool)
+        or user_id <= 0
+        or not isinstance(token, str)
+        or not token
+    ):
+        raise RuntimeError("не удалось отозвать сессию smoke")
+    payload = _encode_smoke_payload({"user_id": user_id, "token": token})
+    php = _php_with_payload(_PHP_SMOKE_SESSION_DESTROY, payload)
+    try:
+        parsed = _ssh_wp_eval_php(php, ssh_host=ssh_host)
+    except RuntimeError:
+        raise RuntimeError("не удалось отозвать сессию smoke") from None
+    except Exception:
+        raise RuntimeError("не удалось отозвать сессию smoke") from None
+    if not parsed.get("ok"):
+        raise RuntimeError("не удалось отозвать сессию smoke")
 
 
 def _run_cmd(cmd: Sequence[str]) -> int:
@@ -452,7 +638,7 @@ def _smoke_one(
     base: str,
     timeout: float,
     *,
-    auth_opener: urllib.request.OpenerDirector,
+    auth_cookie: str,
 ) -> tuple[bool, str]:
     url_path = pair.get("url") or ""
     if not url_path:
@@ -471,7 +657,7 @@ def _smoke_one(
         return False, f"  FAIL {pair['slug']} (form {pair['copy_form']}): {detail} — {url_path}"
 
     try:
-        auth_status, auth_html = _fetch_page(full_url, timeout, opener=auth_opener)
+        auth_status, auth_html = _fetch_page(full_url, timeout, cookie=auth_cookie)
     except urllib.error.HTTPError as exc:
         return False, (
             f"  FAIL {pair['slug']} ({pair['copy_form']}): "
@@ -492,44 +678,62 @@ def _smoke_one(
     return False, f"  FAIL {pair['slug']} (form {pair['copy_form']}): {detail} — {url_path}"
 
 
-def run_smoke(manifest: dict[str, Any], *, site_base: str = SITE_BASE, timeout: float = 20.0) -> int:
+def run_smoke(
+    manifest: dict[str, Any],
+    *,
+    site_base: str = SITE_BASE,
+    timeout: float = 20.0,
+    ssh_host: str = DEFAULT_SSH_HOST,
+) -> int:
     """Быстрый HTTP-smoke боевых URL пакета после swap."""
     base = site_base.rstrip("/")
     creds = load_smoke_credentials()
     if creds is None:
         print(
-            "FAIL smoke: нет учётных данных пользователя с read_material "
-            "(задайте INSAIN_SMOKE_USER и INSAIN_SMOKE_PASSWORD)",
+            "FAIL smoke: нет логина пользователя с read_material "
+            "(задайте INSAIN_SMOKE_USER)",
             flush=True,
         )
         return 1
+
+    session: dict[str, Any] | None = None
+    rc = 1
     try:
-        auth_opener = login_smoke_user(base, creds[0], creds[1], timeout)
+        session = issue_smoke_session(creds[0], ssh_host=ssh_host)
+        auth_cookie = smoke_cookie_header(session)
+
+        targets: list[dict[str, Any]] = []
+        for pair in manifest["pairs"]:
+            for url in pair_smoke_urls(pair):
+                targets.append({**pair, "url": url})
+
+        failed = 0
+        print(f"SMOKE {manifest['batch']} ({len(targets)} страниц):", flush=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(
+                pool.map(
+                    lambda p: _smoke_one(p, base, timeout, auth_cookie=auth_cookie),
+                    targets,
+                )
+            )
+        for ok, line in results:
+            print(line, flush=True)
+            if not ok:
+                failed += 1
+
+        print(f"Итого smoke: {len(targets) - failed}/{len(targets)} OK", flush=True)
+        rc = 0 if failed == 0 else 1
     except RuntimeError as exc:
         print(f"FAIL smoke: {exc}", flush=True)
-        return 1
-
-    targets: list[dict[str, Any]] = []
-    for pair in manifest["pairs"]:
-        for url in pair_smoke_urls(pair):
-            targets.append({**pair, "url": url})
-
-    failed = 0
-    print(f"SMOKE {manifest['batch']} ({len(targets)} страниц):", flush=True)
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(
-            pool.map(
-                lambda p: _smoke_one(p, base, timeout, auth_opener=auth_opener),
-                targets,
-            )
-        )
-    for ok, line in results:
-        print(line, flush=True)
-        if not ok:
-            failed += 1
-
-    print(f"Итого smoke: {len(targets) - failed}/{len(targets)} OK", flush=True)
-    return 0 if failed == 0 else 1
+        rc = 1
+    finally:
+        if session is not None:
+            try:
+                destroy_smoke_session(session, ssh_host=ssh_host)
+            except RuntimeError as exc:
+                print(f"FAIL smoke: {exc}", flush=True)
+                rc = 1
+    return rc
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -561,7 +765,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     manifest = load_manifest(args.batch, args.manifest)
     if args.command == "smoke":
-        return run_smoke(manifest, site_base=args.site_base)
+        return run_smoke(manifest, site_base=args.site_base, ssh_host=args.ssh_host)
     if args.command == "check":
         return run_remote_swap(manifest, "check", ssh_host=args.ssh_host)
     if args.command == "apply":
