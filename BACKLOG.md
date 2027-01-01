@@ -293,3 +293,4 @@
 - Из `forms-batch-switch-2`: `check`: `fopts_diff = 1` у `sticker` (29→108) и `pad_print` (38→110) — отличается одна настройка уровня формы (`ezfc_forms_options`), не опции элементов; скрипт это не считает дрейфом, браузерный smoke `sticker` в норме.
 - Из `forms-batch-switch-2`: 17.12.2026 сеть клиент → VDS нестабильна: обрывы TCP на 443 и 22 (в том числе главная и SSH-баннер), главная грузится 17–19 с; началось до `apply`.
 - Из `ezfc-materials-table`: Форма 88: `htmMaterial` внутри `grpCalc`, без `grpMaterial`.
+- Из `forms-batch-switch-3`: На `/catalog/znachki-derevyannye/` в калькуляторе по умолчанию выбран материал «ПЭТ 0.7мм», а не фанера; было ли так на старой форме 61, не проверялось.
