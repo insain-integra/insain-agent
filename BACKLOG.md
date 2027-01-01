@@ -292,3 +292,4 @@
 - Из `acrylic-medals-top-layer`: У `SHENGWEI` и `ROWMARKLASERMAX3` в `hardsheet.json` тоже обрезанные `title` — поправить при добавлении в формы.
 - Из `forms-batch-switch-2`: `check`: `fopts_diff = 1` у `sticker` (29→108) и `pad_print` (38→110) — отличается одна настройка уровня формы (`ezfc_forms_options`), не опции элементов; скрипт это не считает дрейфом, браузерный smoke `sticker` в норме.
 - Из `forms-batch-switch-2`: 17.12.2026 сеть клиент → VDS нестабильна: обрывы TCP на 443 и 22 (в том числе главная и SSH-баннер), главная грузится 17–19 с; началось до `apply`.
+- Из `ezfc-materials-table`: Форма 88: `htmMaterial` внутри `grpCalc`, без `grpMaterial`.

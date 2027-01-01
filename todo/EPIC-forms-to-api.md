@@ -23,8 +23,8 @@
 
 Открытые:
 
-- `todo/ezfc-materials-table.md` — таблица материалов на боевой форме 99 (`print_roll`) и проверка блока в `ezfc_swap.py check`/`smoke`.
-- `todo/forms-batch-switch-3.md` — пакет 3 (пачка 5: 7 форм / 10 боевых страниц — `12 button_pins`, `34 metal_pins`, `64/31/60/61/84 badge`) через `scripts/ezfc_swap.py`; ждёт `todo/ezfc-materials-table.md`. После пакета 3 останется переключить 13 форм (пачки 6–7) и синхронизировать `read_file = 1`.
+- `ezfc-materials-table` (закрыто 2027-01-01, `docs/history/log.md`) — таблица материалов на боевой форме 99 (`print_roll`) и проверка блока в `ezfc_swap.py check`/`smoke`.
+- `todo/forms-batch-switch-3.md` — пакет 3 (пачка 5: 7 форм / 10 боевых страниц — `12 button_pins`, `34 metal_pins`, `64/31/60/61/84 badge`) через `scripts/ezfc_swap.py`; ждёт `ezfc-materials-table` (закрыто 2027-01-01, `docs/history/log.md`). После пакета 3 останется переключить 13 форм (пачки 6–7) и синхронизировать `read_file = 1`.
 
 Закрытые 29.11–17.12 (файла в `todo/` нет):
 

@@ -19,7 +19,7 @@ Slug из имени функции (`calcLaser` → `laser`) не подста�
 | https://insain.ru/catalog/znachki-zakatnye-kruglye/ (Значки закатные круглые) | 12 CalcButtonPins | — | старый JS `insaincalc.calcButtonPins` (копия: форма 101, товар 2586896 draft) |
 | https://insain.ru/catalog/vizitki/ (Визитки) | 107 CalcCards duplicate | print_sheet | API через `insaincalc.calcApi` (резерв JS: форма 19, черновик 2586903) |
 | https://insain.ru/catalog/plotternaya-rezka/ (Плоттерная резка) | 97 CalcSticker duplicate | sticker | API через `insaincalc.calcApi` (резерв JS: форма 22, черновик 2586891) |
-| https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/ (Широкоформатная печать на заказ) | 99 CalcPrintWide duplicate | print_roll | API через `insaincalc.calcApi` (резерв JS: форма 23, черновик 2586893) |
+| https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/ (Широкоформатная печать на заказ) | 99 CalcPrintWide duplicate | print_roll | API через `insaincalc.calcApi` (резерв JS: форма 23, черновик 2586893); блок материалов добавлен 01.01.2027, снимок `site/forms/99.json` |
 | https://insain.ru/catalog/uf-pechat-na-suveniry/ (УФ-печать на сувениры) | 87 CalcUVPrint duplicate | uv_print | API через `insaincalc.calcApi` (резерв JS: форма 26, черновик 2586881) |
 | https://insain.ru/catalog/lazernaya-gravirovka-i-rezka/ (Лазерная гравировка и резка) | 98 CalcLaser duplicate | laser | API через `insaincalc.calcApi` (резерв JS: форма 28, черновик 2586892) |
 | https://insain.ru/catalog/stikerpak/ (Стикерпак) | 108 CalcStickerPack duplicate | sticker | API через `insaincalc.calcApi` (резерв JS: форма 29, черновик 2586904) |

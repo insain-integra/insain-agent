@@ -1,6 +1,6 @@
 # forms-batch-switch-3
 
-Статус: заблокировано: ждёт todo/ezfc-materials-table.md
+Статус: черновик
 Сложность: средняя
 Implementer: Grok 4.7
 Reviewer: Auto
@@ -91,7 +91,7 @@ Site ops: Opus 5.5
 Строка на сессию: `<дата> — <роль>, <модель> — <итог> — дальше <роль>`. Блокер — по формату [docs/agents/workflow.md](../docs/agents/workflow.md).
 
 - 17.12.2026 — человек — подготовлена задача пакета 3 (пачка 5: 7 форм, 10 опубликованных страниц) под новый чат Orchestrator — дальше Implementer
-- 01.01.2027 — Analyst, Grok 4.7 — ждёт `todo/ezfc-materials-table.md`: общий `scripts/ezfc_swap.py`, сначала ворота проверки таблицы материалов — дальше человек
+- 01.01.2027 — Analyst, Grok 4.7 — ждёт `ezfc-materials-table` (закрыто 2027-01-01, `docs/history/log.md`): общий `scripts/ezfc_swap.py`, сначала ворота проверки таблицы материалов — дальше человек
 
 ## Найдено вне scope
 
