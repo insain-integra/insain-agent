@@ -294,3 +294,4 @@
 - Из `forms-batch-switch-2`: 17.12.2026 сеть клиент → VDS нестабильна: обрывы TCP на 443 и 22 (в том числе главная и SSH-баннер), главная грузится 17–19 с; началось до `apply`.
 - Из `ezfc-materials-table`: Форма 88: `htmMaterial` внутри `grpCalc`, без `grpMaterial`.
 - Из `forms-batch-switch-3`: На `/catalog/znachki-derevyannye/` в калькуляторе по умолчанию выбран материал «ПЭТ 0.7мм», а не фанера; было ли так на старой форме 61, не проверялось.
+- Из `forms-batch-switch-4`: `todo/ezfc-options-source-reset.md` пересекается с формами эпика по объекту (ключ `options_source`), не по `ezfc_form_id`; сессии Site ops на проде — последовательно под `lock prod`.
