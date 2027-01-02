@@ -1,6 +1,6 @@
 # forms-read-file
 
-Статус: выкатка
+Статус: заблокировано: человек
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -121,8 +121,8 @@ Git, до выкладки:
 
 Прод, после выкладки плагина и до `read_file`:
 
-- [ ] `ssh insain-prod "ls /var/www/insain.ru/wp-content/plugins/insain-calc-bridge/forms/print_roll.js /var/www/insain.ru/wp-content/plugins/insain-calc-bridge/forms/puzzle.js"` — оба пути есть.
-- [ ] SQL через файл по живым формам из таблицы: у `cjsCalc` ещё `read_file` = 0 (кроме 134). Гостевой `curl.exe -s -o NUL -w "%{http_code}" https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/` — `200`.
+- [x] `ssh insain-prod "ls /var/www/insain.ru/wp-content/plugins/insain-calc-bridge/forms/print_roll.js /var/www/insain.ru/wp-content/plugins/insain-calc-bridge/forms/puzzle.js"` — оба пути есть.
+- [x] SQL через файл по живым формам из таблицы: у `cjsCalc` ещё `read_file` = 0 (кроме 134). Гостевой `curl.exe -s -o NUL -w "%{http_code}" https://insain.ru/catalog/shirokoformatnaya-pechat-na-zakaz/` — `200`.
 
 Прод, после включения:
 
@@ -154,6 +154,10 @@ Git, до выкладки:
 - 2027-01-02 — человек — считать `site/ux/` чужим старым следом на `main`, продолжить ревью — дальше Reviewer
 - 2027-01-02 | Reviewer (Grok 4.7) → человек | Статус: ревью | принято: git-критерии закрыты, id `get_value_from` сверены с SELECT прода по 45 живым формам, `python scripts/dev.py check` зелёный; дальше слияние и Site ops.
 - 2027-01-02 — человек — принято, слить в main, выкатка, push и Site ops — дальше Site ops
+- 2027-01-02 — человек — Site ops на Opus 5.6 (`claude-opus-5-6-medium`), Opus 5.5 недоступен — дальше Site ops
+- 2027-01-02 | Site ops (Opus 5.6) → человек | Статус: заблокировано: человек | Плагин с `cfd8661` выложен, 49 из 49 страниц отвечают при `read_file` = 0, цены дефолта 79/99/120/125 сняты, в таблицы ezFC не писали. Блокер: включать весь пакет нельзя — на форме 120 `tablets.js` уходит в ветку формы 131, API отвечает 400. Пробовал: расчёт по файлам плагина в памяти браузера на 48 страницах — запрос совпал на 47, не совпал на форме 120. Гипотеза: развилка `isShields` смотрит на поле `mtxCut`, а оно есть и у 120 (4357), и у 131 (4726). Вопрос: какой вариант из «Результат Site ops». Следующая сессия при варианте 1: Implementer, модель Gemini 4 Hydrogen High.
+- 2027-01-02 — человек — исправить `tablets.js`, ревью, выкладка, затем включить все 45 форм — дальше Implementer
+- 2027-01-02 — человек — пересобрать дашборд, закоммитить задачу, запушить, создать worktree и запустить Implementer — дальше Implementer
 
 ## Ревью 1
 
@@ -188,7 +192,56 @@ Git, до выкладки:
 - В БД прода у формы 113 (`metal_pins`) три элемента с `custom_calculation`: `4135 (cjsCalcStandartT1)`, `4149 (cjsCalcStandartT2)`, `4161 (cjsCalc)`. На API переведён только `4161 (cjsCalc)`; `scripts/ezfc_read_file_apply.php` фильтрует строго `name === 'cjsCalc'`.
 - В БД прода у формы 79 (`puzzle`, элемент `3108`) режим брался через `|| 1`; в `wp-plugin/forms/puzzle.js` приведено к проверке `modeRaw == null || isNaN(modeNum)` (требование `test_forms_keep_mode_zero`).
 
+- Страница https://insain.ru/catalog/kalkulyator-nagradnyh-plaketok/ (форма 86) при открытии показывает «Ошибка: material_id обязателен» вместо цены: материал по умолчанию не выбран. Так уже сейчас, при `read_file` = 0; расчёт по файлу даёт то же.
+- Skill `deploy-wp-plugin` (шаг 8) и ещё несколько skill вызывают `wp litespeed-purge all`, но такой команды на проде нет: `litespeed-cache` деактивирован 12.12.2026. Достаточно `wp cache flush`.
+
 ## Результат
+
+### Результат Site ops, 2027-01-02 (до включения `read_file`)
+
+Сделано:
+
+- Плагин `insain-calc-bridge` 0.2.6 выложен с `main` `cfd8661`. Версия не менялась: bridge JS и PHP те же.
+- `wp cache flush` — `Success`. `wp litespeed-purge` на сервере не зарегистрирован, страничного кэша нет.
+- `read_file` не включался, в таблицы ezFC не писали. Форма 134 и черновики не тронуты.
+
+Чем проверено:
+
+- `python scripts/dev.py check` перед выкладкой: `1177 passed, 2 skipped` и `82 passed`, код 0.
+- `wp plugin install … --force --activate`: «Плагин успешно обновлён», `Installed 1 of 1 plugins`; версия `0.2.6`, `ACTIVE`.
+- `md5sum` на сервере: все 34 файла совпали с архивом, в `forms/` 32 файла, `puzzle.js` и `print_roll.js` есть. `acrylic_medals.js` не изменился.
+- `GET /api/v1/calculators` — 200.
+- Гостевой GET 49 URL из `docs/site/forms.md`: 49 раз 200, на каждой есть `ezfc-form-<id>` и `calcApi('<slug>'`.
+- Чтение всех 97 элементов с custom JS до и после: `md5` поля `data` совпали у всех. `read_file` = 0 у 45 живых форм и у старых форм, `1` только у 134.
+- `scripts/ezfc_read_file_apply.php` в показе без записи: 45 форм в плане, код 0. Ошибку формы 120 он не видит.
+- Расчёт по файлам плагина в памяти браузера (гость, 48 страниц без 134, только значения по умолчанию): тело запроса к API совпало с текущим на 47, не совпало на форме 120. Ответы сверены на 46: на странице формы 123 ответ по текущему JS не записался. Остальные варианты полей не проверялись.
+
+Цены дефолта до включения:
+
+| Форма | Страница | Цена на странице | Со скидкой | Срок | `price` API |
+| --- | --- | ---: | ---: | --- | ---: |
+| 79 | `/catalog/kalkulyator-pazlov/` | 1200 | 925 | 1 день | 1152 |
+| 99 | `/catalog/shirokoformatnaya-pechat-na-zakaz/` | 1600 | 1242 | 2 дня | 1544 |
+| 120 | `/catalog/tablichki-s-uf-pechatyu/` | 12800 | 10348 | 7 дней | 12754 |
+| 125 | три страницы значков, одинаково | 8000 | 5462 | 5 дней | 7949 |
+
+Блокер, форма 120: в `wp-plugin/forms/tablets.js` `isShields` определяется по полю `mtxCut`. Оно есть у формы 131 (4726) и у формы 120 (4357), поэтому форма 120 попадает в ветку 131, шлёт размеры 0 × 0 и получает 400 «Ширина и высота должны быть положительными». Сейчас сайт не затронут: при `read_file` = 0 файл не читается.
+
+Проверенное исправление: добавить к `isShields` условие «нет поля `dpdTypeCut`» (есть у 120, нет у 131). В памяти браузера с ним запрос и цена совпали с текущими на 120 (12754) и на 131 (5571,19). В git не внесено.
+
+Варианты для человека:
+
+1. Исправить и включить всё (рекомендуется): Implementer правит развилку в `tablets.js` и добавляет тест на форму 120, ревью, слияние, повторная выкладка плагина, затем `read_file` = 1 на 45 формах.
+2. Включить сейчас 44 формы без 120, её — после исправления. Скрипт исключать формы не умеет, поэтому сначала нужна его правка в git.
+3. Не включать: оставить `read_file` = 0, плагин не откатывать.
+
+Не сделано и почему: включение `read_file`, проверки после него, снимки `site/forms/<id>.json`, реестр и эпик — ждут решения. `docs/dashboard.md` после смены статуса не пересобран, нужен в коммите с этим файлом.
+
+Как откатить плагин: skill `deploy-wp-plugin`, шаг 13, прежний коммит `3a2e6bf`; до выкладки файлы на проде побайтно совпадали с ним.
+
+На сервере в `/tmp` остались `rf_state.php`, `rf_js86.php`, `rf_dump.php`, `rf_dump.json`, `ezfc_read_file_apply.php` и `insain-calc-bridge.zip`: без подтверждения не удалялись.
+
+### Результат Implementer
 
 - Ветка, PR или коммит: `task/forms-read-file` (worktree `D:\Projects\insain-agent-forms-read-file`, без коммита)
 - Период: 2027-01-02
@@ -206,4 +259,4 @@ Git, до выкладки:
   - `Get-Content -Raw -Encoding UTF8 scripts/ezfc_read_file_apply.php | ssh insain-prod "php -l"` — `No syntax errors detected in Standard input code`.
   - Критерии приёмки Git (`Select-String`, `Test-Path`), `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_ezfc_read_file_apply.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py calc_service/tests/test_calculators/test_calendar.py calc_service/tests/test_calculators/test_puzzle.py` (`272 passed`), полный `python scripts/dev.py check`.
 - Не сделано и почему: Прод-часть (выкладка плагина, dry-run/apply `scripts/ezfc_read_file_apply.php` после подтверждения человека, проверка 49 URL и цен дефолта, снимки `site/forms/<id>.json`, обновление `docs/site/forms.md` и `todo/EPIC-forms-to-api.md`) — выполняется Site ops под `lock prod` после ревью и слияния в `main`.
-- Требуется решение: ревью принято, статус `ревью`. Дальше человек: слияние в `main`, затем Site ops (`Opus 5.5`) под `lock prod`.
+- Требуется решение: слияние сделано, плагин выложен; решение по включению `read_file` — варианты в «Результат Site ops».
