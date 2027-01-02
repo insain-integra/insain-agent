@@ -41,7 +41,7 @@ G1 по реестру: **46** на API, **0** старый JS на опубли
 | Файл | Статус |
 | --- | --- |
 | `ezfc-options-source-reset.md` | черновик |
-| `forms-read-file.md` | ревью |
+| `forms-read-file.md` | выкатка |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
 | `insainparse-admin-scripts.md` | черновик |
