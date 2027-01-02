@@ -1,0 +1,2932 @@
+{
+  "form": {
+    "id": 131,
+    "name": "CalcShild duplicate",
+    "data": {
+      "global_conditions": [
+        {
+          "action": "0",
+          "target": "0",
+          "compare_value_first": "0",
+          "operator": "0",
+          "value": "",
+          "target_value": "",
+          "redirect": "",
+          "option_index_value": ""
+        }
+      ]
+    }
+  },
+  "elements": [
+    {
+      "id": 4748,
+      "e_id": 12,
+      "position": 1,
+      "data": {
+        "name": "htmMaterial",
+        "label": "",
+        "do_shortcode": "1",
+        "html": "[access capability=&quot;read_material&quot;]\r\n&lt;div class=&quot;data-material&quot;&gt;\r\n&lt;h3&gt;Расход материалов&lt;/h3&gt;\r\n&lt;div class=&quot;data-material-table&quot;&gt;&nbsp;&lt;/div&gt;\r\n&lt;/div&gt;\r\n[/access]",
+        "add_linebreaks": "0",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "replace_placeholders": "1",
+        "replace_placeholders_show_zero": "1",
+        "wrapper_class": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4747,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4747,
+      "e_id": 25,
+      "position": 2,
+      "data": {
+        "name": "grpMaterial",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Collapse title",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "padding: 0.5em;",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "6",
+        "group_id": 4733
+      }
+    },
+    {
+      "id": 4746,
+      "e_id": 15,
+      "position": 3,
+      "data": {
+        "name": "sbtWeightTotal",
+        "label": "Вес тиража",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "1",
+        "is_number": "1",
+        "min": "",
+        "max": "",
+        "overwrite_price": "0",
+        "calculate_before": "0",
+        "calculate_when_hidden": "0",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "1",
+        "text_before": "",
+        "text_after": " кг.",
+        "read_only": "0",
+        "inline_calculation": "WeightTotal",
+        "calculate_when_zero": "1",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "conditional": [
+          {
+            "action": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "show_in_email": "1",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4733,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4745,
+      "e_id": 5,
+      "position": 4,
+      "data": {
+        "name": "rdoModeProduction",
+        "label": "",
+        "required": "0",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "1",
+        "is_number": "1",
+        "options": [
+          {
+            "id": "1",
+            "value": "1",
+            "text": "cтандарт",
+            "image": "",
+            "icon": ""
+          },
+          {
+            "id": "2",
+            "value": "2",
+            "text": "быстрее",
+            "image": "",
+            "icon": ""
+          }
+        ],
+        "options_columns": "-1",
+        "options_source": {
+          "source": "options",
+          "value": ""
+        },
+        "options_text_only": "0",
+        "option_add_text_icon": "0",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "0",
+        "precision": "2",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "raw",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "show_in_email": "1",
+        "show_in_email_label": "custom",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "max_width": "",
+        "max_height": "",
+        "image_auto_width": "0",
+        "inline": "1",
+        "flexbox": "0",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "font-size: 0.5em; padding: 0em",
+        "element_style": "default",
+        "GET": "rdoModeProduction",
+        "GET_check_option_value": "value",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4743,
+        "preselect": "0",
+        "__options_columns_custom": "",
+        "show_in_email_label_custom": "Срочность"
+      }
+    },
+    {
+      "id": 4744,
+      "e_id": 12,
+      "position": 5,
+      "data": {
+        "name": "htmTime",
+        "label": "",
+        "do_shortcode": "1",
+        "html": "&lt;div class=&quot;porto-tooltip inline htmTime&quot;&gt;\r\n&lt;div class=&quot;inline&quot;&gt;Срок&lt;/div&gt;\r\n&lt;a class=&quot;inline ezfc-element-description&quot; style=&quot;white-space: pre-line;&quot; title=&quot;&quot; data-html=&quot;true&quot; data-toggle=&quot;tooltip&quot; data-bs-placement=&quot;top&quot; data-bs-original-title=&quot;Готовность&quot;&gt;&nbsp;&lt;/a&gt;\r\n\r\n&lt;/div&gt;",
+        "add_linebreaks": "0",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "replace_placeholders": "1",
+        "replace_placeholders_show_zero": "1",
+        "wrapper_class": "",
+        "wrapper_style": "text-align:center;padding: 0.5em;font-size: 1.2em;  ",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4743,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4743,
+      "e_id": 25,
+      "position": 6,
+      "data": {
+        "name": "grpTime",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Collapse title",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "padding: 0.5em;",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "6",
+        "group_id": 4733
+      }
+    },
+    {
+      "id": 4742,
+      "e_id": 12,
+      "position": 7,
+      "data": {
+        "name": "htmCost",
+        "label": "",
+        "do_shortcode": "1",
+        "html": "[access capability=&quot;read_maxdiscount&quot;]\r\n&lt;p style=&quot;font-size: 0.7em; margin: 0em; padding-bottom: 0.7em;&quot;&gt;со скидкой&nbsp;&lt;/p&gt;\r\n&lt;p style=&quot;font-size: 1.12em; margin: 0em;&quot;&gt;{{sbtPriceTotalDiscount}}&lt;/p&gt;\r\n&lt;p style=&quot;font-size: 0.84em; margin: 0em; color: gray; padding: 0.5em;&quot;&gt;{{sbtPriceDiscount}}&lt;/p&gt;\r\n[/access]",
+        "add_linebreaks": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "replace_placeholders": "1",
+        "replace_placeholders_show_zero": "1",
+        "wrapper_class": "",
+        "wrapper_style": "margin: 0em;padding:0em;",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4739,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4741,
+      "e_id": 15,
+      "position": 8,
+      "data": {
+        "name": "sbtPriceDiscount",
+        "label": "",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "1",
+        "is_number": "1",
+        "min": "",
+        "max": "",
+        "overwrite_price": "1",
+        "calculate_before": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "1",
+        "text_before": "",
+        "text_after": " руб./шт",
+        "read_only": "0",
+        "inline_calculation": "",
+        "calculate_when_zero": "1",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "equals",
+            "target": 4740,
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          },
+          {
+            "prio": "0",
+            "operator": "divide",
+            "target": 4722,
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "conditional": [
+          {
+            "action": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "0",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "1",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4739,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4740,
+      "e_id": 15,
+      "position": 9,
+      "data": {
+        "name": "sbtPriceTotalDiscount",
+        "label": "",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "1",
+        "is_number": "1",
+        "min": "",
+        "max": "",
+        "overwrite_price": "1",
+        "calculate_before": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "0,0",
+        "precision": "2",
+        "text_only": "1",
+        "text_before": "",
+        "text_after": "  руб.",
+        "read_only": "0",
+        "inline_calculation": "PriceTotalDiscount",
+        "calculate_when_zero": "1",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "conditional": [
+          {
+            "action": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "custom",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "1",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4739,
+        "show_in_email_label_custom": "Цена"
+      }
+    },
+    {
+      "id": 4739,
+      "e_id": 25,
+      "position": 10,
+      "data": {
+        "name": "grpPriceDiscount",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Collapse title",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "padding-bottom: 0em;width: auto;",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "3",
+        "group_id": 4734
+      }
+    },
+    {
+      "id": 4738,
+      "e_id": 15,
+      "position": 11,
+      "data": {
+        "name": "sbtPriceManager",
+        "label": "",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "1",
+        "is_number": "1",
+        "min": "",
+        "max": "",
+        "overwrite_price": "1",
+        "calculate_before": "0",
+        "calculate_when_hidden": "0",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "1",
+        "text_before": "",
+        "text_after": " руб./шт",
+        "read_only": "0",
+        "inline_calculation": "",
+        "calculate_when_zero": "1",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "equals",
+            "target": 4737,
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          },
+          {
+            "prio": "0",
+            "operator": "divide",
+            "target": 4722,
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "0",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "font-size: 0.6em; color: gray;  padding-bottom: 0em;",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4735,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4737,
+      "e_id": 15,
+      "position": 12,
+      "data": {
+        "name": "sbtPriceTotalManager",
+        "label": "",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "min": "",
+        "max": "",
+        "overwrite_price": "1",
+        "calculate_before": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "0,0",
+        "precision": "2",
+        "text_only": "1",
+        "text_before": "",
+        "text_after": "  руб.",
+        "read_only": "0",
+        "inline_calculation": "PriceTotalManager",
+        "calculate_when_zero": "1",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "conditional": [
+          {
+            "action": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "0",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "font-size: 0.8em;text-align:center;padding-bottom: 0em",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4735,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4736,
+      "e_id": 31,
+      "position": 13,
+      "data": {
+        "name": "hdgBase",
+        "title": "цена",
+        "tag": "p",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "0",
+        "alignment": "default",
+        "class": "",
+        "wrapper_class": "",
+        "style": "margin-bottom: 0em;",
+        "wrapper_style": "font-size: 0.7em; padding-bottom: 0em; padding-top: 0.7em;",
+        "element_style": "default",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4735,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4735,
+      "e_id": 25,
+      "position": 14,
+      "data": {
+        "name": "grpPriceManager",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Collapse title",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "padding-bottom: 0em;",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "3",
+        "group_id": 4734
+      }
+    },
+    {
+      "id": 4734,
+      "e_id": 25,
+      "position": 15,
+      "data": {
+        "name": "grpPrice",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Collapse title",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "border: 1px solid #3dcc5c; border-radius: 5px;  padding: 0.0em;",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "6",
+        "group_id": 4733
+      }
+    },
+    {
+      "id": 4733,
+      "e_id": 25,
+      "position": 16,
+      "data": {
+        "name": "grpCalc",
+        "collapsible": "0",
+        "expanded": "1",
+        "title": "Расчет",
+        "group_center": "1",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "padding: 0 15px 0 15px;",
+        "element_style": "highlight",
+        "hidden": "0",
+        "columns": "3",
+        "group_id": "0",
+        "e_id": "25"
+      }
+    },
+    {
+      "id": 4732,
+      "e_id": 24,
+      "position": 17,
+      "data": {
+        "name": "cjsCalc",
+        "label": "Расчет",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "calculate_when_hidden": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "overwrite_price": "1",
+        "precision": "2",
+        "text_only": "0",
+        "text_before": "",
+        "text_after": "",
+        "custom_calculation": "// Форма 36 CalcTabs, элемент cjsCalc (1348). Id полей — боевой формы 36.\n// Древко (is_shaft) портировано в tablets.py, но в ветке формы 36 (как и chkAdhesiveLayer\n// и фрезеровка формы 36) пока пишется в syncUrl и в calcApi не передаётся.\n// Не-API поля (dpdTypeCut, древко, клеевой слой) сохраняются в URL.\n// Форма 48 CalcStands — второй набор в этом же файле (1924, 1925, 1926, 1927, 1934,\n// 1936, 1937, 1938, 1940, 1941, 1942, 1943, 1946, 1947, 1948, 1949, 1987, 2008,\n// 2009, 2318, 2871, 2872, 2873, 2959, 2960, 2961).\n// Форма 51 CalcHashtags — третий набор (2099, 2100, 2101, 2102, 2106, 2109, 2111, 2143, 2148).\n// Форма 76 CalcTabs9May — четвёртый набор (3012, 3042, 3058, 3062). Материал PVC5, резка\n// KeencutEvolutionE2, экосольвент Technojet160ECO и древко PlasticShaft зашиты, как в боевом cjsCalc.\n// Форма 68 CalcShild — пятый набор (2721, 2722, 2723, 2724, 2728, 2731, 2751, 2766).\n// Резак металла AccusheadPro12, лазер (sizeItem = min(ширина, высота), плотность 0, сложность 1, длина 0),\n// УФ RimalSuvUV 4+1 разрешение 2 и материал isMaterial зашиты, как в боевом cjsCalc.\n// Гравировка уходит в API только вместе с лазером: calcTablets читает isGrave внутри calcLaser.\n// Клеевой слой — только URL. Файл макета fluAtrwork в URL и в API не пишется.\n// Развилка по именам полей, не по id копии: dpdFormat — форма 76, dpdProfile — форма 48,\n// inpText — форма 51, mtxCut — форма 68.\n// Плейсхолдеры полей только формы 48 или 51 в файле нельзя: на форме 36 ezFC заменит весь расчёт на return 0.\n// Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 48 и 51, ezFC заменит весь расчёт на return 0.\n// Плейсхолдеры numW и numH в файле нельзя: поля нет у формы 76.\n// Резка формы 48 в боевом cjsCalc зашита: isCutManual / KeencutEvolutionE2, материал — isMaterial.\n// Рамка, подвесы, EVA и карманы уходят в calcApi. Подвес меняет цену только вместе с рамкой, как calcFrame.\n// Резка формы 51 — лазер или фрезер. Длина реза букв: (высота + ширина / длина текста) * 2 * длина текста * 1.3.\nfunction optionIndex(raw) {\n    if (raw == null || typeof raw !== 'object' || raw[0] == null || raw[0] === '') {\n        return '';\n    }\n    return raw[0];\n}\n\nfunction numFrom(raw) {\n    var val = Array.isArray(raw) ? raw[0] : raw;\n    var n = Number(String(val == null ? '' : val).replace(',', '.'));\n    return isNaN(n) ? 0 : n;\n}\n\nvar isTabs9May = typeof ezfc_functions.get_element_id_by_name === 'function'\n    && ezfc_functions.get_element_id_by_name(__form_id__, 'dpdFormat');\nvar isStands = typeof ezfc_functions.get_element_id_by_name === 'function'\n    && ezfc_functions.get_element_id_by_name(__form_id__, 'dpdProfile');\nvar isHashtags = typeof ezfc_functions.get_element_id_by_name === 'function'\n    && ezfc_functions.get_element_id_by_name(__form_id__, 'inpText');\nvar isShields = typeof ezfc_functions.get_element_id_by_name === 'function'\n    && ezfc_functions.get_element_id_by_name(__form_id__, 'mtxCut');\nif (isTabs9May) {\n/* form 76 */\n    var qty = {{numN}};\n    var formatRaw = ezfc_functions.get_value_from(3062, true);\n    var formatIndex = optionIndex(ezfc_functions.get_value_from(3062, true, false, { return_value: 'index' }));\n    // Значение dpdFormat — «ширина, высота» в мм, например «297,420».\n    var formatText = formatRaw;\n    if (Array.isArray(formatRaw)) {\n        formatText = formatRaw[0];\n    } else if (formatRaw != null && typeof formatRaw === 'object') {\n        formatText = formatRaw[0];\n    }\n    var formatParts = String(formatText == null ? '' : formatText).split(',');\n    var width = parseInt(formatParts[0], 10);\n    var height = parseInt(formatParts.length > 1 ? formatParts[1] : '', 10);\n    if (isNaN(width)) width = 0;\n    if (isNaN(height)) height = 0;\n    var shaftLen = numFrom(ezfc_functions.get_value_from(3042, true)) || 1;\n    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.\n    // У формы 76 в радио только 1 и 2.\n    var modeRaw = ezfc_functions.get_value_from(3058, true)[0];\n    var modeNum = Number(modeRaw);\n    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;\n\n    insaincalc.syncUrl({\n        numN: qty,\n        dpdFormat: formatIndex,\n        numLengthShaft: shaftLen,\n        rdoModeProduction: mode\n    });\n\n    var params = {\n        quantity: Number(qty) || 1,\n        width: width,\n        height: height,\n        material_id: 'PVC5',\n        material_mode: 'isMaterial',\n        is_cut_manual: 'KeencutEvolutionE2',\n        is_print: {\n            printer_id: 'Technojet160ECO',\n            resolution: 1,\n            surface: 'plain',\n            color: '4+0'\n        },\n        is_shaft: {\n            shaft_id: 'PlasticShaft',\n            length: shaftLen\n        },\n        mode: mode\n    };\n\n    insaincalc.calcApi('tablets', params).then(function (calcCost) {\n        insaincalc.showResult(calcCost, qty, __form_id__);\n    }).catch(function (err) {\n        insaincalc.showError(err, __form_id__);\n    });\n/* /form */\n} else if (isStands) {\n/* form 48 */\n    var qty = numFrom(ezfc_functions.get_value_from(1924));\n    var width = numFrom(ezfc_functions.get_value_from(1925, true));\n    var height = numFrom(ezfc_functions.get_value_from(1926, true));\n    var materialId = ezfc_functions.get_value_from(1927, true)[0] || '';\n    var materialIndex = optionIndex(ezfc_functions.get_value_from(1927, true, false, { return_value: 'index' }));\n    var applicationId = ezfc_functions.get_value_from(1934, true)[0] || '';\n    var applicationIndex = optionIndex(ezfc_functions.get_value_from(1934, true, false, { return_value: 'index' }));\n    var color = ezfc_functions.get_value_from(1936, true)[0] || '4+0';\n    var colorIndex = optionIndex(ezfc_functions.get_value_from(1936, true, false, { return_value: 'index' }));\n    var customPrintSize = ezfc_functions.get_value_from(2318, true)[0] == '1';\n    var printW = numFrom(ezfc_functions.get_value_from(2008, true));\n    var printH = numFrom(ezfc_functions.get_value_from(2009, true));\n    var printSize = customPrintSize\n        ? [printW > 0 ? printW : width, printH > 0 ? printH : height]\n        : [width, height];\n    var edgeId = ezfc_functions.get_value_from(1938, true)[0] || 'isCutEdge';\n    var edgeIndex = optionIndex(ezfc_functions.get_value_from(1938, true, false, { return_value: 'index' }));\n    var laminatId = ezfc_functions.get_value_from(1937, true)[0] || 'No';\n    var laminatIndex = optionIndex(ezfc_functions.get_value_from(1937, true, false, { return_value: 'index' }));\n    var bgMaterialId = ezfc_functions.get_value_from(1949, true)[0] || '';\n    var bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(1949, true, false, { return_value: 'index' }));\n    var appMaterialId = ezfc_functions.get_value_from(1940, true)[0] || '';\n    var appMaterialIndex = optionIndex(ezfc_functions.get_value_from(1940, true, false, { return_value: 'index' }));\n    var appW = numFrom(ezfc_functions.get_value_from(1941, true));\n    var appH = numFrom(ezfc_functions.get_value_from(1942, true));\n    var appColors = numFrom(ezfc_functions.get_value_from(1943)) || 1;\n    var appSizeItem = numFrom(ezfc_functions.get_value_from(1946));\n    var appDensityRaw = ezfc_functions.get_value_from(1947, true);\n    var appDensity = Number(String(appDensityRaw == null ? '' : appDensityRaw).replace('%', '').replace(',', '.'));\n    if (isNaN(appDensity)) appDensity = 0;\n    var appDensityFactor = numFrom(ezfc_functions.get_value_from(1947));\n    var appDifficultyRaw = ezfc_functions.get_value_from(1948, true)[0];\n    var appDifficultyNum = Number(appDifficultyRaw);\n    var appDifficulty = (appDifficultyRaw === '' || appDifficultyRaw == null || isNaN(appDifficultyNum)) ? 1 : appDifficultyNum;\n    var appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(1948, true, false, { return_value: 'index' }));\n    var profileId = ezfc_functions.get_value_from(2871, true)[0] || '';\n    var profileIndex = optionIndex(ezfc_functions.get_value_from(2871, true, false, { return_value: 'index' }));\n    var hangerId = ezfc_functions.get_value_from(2872, true)[0] || '';\n    var hangerIndex = optionIndex(ezfc_functions.get_value_from(2872, true, false, { return_value: 'index' }));\n    var numHangers = numFrom(ezfc_functions.get_value_from(2873, true));\n    var foamId = ezfc_functions.get_value_from(2959, true)[0] || '';\n    var foamIndex = optionIndex(ezfc_functions.get_value_from(2959, true, false, { return_value: 'index' }));\n    var foamW = numFrom(ezfc_functions.get_value_from(2960, true));\n    var foamH = numFrom(ezfc_functions.get_value_from(2961, true));\n    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.\n    // У формы 48 в радио только 1 и 2; пустое всё равно не превращаем нулём в единицу через ||.\n    var modeRaw = ezfc_functions.get_value_from(1987, true)[0];\n    var modeNum = Number(modeRaw);\n    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;\n\n    // Карманы — повторяемая форма. get_value_from ряды не обходит, читаем DOM как боевой cjsCalc.\n    // Окантовка в боевом расчёте зашита: borderID Avery500c.\n    var pockets = [];\n    var pocketRoot = document.getElementsByClassName('setPockets')[0];\n    var pocketList = pocketRoot ? pocketRoot.getElementsByClassName('ezfc-repeatable-form-elements')[0] : null;\n    var pocketRows = pocketList ? pocketList.getElementsByClassName('ezfc-element-wrapper-repeatable_form') : [];\n    for (var pocketI = 0; pocketI < pocketRows.length; pocketI++) {\n        var pocketRow = pocketRows[pocketI];\n        var pocketCountEl = pocketRow.getElementsByClassName('countPocket')[0];\n        var pocketN = pocketCountEl ? Number(pocketCountEl.value) : 0;\n        if (!(pocketN > 0)) continue;\n        var pocketSelect = pocketRow.getElementsByClassName('idPocket')[0];\n        var pocketId = '';\n        if (pocketSelect && pocketSelect.options && pocketSelect.selectedIndex >= 0) {\n            var pocketOpt = pocketSelect.options[pocketSelect.selectedIndex];\n            pocketId = pocketOpt.getAttribute('data-value') || '';\n        }\n        if (pocketId && pocketId !== 'no' && pocketId !== '0') {\n            pockets.push({ pocket_id: pocketId, n: pocketN, border_id: 'Avery500c' });\n        }\n    }\n\n    insaincalc.syncUrl({\n        numN: qty,\n        numW: width,\n        numH: height,\n        dpdMaterial: materialIndex,\n        dpdApplication: applicationIndex,\n        dpdColor: colorIndex,\n        ckbSize: customPrintSize ? 0 : '',\n        numPrintW: printW,\n        numPrintH: printH,\n        dpdEdge: edgeIndex,\n        dpdRollWideLaminat: laminatIndex,\n        dpdBackgroudMaterial: bgMaterialIndex,\n        dpdApplicationMaterial: appMaterialIndex,\n        numApplicationW: appW,\n        numApplicationH: appH,\n        numFilm: appColors,\n        numSizeItem: appSizeItem,\n        numDensity: appDensity,\n        dpdFilmDifficulty: appDifficultyIndex,\n        dpdProfile: profileIndex,\n        dpdHanger: hangerIndex,\n        numHangers: numHangers,\n        dpd: foamIndex,\n        numFoamW: foamW,\n        numFoamH: foamH,\n        rdoModeProduction: mode\n    });\n\n    var params = {\n        quantity: Number(qty) || 1,\n        width: width,\n        height: height,\n        material_id: String(materialId),\n        material_mode: 'isMaterial',\n        is_cut_manual: 'KeencutEvolutionE2',\n        mode: mode\n    };\n\n    if (String(applicationId) === 'isUVPrint') {\n        params.is_uv_print = {\n            printer_id: 'PrintUV',\n            resolution: 0,\n            surface: 'plain',\n            color: String(color || '4+0'),\n            double_application: false\n        };\n    } else if (String(applicationId) === 'isECOPrint') {\n        params.is_print = {\n            printer_id: 'Technojet160ECO',\n            double_application: false,\n            is_edge: String(edgeId || 'isCutEdge'),\n            is_lamination: Boolean(laminatId && String(laminatId) !== 'No' && String(laminatId) !== '0'),\n            size: printSize\n        };\n    } else if (String(applicationId) === 'isLatexPrint') {\n        params.is_print = {\n            printer_id: 'HPLatex335',\n            double_application: false,\n            is_edge: String(edgeId || 'isCutEdge'),\n            is_lamination: false,\n            size: printSize\n        };\n    } else if (String(applicationId) === 'isBackgroundFilm' && bgMaterialId && String(bgMaterialId) !== '0') {\n        params.is_background_film = {\n            material_id: String(bgMaterialId),\n            is_edge: String(edgeId || 'isCutEdge'),\n            size: printSize\n        };\n    }\n\n    if (appMaterialId && String(appMaterialId) !== '0') {\n        params.is_film = {\n            material_id: String(appMaterialId),\n            size: [appW > 0 ? appW : width, appH > 0 ? appH : height],\n            size_item: appSizeItem > 0 ? appSizeItem : (appW > 0 ? appW : width),\n            density: appDensityFactor,\n            difficulty: appDifficulty,\n            color: appColors,\n            double_application: false\n        };\n    }\n\n    if (pockets.length) {\n        params.is_pocket = pockets;\n    }\n    if (profileId && profileId !== 'no' && profileId !== '0') {\n        params.is_frame = {\n            profile_id: String(profileId),\n            segments: [[width, 2], [height, 2]]\n        };\n    }\n    if (hangerId && hangerId !== 'no' && hangerId !== '0') {\n        params.is_hanger = {\n            hanger_id: String(hangerId),\n            num_hanger: numHangers > 0 ? numHangers : 0\n        };\n    }\n    if (foamId && foamId !== 'no' && foamId !== '0') {\n        params.is_eva_foam = {\n            eva_foam_id: String(foamId),\n            size: [foamW > 0 ? foamW : 0, foamH > 0 ? foamH : 0]\n        };\n    }\n\n    insaincalc.calcApi('tablets', params).then(function (calcCost) {\n        insaincalc.showResult(calcCost, qty, __form_id__);\n    }).catch(function (err) {\n        insaincalc.showError(err, __form_id__);\n    });\n/* /form */\n} else if (isHashtags) {\n/* form 51 */\n    var qty = numFrom(ezfc_functions.get_value_from(2099));\n    var width = numFrom(ezfc_functions.get_value_from(2100, true));\n    var height = numFrom(ezfc_functions.get_value_from(2101, true));\n    var textRaw = ezfc_functions.get_value_from(2148, true);\n    var text = '';\n    if (Array.isArray(textRaw)) {\n        text = String(textRaw[0] == null ? '' : textRaw[0]);\n    } else if (textRaw != null && typeof textRaw === 'object') {\n        text = String(textRaw[0] == null ? '' : textRaw[0]);\n    } else {\n        text = String(textRaw == null ? '' : textRaw);\n    }\n    var materialId = ezfc_functions.get_value_from(2102, true)[0] || '';\n    var materialIndex = optionIndex(ezfc_functions.get_value_from(2102, true, false, { return_value: 'index' }));\n    var cutId = ezfc_functions.get_value_from(2106, true)[0] || '';\n    var cutIndex = optionIndex(ezfc_functions.get_value_from(2106, true, false, { return_value: 'index' }));\n    var applicationId = ezfc_functions.get_value_from(2109, true)[0] || '';\n    var applicationIndex = optionIndex(ezfc_functions.get_value_from(2109, true, false, { return_value: 'index' }));\n    var color = ezfc_functions.get_value_from(2111, true)[0] || '4+0';\n    var colorIndex = optionIndex(ezfc_functions.get_value_from(2111, true, false, { return_value: 'index' }));\n    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.\n    // У формы 51 в радио только 1 и 2.\n    var modeRaw = ezfc_functions.get_value_from(2143, true)[0];\n    var modeNum = Number(modeRaw);\n    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;\n\n    insaincalc.syncUrl({\n        numN: qty,\n        numW: width,\n        numH: height,\n        inpText: text,\n        dpdMaterial: materialIndex,\n        dpdCut: cutIndex,\n        dpdApplication: applicationIndex,\n        dpdColor: colorIndex,\n        rdoModeProduction: mode\n    });\n\n    var params = {\n        quantity: Number(qty) || 1,\n        width: width,\n        height: height,\n        material_id: String(materialId),\n        material_mode: 'isMaterial',\n        mode: mode\n    };\n\n    if (String(cutId) === 'isCutLaser' || String(cutId) === 'isCutMilling') {\n        var sizeItem = Math.min(width, height);\n        var textLen = text.length;\n        var lenCut = textLen > 0 ? (height + width / textLen) * 2 * textLen * 1.3 : 0;\n        var cutParams = {\n            size_item: sizeItem,\n            density: 0,\n            difficulty: 1,\n            len_cut: lenCut\n        };\n        if (String(cutId) === 'isCutLaser') {\n            params.is_cut_laser = cutParams;\n        } else {\n            params.is_cut_milling = cutParams;\n        }\n    }\n\n    if (String(applicationId) === 'isUVPrint') {\n        params.is_uv_print = {\n            printer_id: 'PrintUV',\n            resolution: 1,\n            surface: 'plain',\n            color: String(color || '4+0'),\n            double_application: false\n        };\n    }\n\n    insaincalc.calcApi('tablets', params).then(function (calcCost) {\n        insaincalc.showResult(calcCost, qty, __form_id__);\n    }).catch(function (err) {\n        insaincalc.showError(err, __form_id__);\n    });\n/* /form */\n} else if (isShields) {\n/* form 68 */\n    var qty = {{numN}};\n    var width = numFrom(ezfc_functions.get_value_from(4723, true));\n    var height = numFrom(ezfc_functions.get_value_from(4724, true));\n    var materialId = ezfc_functions.get_value_from(4725, true)[0] || '';\n    var materialIndex = optionIndex(ezfc_functions.get_value_from(4725, true, false, { return_value: 'index' }));\n    var cutId = ezfc_functions.get_value_from(4727, true)[0] || '';\n    var cutIndex = optionIndex(ezfc_functions.get_value_from(4727, true, false, { return_value: 'index' }));\n    var applicationId = ezfc_functions.get_value_from(4728, true)[0] || '';\n    var applicationIndex = optionIndex(ezfc_functions.get_value_from(4728, true, false, { return_value: 'index' }));\n    var hasAdhesiveLayer = ezfc_functions.get_value_from(4730, false) == 1;\n    // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.\n    // У формы 68 в радио только 1 («стандарт») и 2 («быстрее»).\n    var modeRaw = ezfc_functions.get_value_from(4745, true)[0];\n    var modeNum = Number(modeRaw);\n    var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;\n\n    insaincalc.syncUrl({\n        numN: qty,\n        numW: width,\n        numH: height,\n        dpdMaterial: materialIndex,\n        dpdCut: cutIndex,\n        dpdApplication: applicationIndex,\n        chkAdhesiveLayer: hasAdhesiveLayer ? 0 : '',\n        rdoModeProduction: mode\n    });\n\n    var params = {\n        quantity: Number(qty) || 1,\n        width: width,\n        height: height,\n        material_id: String(materialId),\n        material_mode: 'isMaterial',\n        mode: mode\n    };\n\n    if (String(cutId) === 'isCutManualMetal') {\n        params.is_cut_manual_metal = 'AccusheadPro12';\n    } else if (String(cutId) === 'isCutLaser') {\n        var sizeItem = Math.min(width, height);\n        params.is_cut_laser = {\n            size_item: sizeItem,\n            density: 0,\n            difficulty: 1,\n            len_cut: 0\n        };\n        // isGrave в calcTablets читается только из calcLaser, то есть при раскрое лазером.\n        if (String(applicationId) === 'isGrave') {\n            params.is_grave = 2;\n            params.is_grave_fill = [width, height];\n        }\n    }\n\n    if (String(applicationId) === 'isUVPrint') {\n        // Боевой cjsCalc пишет surface isPlain; API сводит isPlain и plain к одному значению.\n        params.is_uv_print = {\n            printer_id: 'RimalSuvUV',\n            resolution: 2,\n            surface: 'plain',\n            color: '4+1'\n        };\n    } else if (String(applicationId) === 'isSublimation') {\n        params.is_sublimation = true;\n    }\n\n    insaincalc.calcApi('tablets', params).then(function (calcCost) {\n        insaincalc.showResult(calcCost, qty, __form_id__);\n    }).catch(function (err) {\n        insaincalc.showError(err, __form_id__);\n    });\n/* /form */\n} else {\n/* form 36 */\nvar qty = {{numN}};\nvar width = numFrom(ezfc_functions.get_value_from(1337, true));\nvar height = numFrom(ezfc_functions.get_value_from(1373, true));\nvar materialId = ezfc_functions.get_value_from(1339, true)[0] || '';\nvar materialIndex = optionIndex(ezfc_functions.get_value_from(1339, true, false, { return_value: 'index' }));\nvar materialMode = ezfc_functions.get_value_from(1340, true)[0] || 'isMaterial';\nvar materialModeIndex = optionIndex(ezfc_functions.get_value_from(1340, true, false, { return_value: 'index' }));\nvar typeCutIndex = optionIndex(ezfc_functions.get_value_from(1375, true, false, { return_value: 'index' }));\nvar cutId = ezfc_functions.get_value_from(1371, true)[0] || '';\nvar cutIndex = optionIndex(ezfc_functions.get_value_from(1371, true, false, { return_value: 'index' }));\nvar difficultyRaw = ezfc_functions.get_value_from(1342, true)[0];\nvar difficultyIndex = optionIndex(ezfc_functions.get_value_from(1342, true, false, { return_value: 'index' }));\nvar lenCut = numFrom(ezfc_functions.get_value_from(1468, false));\nvar applicationId = ezfc_functions.get_value_from(1368, true)[0] || '';\nvar applicationIndex = optionIndex(ezfc_functions.get_value_from(1368, true, false, { return_value: 'index' }));\nvar isDoubleApplication = ezfc_functions.get_value_from(3313, false) == 1;\nvar color = ezfc_functions.get_value_from(1378, true)[0] || '4+0';\nvar colorIndex = optionIndex(ezfc_functions.get_value_from(1378, true, false, { return_value: 'index' }));\nvar resolutionRaw = ezfc_functions.get_value_from(2770, true)[0];\nvar resolutionIndex = optionIndex(ezfc_functions.get_value_from(2770, true, false, { return_value: 'index' }));\nvar laminatId = ezfc_functions.get_value_from(1429, true)[0] || 'No';\nvar laminatIndex = optionIndex(ezfc_functions.get_value_from(1429, true, false, { return_value: 'index' }));\nvar edgeId = ezfc_functions.get_value_from(1477, true)[0] || 'isCutEdge';\nvar edgeIndex = optionIndex(ezfc_functions.get_value_from(1477, true, false, { return_value: 'index' }));\nvar appMaterialId = ezfc_functions.get_value_from(1484, true)[0] || '';\nvar appMaterialIndex = optionIndex(ezfc_functions.get_value_from(1484, true, false, { return_value: 'index' }));\nvar appW = numFrom(ezfc_functions.get_value_from(1419, true));\nvar appH = numFrom(ezfc_functions.get_value_from(1420, true));\nvar appColors = numFrom(ezfc_functions.get_value_from(1430, false)) || 1;\nvar appSizeItem = numFrom(ezfc_functions.get_value_from(1424, false));\nvar appDensityRaw = ezfc_functions.get_value_from(1425, true, true);\nvar appDensity = Number(String(appDensityRaw == null ? '' : appDensityRaw).replace('%', '').replace(',', '.'));\nif (isNaN(appDensity)) appDensity = 0;\nvar appDensityFactor = numFrom(ezfc_functions.get_value_from(1425));\nvar appDifficultyRaw = ezfc_functions.get_value_from(1423, true)[0];\nvar appDifficultyNum = Number(appDifficultyRaw);\nvar appDifficulty = (appDifficultyRaw === '' || appDifficultyRaw == null || isNaN(appDifficultyNum)) ? 1 : appDifficultyNum;\nvar appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(1423, true, false, { return_value: 'index' }));\nvar bgMaterialId = ezfc_functions.get_value_from(1427, true)[0] || '';\nvar bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(1427, true, false, { return_value: 'index' }));\nvar bgEdgeId = ezfc_functions.get_value_from(1483, true)[0] || 'isCutEdge';\nvar bgEdgeIndex = optionIndex(ezfc_functions.get_value_from(1483, true, false, { return_value: 'index' }));\nvar hasShaft = ezfc_functions.get_value_from(1533, true) == 'true';\nvar shaftLen = numFrom(ezfc_functions.get_value_from(1534, true)) || 1;\nvar hasAdhesiveLayer = ezfc_functions.get_value_from(2718, false) == 1;\n// 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.\nvar modeRaw = ezfc_functions.get_value_from(2003, true)[0];\nvar modeNum = Number(modeRaw);\nvar mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;\n\ninsaincalc.syncUrl({\n    numN: qty,\n    numW: width,\n    numH: height,\n    dpdMaterial: materialIndex,\n    rdoMaterial: materialModeIndex,\n    dpdTypeCut: typeCutIndex,\n    dpdCut: cutIndex,\n    dpdDifficulty: difficultyIndex,\n    numLenCut: lenCut,\n    dpdApplication: applicationIndex,\n    ckbDoubleApplication: isDoubleApplication ? 0 : '',\n    dpdColor: colorIndex,\n    dpdResolution: resolutionIndex,\n    dpdRollWideLaminat: laminatIndex,\n    dpdEdge: edgeIndex,\n    dpdApplicationMaterial: appMaterialIndex,\n    numApplicationW: appW,\n    numApplicationH: appH,\n    numFilm: appColors,\n    numSizeItem: appSizeItem,\n    numDensity: appDensity,\n    dpdFilmDifficulty: appDifficultyIndex,\n    dpdBackgroudMaterial: bgMaterialIndex,\n    dpdBackroundEdge: bgEdgeIndex,\n    ckbShaft: hasShaft ? 0 : '',\n    numLengthShaft: shaftLen,\n    chkAdhesiveLayer: hasAdhesiveLayer ? 0 : '',\n    rdoModeProduction: mode\n});\n\nvar params = {\n    quantity: Number(qty) || 1,\n    width: width,\n    height: height,\n    material_id: String(materialId),\n    material_mode: String(materialMode),\n    mode: mode\n};\n\nif (String(cutId) === 'isCutManual') {\n    params.is_cut_manual = 'KeencutEvolutionE2';\n} else if (String(cutId) === 'isCutManualMetal') {\n    params.is_cut_manual_metal = 'AccusheadPro12';\n} else if (String(cutId) === 'isCutLaser') {\n    var sizeItem = Math.min(width, height);\n    var difficultyNum = Number(difficultyRaw);\n    if (String(difficultyRaw) === 'isLenCut') {\n        params.is_cut_laser = {\n            size_item: sizeItem,\n            density: 0,\n            difficulty: 1,\n            len_cut: lenCut\n        };\n    } else {\n        params.is_cut_laser = {\n            size_item: sizeItem,\n            density: 0,\n            difficulty: isNaN(difficultyNum) ? 1 : difficultyNum,\n            len_cut: 0\n        };\n    }\n}\n\nif (String(applicationId) === 'isUVPrint') {\n    var resNum = Number(resolutionRaw);\n    params.is_uv_print = {\n        printer_id: 'PrintUV',\n        resolution: isNaN(resNum) ? 1 : resNum,\n        surface: 'plain',\n        color: String(color || '4+0'),\n        double_application: isDoubleApplication\n    };\n} else if (String(applicationId) === 'isECOPrint') {\n    params.is_print = {\n        printer_id: 'Technojet160ECO',\n        double_application: isDoubleApplication,\n        is_edge: String(edgeId || 'isCutEdge'),\n        is_lamination: Boolean(laminatId && String(laminatId) !== 'No')\n    };\n} else if (String(applicationId) === 'isLatexPrint') {\n    params.is_print = {\n        printer_id: 'HPLatex335',\n        double_application: isDoubleApplication,\n        is_edge: String(edgeId || 'isCutEdge'),\n        is_lamination: false\n    };\n} else if (String(applicationId) === 'isFilm') {\n    params.is_film = {\n        material_id: String(appMaterialId || ''),\n        size: [appW > 0 ? appW : width, appH > 0 ? appH : height],\n        size_item: appSizeItem > 0 ? appSizeItem : (appW > 0 ? appW : width),\n        density: appDensityFactor,\n        difficulty: appDifficulty,\n        color: appColors,\n        double_application: isDoubleApplication\n    };\n} else if (String(applicationId) === 'isSublimation') {\n    params.is_sublimation = true;\n}\n\nif (bgMaterialId && String(bgMaterialId) !== '0') {\n    params.is_background_film = {\n        material_id: String(bgMaterialId),\n        is_edge: String(bgEdgeId || 'isCutEdge'),\n        double_application: isDoubleApplication\n    };\n}\n\ninsaincalc.calcApi('tablets', params).then(function (calcCost) {\n    insaincalc.showResult(calcCost, qty, __form_id__);\n}).catch(function (err) {\n    insaincalc.showError(err, __form_id__);\n});\n/* /form */\n}\n",
+        "custom_calculation_function_name": "",
+        "custom_calculation_function_safe": "1",
+        "custom_calculation_function_external": "",
+        "custom_calculation_init_add": "1",
+        "custom_calculation_init_js": "",
+        "custom_calculation_function_read_file": "1",
+        "custom_calculation_function_filename": "{{abspath}}wp-content/plugins/insain-calc-bridge/forms/tablets.js",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "0",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "columns": "6",
+        "group_id": 4721,
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4731,
+      "e_id": 14,
+      "position": 18,
+      "data": {
+        "name": "fluAtrwork",
+        "label": "Файлы для печати",
+        "required": "0",
+        "verify_value": "1",
+        "multiple": "1",
+        "file_upload_auto": "1",
+        "placeholder": "",
+        "class": "",
+        "wrapper_class": "",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4721
+      }
+    },
+    {
+      "id": 4730,
+      "e_id": 6,
+      "position": 19,
+      "data": {
+        "name": "chkAdhesiveLayer",
+        "label": "",
+        "required": "0",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "min_selectable": "0",
+        "max_selectable": "0",
+        "options": [
+          {
+            "id": "1",
+            "value": "1",
+            "text": "Клеевой слой",
+            "image": "",
+            "icon": ""
+          }
+        ],
+        "options_columns": "0",
+        "options_source": {
+          "source": "options",
+          "value": ""
+        },
+        "options_text_only": "0",
+        "option_add_text_icon": "0",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "0",
+        "precision": "2",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "raw",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "max_width": "",
+        "max_height": "",
+        "image_auto_width": "0",
+        "inline": "0",
+        "flexbox": "0",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "chkAdhesiveLayer",
+        "GET_check_option_value": "index",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4729,
+        "preselect": "",
+        "__options_columns_custom": "",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4729,
+      "e_id": 25,
+      "position": 20,
+      "data": {
+        "name": "grpOptions",
+        "collapsible": "1",
+        "expanded": "1",
+        "title": "Дополнительные опции",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "grp-options",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "6",
+        "group_id": 4721
+      }
+    },
+    {
+      "id": 4728,
+      "e_id": 4,
+      "position": 21,
+      "data": {
+        "name": "dpdApplication",
+        "label": "Способ нанесения",
+        "required": "0",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "options": [
+          {
+            "id": "0",
+            "value": "noApplication",
+            "text": "без нанесения"
+          },
+          {
+            "id": "1",
+            "value": "isUVPrint",
+            "text": "УФ-печать"
+          },
+          {
+            "id": "2",
+            "value": "isGrave",
+            "text": "Гравировка"
+          },
+          {
+            "id": "3",
+            "value": "isSublimation",
+            "text": "Сублимационная печать"
+          }
+        ],
+        "options_source": {
+          "source": "options",
+          "value": ""
+        },
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "0",
+        "precision": "2",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "raw",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "show_in_email": "1",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "dpdApplication",
+        "GET_check_option_value": "index",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4721,
+        "preselect": "3",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4727,
+      "e_id": 4,
+      "position": 22,
+      "data": {
+        "name": "dpdCut",
+        "label": "Способ раскроя",
+        "required": "1",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "options": [
+          {
+            "id": "1",
+            "value": "isCutLaser",
+            "text": "раскрой на лазере"
+          },
+          {
+            "id": "2",
+            "value": "isCutManualMetal",
+            "text": "раскрой на гильотине по металлу"
+          }
+        ],
+        "options_source": {
+          "source": "options",
+          "value": ""
+        },
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "0",
+        "precision": "2",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "raw",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "show_in_email": "1",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "dpdCut",
+        "GET_check_option_value": "index",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4721,
+        "preselect": "-1",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4726,
+      "e_id": 34,
+      "position": 23,
+      "data": {
+        "name": "mtxCut",
+        "label": "",
+        "matrix_action": "select_option",
+        "matrix": {
+          "target_elements": [
+            4727
+          ],
+          "conditions": [
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "0"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "1"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "2"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "3"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "4"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "5"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "6"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "7"
+              ]
+            },
+            {
+              "elements": [
+                4725
+              ],
+              "operators": [
+                "selected_id"
+              ],
+              "values": [
+                "8"
+              ]
+            }
+          ],
+          "target_values": [
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "2"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ],
+            [
+              "1"
+            ]
+          ]
+        },
+        "hidden": "1",
+        "columns": "6",
+        "group_id": 4721
+      }
+    },
+    {
+      "id": 4725,
+      "e_id": 4,
+      "position": 24,
+      "data": {
+        "name": "dpdMaterial",
+        "label": "Материал",
+        "required": "0",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "1",
+        "is_number": "1",
+        "options": [
+          {
+            "id": "0",
+            "value": "",
+            "text": "не задан материал"
+          },
+          {
+            "id": "1",
+            "value": "AcrylWhite3",
+            "text": "Акрил молочный Plexiglas XT 3мм"
+          },
+          {
+            "id": "2",
+            "value": "AcrylColor3",
+            "text": "Акрил цветной Plexiglas XT 3мм"
+          },
+          {
+            "id": "3",
+            "value": "Plywood3",
+            "text": " Фанера сорт 2/2 3мм"
+          },
+          {
+            "id": "4",
+            "value": "AluminiumSU055",
+            "text": "Алюминий для сублимации 305х600х0"
+          },
+          {
+            "id": "5",
+            "value": "ZENOMARKLASER",
+            "text": " Двухслойный пластик для гравирования ZENOMARK LASER 1200 x 600 x 1.5 мм."
+          },
+          {
+            "id": "6",
+            "value": "SHENGWEI",
+            "text": " Двухслойный пластик для гравирования SHENGWEI 1200 x 600 x 1.5 мм."
+          },
+          {
+            "id": "7",
+            "value": "ROWMARKLASERMAX",
+            "text": " Двухслойный пластик для гравирования ROWMARK LASERMAX акрил 2 слоя"
+          },
+          {
+            "id": "8",
+            "value": "ROWMARKLASERMAX3",
+            "text": " Двухслойный пластик для гравирования ROWMARK LASERMAX акрил 2 слоя"
+          }
+        ],
+        "options_source": {
+          "source": "options",
+          "value": "http://vm-57d1b2fc.na4u.ru/calc/js/paper_test.json"
+        },
+        "calculate": [
+          {
+            "prio": "",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "1",
+        "precision": "2",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "hide_option",
+            "target": 4728,
+            "compare_value_first": "0",
+            "operator": "not_selected_id",
+            "value": "4",
+            "target_value": "3",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "show_in_email": "1",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "dpdMaterial",
+        "GET_check_option_value": "index",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": 4721,
+        "preselect": "4",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4724,
+      "e_id": 7,
+      "position": 25,
+      "data": {
+        "name": "numH",
+        "label": "Высота, мм",
+        "required": "1",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "0",
+        "is_number": "0",
+        "factor": "",
+        "value": "50",
+        "value_attribute": "",
+        "value_external": "",
+        "value_external_listen": "1",
+        "value_http": "",
+        "value_http_json": "",
+        "min": "10",
+        "max": "",
+        "slider": "0",
+        "slider_values": "",
+        "steps_slider": "1",
+        "slider_vertical": "0",
+        "spinner": "0",
+        "steps_spinner": "1",
+        "pips": "0",
+        "steps_pips": "1",
+        "pips_float": "0",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "0",
+        "text_before": "",
+        "text_after": "",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "read_only": "0",
+        "placeholder": "",
+        "icon": "",
+        "max_length": "",
+        "min_length": "",
+        "show_in_email": "5",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "image": "",
+        "alt": "",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "numH",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "autocomplete": "1",
+        "columns": "3",
+        "group_id": 4721,
+        "autocomplete_custom_value": "",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4723,
+      "e_id": 7,
+      "position": 26,
+      "data": {
+        "name": "numW",
+        "label": "Ширина, мм",
+        "required": "1",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "0",
+        "is_currency": "0",
+        "is_number": "0",
+        "factor": "",
+        "value": "50",
+        "value_attribute": "",
+        "value_external": "",
+        "value_external_listen": "1",
+        "value_http": "",
+        "value_http_json": "",
+        "min": "10",
+        "max": "",
+        "slider": "0",
+        "slider_values": "",
+        "steps_slider": "1",
+        "slider_vertical": "0",
+        "spinner": "0",
+        "steps_spinner": "1",
+        "pips": "0",
+        "steps_pips": "1",
+        "pips_float": "0",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "0",
+        "text_before": "",
+        "text_after": "",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "target": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "read_only": "0",
+        "placeholder": "",
+        "icon": "",
+        "max_length": "",
+        "min_length": "",
+        "show_in_email": "5",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "image": "",
+        "alt": "",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "numW",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "autocomplete": "1",
+        "columns": "3",
+        "group_id": 4721,
+        "autocomplete_custom_value": "",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4722,
+      "e_id": 7,
+      "position": 27,
+      "data": {
+        "name": "numN",
+        "label": "Тираж",
+        "required": "1",
+        "verify_value": "1",
+        "calculate_enabled": "1",
+        "add_to_price": "1",
+        "is_currency": "0",
+        "is_number": "1",
+        "factor": "",
+        "value": "100",
+        "value_attribute": "",
+        "value_external": "",
+        "value_external_listen": "1",
+        "value_http": "",
+        "value_http_json": "",
+        "min": "1",
+        "max": "10000000",
+        "slider": "0",
+        "slider_values": "",
+        "steps_slider": "1",
+        "slider_vertical": "0",
+        "spinner": "0",
+        "steps_spinner": "1",
+        "pips": "0",
+        "steps_pips": "1",
+        "pips_float": "0",
+        "calculate": [
+          {
+            "prio": "0",
+            "operator": "0",
+            "target": "0",
+            "use_calculated_target_value": "0",
+            "value": "",
+            "data": ""
+          }
+        ],
+        "calculate_routine": [
+          {
+            "index": "0",
+            "name": "",
+            "calculation_rows": [
+              {
+                "prio": "0",
+                "operator": "0",
+                "target": "0",
+                "use_calculated_target_value": "0",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "overwrite_price": "0",
+        "calculate_when_hidden": "1",
+        "price_format": "",
+        "precision": "2",
+        "text_only": "0",
+        "text_before": "",
+        "text_after": "",
+        "calculate_before": "0",
+        "conditional": [
+          {
+            "action": "0",
+            "compare_value_first": "0",
+            "operator": "0",
+            "value": "",
+            "target_value": "",
+            "redirect": "",
+            "option_index_value": ""
+          }
+        ],
+        "discount_value_type": "calculated",
+        "discount_value_apply": "calculated",
+        "discount": [
+          {
+            "range_min": "",
+            "range_max": "",
+            "operator": "0",
+            "discount_value": ""
+          }
+        ],
+        "discount_show_table": "0",
+        "discount_show_table_indicator": "1",
+        "custom_regex": "",
+        "custom_error_message": "",
+        "custom_regex_check_first": "0",
+        "custom_filter": "",
+        "read_only": "0",
+        "placeholder": "",
+        "icon": "",
+        "max_length": "",
+        "min_length": "",
+        "show_in_email": "1",
+        "show_in_email_label": "label",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "blank",
+        "show_in_live_summary": "1",
+        "image": "",
+        "alt": "",
+        "description": "",
+        "description_below_label": "",
+        "description_below_input": "",
+        "class": "",
+        "wrapper_class": "",
+        "style": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "GET": "numN",
+        "hidden": "0",
+        "keep_value_after_reset": "0",
+        "autocomplete": "1",
+        "columns": "6",
+        "group_id": 4721,
+        "autocomplete_custom_value": "",
+        "show_in_email_label_custom": ""
+      }
+    },
+    {
+      "id": 4721,
+      "e_id": 25,
+      "position": 28,
+      "data": {
+        "name": "grpParam",
+        "collapsible": "0",
+        "expanded": "0",
+        "title": "Параметры",
+        "group_center": "0",
+        "group_flexbox": "0",
+        "group_flexbox_align_items": "center",
+        "group_flexbox_columns": "",
+        "wrapper_class": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "0",
+        "columns": "3",
+        "group_id": "0",
+        "e_id": "25"
+      }
+    },
+    {
+      "id": 4720,
+      "e_id": 12,
+      "position": 29,
+      "data": {
+        "name": "Загрузчик калькулятора",
+        "label": "",
+        "do_shortcode": "1",
+        "html": "<script type=\"text/javascript\" src =\"/icalc/calc/icdc_ls.js\"> </script>\r\n<script type=\"text/javascript\" defer>\r\n    insaincalc.loadData(&#39;/icalc/material/hardsheet.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/material/sheet.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/material/roll.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/material/laminat.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/material/misc.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/material/mug.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/milling.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/tools.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/cutter.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/printer.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/plotter.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/laminator.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/laser.json&#39;);\r\n    insaincalc.loadData(&#39;/icalc/equipment/heatpress.json&#39;);\r\n</script>\r\n\r\n<script type=\"text/javascript\" src =\"/icalc/calc/common.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcLayout.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcMilling.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcLaser.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcUVPrint.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcTablets.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcCutRoller.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcCutPlotter.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcCutGuillotine.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcSticker.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcProcessTools.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcPrintRoll.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcPrintSheet.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcPrintWide.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcLamination.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcHeatPress.js\"> </script>\r\n<script type=\"text/javascript\" src =\"/icalc/calc/calcPrintInkJet.js\"> </script>",
+        "add_linebreaks": "1",
+        "show_in_email": "0",
+        "show_in_email_label": "name",
+        "show_in_email_cond": [
+          "0"
+        ],
+        "show_in_email_operator": [
+          "0"
+        ],
+        "show_in_email_value": [
+          ""
+        ],
+        "email_text_column_1": "submission_value",
+        "email_text_column_2": "calculated_value",
+        "show_in_live_summary": "1",
+        "replace_placeholders": "1",
+        "replace_placeholders_show_zero": "1",
+        "wrapper_class": "",
+        "wrapper_style": "",
+        "element_style": "default",
+        "hidden": "1",
+        "keep_value_after_reset": "0",
+        "columns": "6",
+        "group_id": "0",
+        "e_id": "12",
+        "show_in_email_label_custom": ""
+      }
+    }
+  ],
+  "options": [
+    {
+      "o_id": 1,
+      "value": ""
+    },
+    {
+      "o_id": 2,
+      "value": ""
+    },
+    {
+      "o_id": 3,
+      "value": ""
+    },
+    {
+      "o_id": 4,
+      "value": "0"
+    },
+    {
+      "o_id": 5,
+      "value": "руб."
+    },
+    {
+      "o_id": 6,
+      "value": "Цена"
+    },
+    {
+      "o_id": 7,
+      "value": "0"
+    },
+    {
+      "o_id": 8,
+      "value": "1"
+    },
+    {
+      "o_id": 9,
+      "value": "0"
+    },
+    {
+      "o_id": 10,
+      "value": ""
+    },
+    {
+      "o_id": 11,
+      "value": ""
+    },
+    {
+      "o_id": 12,
+      "value": ""
+    },
+    {
+      "o_id": 13,
+      "value": ""
+    },
+    {
+      "o_id": 14,
+      "value": ""
+    },
+    {
+      "o_id": 15,
+      "value": "Отправить"
+    },
+    {
+      "o_id": 16,
+      "value": "Добавить в заказ"
+    },
+    {
+      "o_id": 17,
+      "value": ""
+    },
+    {
+      "o_id": 18,
+      "value": "0"
+    },
+    {
+      "o_id": 19,
+      "value": "icy-green"
+    },
+    {
+      "o_id": 20,
+      "value": "1"
+    },
+    {
+      "o_id": 21,
+      "value": ""
+    },
+    {
+      "o_id": 22,
+      "value": "0"
+    },
+    {
+      "o_id": 23,
+      "value": ""
+    },
+    {
+      "o_id": 24,
+      "value": ""
+    },
+    {
+      "o_id": 25,
+      "value": ""
+    },
+    {
+      "o_id": 26,
+      "value": ""
+    },
+    {
+      "o_id": 27,
+      "value": ""
+    },
+    {
+      "o_id": 28,
+      "value": ""
+    },
+    {
+      "o_id": 29,
+      "value": ""
+    },
+    {
+      "o_id": 30,
+      "value": "0"
+    },
+    {
+      "o_id": 31,
+      "value": ""
+    },
+    {
+      "o_id": 32,
+      "value": "0"
+    },
+    {
+      "o_id": 33,
+      "value": ""
+    },
+    {
+      "o_id": 34,
+      "value": ""
+    },
+    {
+      "o_id": 35,
+      "value": "2195358"
+    },
+    {
+      "o_id": 36,
+      "value": "0"
+    },
+    {
+      "o_id": 37,
+      "value": "0"
+    },
+    {
+      "o_id": 38,
+      "value": "0"
+    },
+    {
+      "o_id": 39,
+      "value": "Отправить"
+    },
+    {
+      "o_id": 40,
+      "value": ""
+    },
+    {
+      "o_id": 41,
+      "value": "0"
+    },
+    {
+      "o_id": 42,
+      "value": ""
+    },
+    {
+      "o_id": 43,
+      "value": ""
+    },
+    {
+      "o_id": 44,
+      "value": ""
+    },
+    {
+      "o_id": 45,
+      "value": ""
+    },
+    {
+      "o_id": 46,
+      "value": ""
+    },
+    {
+      "o_id": 47,
+      "value": ""
+    },
+    {
+      "o_id": 48,
+      "value": "0"
+    },
+    {
+      "o_id": 49,
+      "value": ""
+    },
+    {
+      "o_id": 50,
+      "value": "0"
+    },
+    {
+      "o_id": 51,
+      "value": "body .ezfc-wrapper  .ezfc-form {background-repeat:no-repeat;overflow-x:initial;overflow-y:initial;}body .ezfc-wrapper  .ezfc-element-input,body .ezfc-wrapper  .ezfc-element-numbers,body .ezfc-wrapper  .ezfc-element-textarea,body .ezfc-wrapper  .ezfc-element-select {}body .ezfc-wrapper  .ezfc-element-submit {}body .ezfc-wrapper  .ezfc-step-button-wrapper {text-align:center;}body .ezfc-wrapper  .ezfc-step-button {}body .ezfc-wrapper  .ezfc-summary-table .ezfc-summary-table-total {background-color:#d8d8d8;}body .ezfc-wrapper  .ezfc-element {}body .ezfc-wrapper  .ezfc-form * {direction:ltr;unicode-bidi:bidi-override;}"
+    },
+    {
+      "o_id": 52,
+      "value": ""
+    },
+    {
+      "o_id": 53,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 54,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 55,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 56,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 57,
+      "value": "a:4:{s:5:\"color\";s:0:\"\";s:5:\"width\";s:0:\"\";s:5:\"style\";s:4:\"none\";s:6:\"radius\";s:0:\"\";}"
+    },
+    {
+      "o_id": 58,
+      "value": ""
+    },
+    {
+      "o_id": 59,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 60,
+      "value": ""
+    },
+    {
+      "o_id": 61,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 62,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 63,
+      "value": "a:4:{s:5:\"color\";s:0:\"\";s:5:\"width\";s:0:\"\";s:5:\"style\";s:4:\"none\";s:6:\"radius\";s:0:\"\";}"
+    },
+    {
+      "o_id": 64,
+      "value": ""
+    },
+    {
+      "o_id": 65,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 66,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 67,
+      "value": "a:4:{s:5:\"color\";s:0:\"\";s:5:\"width\";s:0:\"\";s:5:\"style\";s:4:\"none\";s:6:\"radius\";s:0:\"\";}"
+    },
+    {
+      "o_id": 68,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 69,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 70,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 71,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 72,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 73,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 74,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 75,
+      "value": "0"
+    },
+    {
+      "o_id": 76,
+      "value": "a:2:{s:7:\"enabled\";s:1:\"0\";s:4:\"text\";s:0:\"\";}"
+    },
+    {
+      "o_id": 77,
+      "value": ""
+    },
+    {
+      "o_id": 78,
+      "value": ""
+    },
+    {
+      "o_id": 79,
+      "value": "1"
+    },
+    {
+      "o_id": 80,
+      "value": ""
+    },
+    {
+      "o_id": 81,
+      "value": "Проверить заказ"
+    },
+    {
+      "o_id": 82,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 83,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 84,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 85,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 86,
+      "value": "a:1:{s:5:\"color\";s:7:\"#d8d8d8\";}"
+    },
+    {
+      "o_id": 87,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 88,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 89,
+      "value": "0"
+    },
+    {
+      "o_id": 90,
+      "value": ""
+    },
+    {
+      "o_id": 91,
+      "value": ""
+    },
+    {
+      "o_id": 92,
+      "value": "Total"
+    },
+    {
+      "o_id": 93,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 94,
+      "value": "1"
+    },
+    {
+      "o_id": 95,
+      "value": "0"
+    },
+    {
+      "o_id": 96,
+      "value": "0"
+    },
+    {
+      "o_id": 97,
+      "value": "0"
+    },
+    {
+      "o_id": 98,
+      "value": "0"
+    },
+    {
+      "o_id": 99,
+      "value": "0"
+    },
+    {
+      "o_id": 100,
+      "value": "0"
+    },
+    {
+      "o_id": 101,
+      "value": ""
+    },
+    {
+      "o_id": 102,
+      "value": "0"
+    },
+    {
+      "o_id": 103,
+      "value": "0"
+    },
+    {
+      "o_id": 104,
+      "value": "0"
+    },
+    {
+      "o_id": 105,
+      "value": "0"
+    },
+    {
+      "o_id": 106,
+      "value": ""
+    },
+    {
+      "o_id": 107,
+      "value": ""
+    },
+    {
+      "o_id": 108,
+      "value": "no-repeat"
+    },
+    {
+      "o_id": 109,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 110,
+      "value": "initial"
+    },
+    {
+      "o_id": 111,
+      "value": "initial"
+    },
+    {
+      "o_id": 112,
+      "value": "0"
+    },
+    {
+      "o_id": 113,
+      "value": "0"
+    },
+    {
+      "o_id": 114,
+      "value": "0"
+    },
+    {
+      "o_id": 115,
+      "value": ""
+    },
+    {
+      "o_id": 116,
+      "value": "0"
+    },
+    {
+      "o_id": 117,
+      "value": "result_default"
+    },
+    {
+      "o_id": 118,
+      "value": "0"
+    },
+    {
+      "o_id": 119,
+      "value": ""
+    },
+    {
+      "o_id": 120,
+      "value": ""
+    },
+    {
+      "o_id": 121,
+      "value": "form"
+    },
+    {
+      "o_id": 122,
+      "value": ""
+    },
+    {
+      "o_id": 123,
+      "value": ""
+    },
+    {
+      "o_id": 124,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 125,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 126,
+      "value": "0"
+    },
+    {
+      "o_id": 127,
+      "value": "0"
+    },
+    {
+      "o_id": 128,
+      "value": ""
+    },
+    {
+      "o_id": 129,
+      "value": ""
+    },
+    {
+      "o_id": 130,
+      "value": ""
+    },
+    {
+      "o_id": 131,
+      "value": ""
+    },
+    {
+      "o_id": 132,
+      "value": ""
+    },
+    {
+      "o_id": 133,
+      "value": ""
+    },
+    {
+      "o_id": 134,
+      "value": ""
+    },
+    {
+      "o_id": 135,
+      "value": ""
+    },
+    {
+      "o_id": 136,
+      "value": ""
+    },
+    {
+      "o_id": 137,
+      "value": ""
+    },
+    {
+      "o_id": 138,
+      "value": ""
+    },
+    {
+      "o_id": 139,
+      "value": ""
+    },
+    {
+      "o_id": 140,
+      "value": "0"
+    },
+    {
+      "o_id": 141,
+      "value": ""
+    },
+    {
+      "o_id": 142,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 143,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 144,
+      "value": "ltr"
+    },
+    {
+      "o_id": 145,
+      "value": "1336"
+    },
+    {
+      "o_id": 155,
+      "value": ""
+    },
+    {
+      "o_id": 156,
+      "value": "0"
+    },
+    {
+      "o_id": 158,
+      "value": ""
+    },
+    {
+      "o_id": 159,
+      "value": ""
+    },
+    {
+      "o_id": 160,
+      "value": "0"
+    },
+    {
+      "o_id": 161,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 162,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 175,
+      "value": ""
+    },
+    {
+      "o_id": 176,
+      "value": ""
+    },
+    {
+      "o_id": 177,
+      "value": ""
+    },
+    {
+      "o_id": 178,
+      "value": ""
+    },
+    {
+      "o_id": 179,
+      "value": "default"
+    },
+    {
+      "o_id": 180,
+      "value": "0"
+    },
+    {
+      "o_id": 181,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 182,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 183,
+      "value": "a:1:{s:5:\"color\";s:0:\"\";}"
+    },
+    {
+      "o_id": 184,
+      "value": "a:2:{s:5:\"value\";s:0:\"\";s:4:\"unit\";s:2:\"px\";}"
+    },
+    {
+      "o_id": 185,
+      "value": "0"
+    },
+    {
+      "o_id": 186,
+      "value": "0"
+    },
+    {
+      "o_id": 187,
+      "value": ""
+    },
+    {
+      "o_id": 188,
+      "value": "0"
+    },
+    {
+      "o_id": 189,
+      "value": "0"
+    },
+    {
+      "o_id": 190,
+      "value": "0"
+    },
+    {
+      "o_id": 191,
+      "value": "0"
+    },
+    {
+      "o_id": 192,
+      "value": "0"
+    },
+    {
+      "o_id": 193,
+      "value": "0"
+    },
+    {
+      "o_id": 194,
+      "value": "0"
+    },
+    {
+      "o_id": 195,
+      "value": ""
+    },
+    {
+      "o_id": 196,
+      "value": "0"
+    },
+    {
+      "o_id": 197,
+      "value": "before"
+    },
+    {
+      "o_id": 198,
+      "value": ""
+    },
+    {
+      "o_id": 199,
+      "value": ""
+    },
+    {
+      "o_id": 200,
+      "value": ""
+    },
+    {
+      "o_id": 201,
+      "value": "0"
+    },
+    {
+      "o_id": 202,
+      "value": "0"
+    },
+    {
+      "o_id": 203,
+      "value": ""
+    },
+    {
+      "o_id": 204,
+      "value": "0"
+    },
+    {
+      "o_id": 205,
+      "value": "center"
+    },
+    {
+      "o_id": 208,
+      "value": "shape_blue"
+    },
+    {
+      "o_id": 209,
+      "value": "default"
+    },
+    {
+      "o_id": 210,
+      "value": "default-2-columns"
+    },
+    {
+      "o_id": 211,
+      "value": "Параметр"
+    },
+    {
+      "o_id": 212,
+      "value": "Значение"
+    },
+    {
+      "o_id": 213,
+      "value": "Количество"
+    },
+    {
+      "o_id": 214,
+      "value": "full-width"
+    },
+    {
+      "o_id": 215,
+      "value": ""
+    },
+    {
+      "o_id": 216,
+      "value": ""
+    }
+  ]
+}

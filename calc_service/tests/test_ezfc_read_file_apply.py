@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PHP_SCRIPT = ROOT / "scripts" / "ezfc_read_file_apply.php"
 FORMS_DIR = ROOT / "wp-plugin" / "forms"
-TASK_FILE = ROOT / "todo" / "forms-read-file.md"
+FORMS_REGISTRY = ROOT / "docs" / "site" / "forms.md"
 
 EXPECTED_FORBIDDEN = {10, 71, 72, 77, 134}
 
@@ -22,26 +22,34 @@ def _parse_targets_from_php(text: str) -> dict[int, str]:
     return {int(fid): slug for fid, slug in pairs}
 
 
-def _parse_targets_from_task(text: str) -> dict[int, str]:
+def _parse_targets_from_registry(text: str) -> dict[int, str]:
+    """Живые калькуляторы реестра, кроме формы 134 (уже была на read_file до пакета)."""
     targets: dict[int, str] = {}
     for line in text.splitlines():
-        m = re.match(r"^\|\s*([a-z0-9_]+)\s*\|\s*([0-9,\s]+)\s*\|$", line)
-        if not m:
+        if not line.startswith("|"):
             continue
-        slug = m.group(1)
-        for num in re.findall(r"\d+", m.group(2)):
-            targets[int(num)] = slug
+        parts = [p.strip() for p in line.strip().strip("|").split("|")]
+        if len(parts) < 4:
+            continue
+        form_cell, slug, status = parts[1], parts[2], parts[3]
+        m = re.match(r"^(\d+)\b", form_cell)
+        if not m or slug in {"", "—"} or "calcApi" not in status:
+            continue
+        fid = int(m.group(1))
+        if fid in EXPECTED_FORBIDDEN:
+            continue
+        targets[fid] = slug
     return targets
 
 
 def test_read_file_targets_match_task_table():
-    """Список 45 живых форм в scripts/ezfc_read_file_apply.php точно совпадает с todo/forms-read-file.md."""
+    """Список 45 живых форм в scripts/ezfc_read_file_apply.php совпадает с docs/site/forms.md."""
     php_text = PHP_SCRIPT.read_text(encoding="utf-8")
-    task_text = TASK_FILE.read_text(encoding="utf-8")
+    registry_text = FORMS_REGISTRY.read_text(encoding="utf-8")
     php_targets = _parse_targets_from_php(php_text)
-    task_targets = _parse_targets_from_task(task_text)
+    registry_targets = _parse_targets_from_registry(registry_text)
     assert len(php_targets) == 45
-    assert php_targets == task_targets
+    assert php_targets == registry_targets
     assert EXPECTED_FORBIDDEN.isdisjoint(php_targets)
 
 

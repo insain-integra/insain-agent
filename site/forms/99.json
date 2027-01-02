@@ -1272,8 +1272,8 @@
         "custom_calculation_function_external": "",
         "custom_calculation_init_add": "1",
         "custom_calculation_init_js": "",
-        "custom_calculation_function_read_file": "0",
-        "custom_calculation_function_filename": "",
+        "custom_calculation_function_read_file": "1",
+        "custom_calculation_function_filename": "{{abspath}}wp-content/plugins/insain-calc-bridge/forms/print_roll.js",
         "show_in_email": "0",
         "show_in_email_label": "name",
         "show_in_email_cond": [

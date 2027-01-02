@@ -2,7 +2,7 @@
 
 # Дашборд insain.ru
 
-Состояние на последнюю запись журнала: **01.01.2027**.
+Состояние на последнюю запись журнала: **02.01.2027**.
 
 Собрано из `docs/vision.md`, `todo/`, `docs/site/forms.md`, `docs/history/log.md`. Обновляет
 `python scripts/dev.py dashboard` и `python scripts/dev.py close <задача>`.
@@ -36,12 +36,11 @@ G1 по реестру: **46** на API, **0** старый JS на опубли
 
 ## Задачи
 
-Открытых файлов задач: **13**. В работе/ревью: `forms-read-file.md`. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
+Открытых файлов задач: **12**. В работе/ревью: нет. Заблокировано: `ins-prod-template.md`, `metrics-baseline.md`, `registration-harden.md`, `spam-users-cleanup.md`, `supplier-catalog-load.md`.
 
 | Файл | Статус |
 | --- | --- |
 | `ezfc-options-source-reset.md` | черновик |
-| `forms-read-file.md` | выкатка |
 | `ins-price-matrix.md` | черновик |
 | `ins-prod-template.md` | заблокировано: ждёт todo/ins-price-matrix.md |
 | `insainparse-admin-scripts.md` | черновик |
@@ -62,8 +61,8 @@ G1 по реестру: **46** на API, **0** старый JS на опубли
 
 ## Журнал (последние 5)
 
+- 2027-01-02 — forms-read-file
 - 2027-01-01 — forms-batch-switch-4
 - 2027-01-01 — forms-batch-switch-3
 - 2027-01-01 — ezfc-materials-table
 - 2026-12-17 — forms-batch-switch-2
-- 2026-12-13 — EPIC-ai-calc-builder
