@@ -2177,6 +2177,7 @@ def test_tablets_js_form68_posts_default():
     assert "/* form 122 */" in src
     assert "/* form 130 */" in src
     assert "get_element_id_by_name(__form_id__, 'mtxCut')" in src
+    assert "get_element_id_by_name(__form_id__, 'dpdTypeCut')" in src
     assert "__form_id__ == 68" not in src and "__form_id__ === 68" not in src
     assert "calcShild" not in src
     assert "{{numW}}" not in src
@@ -2352,6 +2353,88 @@ def test_tablets_js_form68_posts_default():
         "appIndex": 3,
         "mode": "",
     })
+    assert empty_mode["posted"]["body"]["mode"] == 1
+    assert empty_mode["synced"]["rdoModeProduction"] == 1
+
+
+def test_tablets_js_form120_posts_default():
+    """Форма 120: при наличии mtxCut (4357) и dpdTypeCut (4358) ветка 131 не срабатывает."""
+    import json
+    import subprocess
+
+    js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
+    src = js_path.read_text(encoding="utf-8")
+
+    def run_form(values: dict) -> dict:
+        filled = src.replace("{{numN}}", str(values.get("qty", 100)))
+        harness = (
+            "var vals = " + json.dumps(values) + ";\n"
+            "var __form_id__ = 120;\n"
+            "var ezfc_functions = {\n"
+            "  get_element_id_by_name: function (formId, name) {\n"
+            "    if (name === 'mtxCut') return 4357;\n"
+            "    if (name === 'dpdTypeCut') return 4358;\n"
+            "    return 0;\n"
+            "  },\n"
+            "  get_value_from: function (id, calc, third, opts) {\n"
+            "    if (opts && opts.return_value === 'index') {\n"
+            "      var indexes = {4355: 2, 4356: 0, 4358: 0, 4359: 0, 4362: 1, 4365: 0, 4366: 1};\n"
+            "      return [indexes[id] == null ? 0 : indexes[id]];\n"
+            "    }\n"
+            "    if (id === 4353) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 4354) return vals.height == null ? 50 : vals.height;\n"
+            "    if (id === 4355) return [vals.material || 'PVC5'];\n"
+            "    if (id === 4356) return [vals.materialMode || 'isMaterial'];\n"
+            "    if (id === 4359) return [vals.cut || 'isCutManual'];\n"
+            "    if (id === 4362) return [vals.app || 'isUVPrint'];\n"
+            "    if (id === 4363) return vals.doubleApp ? 1 : 0;\n"
+            "    if (id === 4365) return [vals.color || '4+0'];\n"
+            "    if (id === 4366) return [vals.res == null ? 1 : vals.res];\n"
+            "    if (id === 4367) return [vals.laminat || 'No'];\n"
+            "    if (id === 4368) return [vals.edge || 'isCutEdge'];\n"
+            "    if (id === 4379) return [vals.bgMat || '0'];\n"
+            "    if (id === 4380) return [vals.bgEdge || 'isCutEdge'];\n"
+            "    if (id === 4382) return vals.shaft ? 'true' : 'false';\n"
+            "    if (id === 4383) return vals.shaftLen == null ? 1 : vals.shaftLen;\n"
+            "    if (id === 4384) return vals.adhesive ? 1 : 0;\n"
+            "    if (id === 4399) return [vals.mode == null ? '1' : String(vals.mode)];\n"
+            "    return [''];\n"
+            "  }\n"
+            "};\n"
+            "var posted = null, synced = null;\n"
+            "var insaincalc = {\n"
+            "  syncUrl: function (obj) { synced = obj; },\n"
+            "  calcApi: function (slug, body) {\n"
+            "    posted = { slug: slug, body: body };\n"
+            "    return { then: function () { return { catch: function () {} }; } };\n"
+            "  },\n"
+            "  showResult: function () {},\n"
+            "  showError: function () {}\n"
+            "};\n"
+            + filled
+            + "\nprocess.stdout.write(JSON.stringify({ posted: posted, synced: synced }));\n"
+        )
+        proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, encoding="utf-8")
+        assert proc.returncode == 0, proc.stderr
+        return json.loads(proc.stdout)
+
+    default = run_form({})
+    assert default["posted"]["slug"] == "tablets"
+    assert default["posted"]["body"] == REF_FORM_DEFAULT
+    assert "is_cut_manual_metal" not in default["posted"]["body"]
+    assert "is_sublimation" not in default["posted"]["body"]
+    assert default["synced"]["numN"] == 100
+    assert default["synced"]["numW"] == 50
+    assert default["synced"]["numH"] == 50
+    assert default["synced"]["dpdTypeCut"] == 0
+    assert default["synced"]["rdoMaterial"] == 0
+    assert default["synced"]["rdoModeProduction"] == 1
+
+    zero_mode = run_form({"mode": 0})
+    assert zero_mode["posted"]["body"]["mode"] == 0
+    assert zero_mode["synced"]["rdoModeProduction"] == 0
+
+    empty_mode = run_form({"mode": ""})
     assert empty_mode["posted"]["body"]["mode"] == 1
     assert empty_mode["synced"]["rdoModeProduction"] == 1
 

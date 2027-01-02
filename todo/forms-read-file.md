@@ -1,6 +1,6 @@
 # forms-read-file
 
-Статус: заблокировано: человек
+Статус: выкатка
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -158,6 +158,9 @@ Git, до выкладки:
 - 2027-01-02 | Site ops (Opus 5.6) → человек | Статус: заблокировано: человек | Плагин с `cfd8661` выложен, 49 из 49 страниц отвечают при `read_file` = 0, цены дефолта 79/99/120/125 сняты, в таблицы ezFC не писали. Блокер: включать весь пакет нельзя — на форме 120 `tablets.js` уходит в ветку формы 131, API отвечает 400. Пробовал: расчёт по файлам плагина в памяти браузера на 48 страницах — запрос совпал на 47, не совпал на форме 120. Гипотеза: развилка `isShields` смотрит на поле `mtxCut`, а оно есть и у 120 (4357), и у 131 (4726). Вопрос: какой вариант из «Результат Site ops». Следующая сессия при варианте 1: Implementer, модель Gemini 4 Hydrogen High.
 - 2027-01-02 — человек — исправить `tablets.js`, ревью, выкладка, затем включить все 45 форм — дальше Implementer
 - 2027-01-02 — человек — пересобрать дашборд, закоммитить задачу, запушить, создать worktree и запустить Implementer — дальше Implementer
+- 2027-01-02 | Implementer (Gemini 4 Hydrogen High) → Reviewer (Grok 4.7) | Статус: ревью | Исправлена развилка `isShields` в `wp-plugin/forms/tablets.js` (`!get_element_id_by_name(__form_id__, 'dpdTypeCut')` по сверке с живыми полями 120/131), добавлен тест `test_tablets_js_form120_posts_default` в `test_tablets.py`, `python scripts/dev.py check` зелёный.
+- 2027-01-02 | Reviewer (Grok 4.7) → человек | Статус: ревью | принято: блокер формы 120 закрыт — `isShields` требует `mtxCut` и отсутствие `dpdTypeCut`; SELECT прода: `dpdTypeCut` только у 120 (`4358`), `mtxCut` у 120 (`4357`) и 131 (`4726`); без новой развилки форма 120 снова шлёт width/height 0; `python scripts/dev.py check` — `1178 passed, 2 skipped` и `82 passed`; дальше слияние, повторная выкладка плагина и Site ops.
+- 2027-01-02 — человек — принято: слить в main, запушить, после зелёного CI повторная выкладка плагина — дальше Site ops
 
 ## Ревью 1
 
@@ -185,6 +188,33 @@ Git, до выкладки:
 - `вне scope`: комментарий в `test_print_offset.py` всё ещё ссылается на `get_value_from(3221)` формы 82.
 
 Прод-критерии (плагин на сервере, 49 URL, цены дефолта, черновик 23) этим кругом не закрывались: они после слияния и выкладки.
+
+## Ревью 2
+
+Вердикт: `принято`. Статус остаётся `ревью`, дальше человек: слияние в `main`, повторная выкладка плагина, затем Site ops.
+
+Смотрелся только незакоммиченный diff после «Ревью 1»: `wp-plugin/forms/tablets.js`, `calc_service/tests/test_calculators/test_tablets.py`, `todo/forms-read-file.md`, `docs/dashboard.md`. Перепись id первого круга повторно не разбиралась.
+
+Блокер Site ops (форма 120):
+
+- В `tablets.js` условие `isShields`: есть `mtxCut` и нет `dpdTypeCut`. Комментарий развилки обновлён. Ветки 120/121/122/130/131 и набор `calcApi` не менялись.
+- Read-only `SELECT` по элементам форм `120`, `121`, `122`, `130`, `131`: `mtxCut` есть у 120 (`4357`) и 131 (`4726`); `dpdTypeCut` только у 120 (`4358`); `dpdFormat` только у 130 (`4700`); `dpdProfile` только у 121 (`4431`); `inpText` только у 122 (`4458`). На форме 120: `4353` = `numW`, `4354` = `numH`. У `cjsCalc` форм 120 (`4386`) и 131 (`4732`) `read_file` = 0.
+- Со старым условием (только `mtxCut`) тот же прогон формы 120 в Node уходит в ветку 131 и шлёт `width`/`height` 0 — как в отчёте Site ops. С новым условием `test_tablets_js_form120_posts_default` ждёт `REF_FORM_DEFAULT` (цена эталона `12754`).
+- `test_tablets_js_form68_posts_default` по-прежнему отдаёт форме 131 только `mtxCut` (`4726`) и без `dpdTypeCut` — ветка шильдов сохраняется.
+
+Критерии Git (повтор):
+
+- `print_roll.js`: есть `get_value_from(3716`, нет `get_value_from(757`.
+- `wp-plugin/forms/puzzle.js` есть, в файле `insaincalc.calcApi('puzzle'`.
+- `acrylic_medals.js`: есть `get_element_id_by_name`.
+- `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py` — `239 passed`.
+- `python scripts/dev.py check` — `1178 passed, 2 skipped` и `82 passed`.
+
+Замечания «Ревью 1» с меткой `желательно` / `вне scope` этот круг не пересматривал: блокеров среди них нет.
+
+Замечания этого круга: нет.
+
+Прод-критерии после включения `read_file` этим кругом не закрывались. На сервере сейчас плагин с `cfd8661` (ещё без этой правки `tablets.js`); включать `read_file` можно только после слияния и повторной выкладки.
 
 ## Найдено вне scope
 
@@ -260,3 +290,19 @@ Git, до выкладки:
   - Критерии приёмки Git (`Select-String`, `Test-Path`), `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_ezfc_read_file_apply.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py calc_service/tests/test_calculators/test_calendar.py calc_service/tests/test_calculators/test_puzzle.py` (`272 passed`), полный `python scripts/dev.py check`.
 - Не сделано и почему: Прод-часть (выкладка плагина, dry-run/apply `scripts/ezfc_read_file_apply.php` после подтверждения человека, проверка 49 URL и цен дефолта, снимки `site/forms/<id>.json`, обновление `docs/site/forms.md` и `todo/EPIC-forms-to-api.md`) — выполняется Site ops под `lock prod` после ревью и слияния в `main`.
 - Требуется решение: слияние сделано, плагин выложен; решение по включению `read_file` — варианты в «Результат Site ops».
+
+### Результат Implementer, 2027-01-02 (фикс развилки формы 120)
+
+- Ветка, PR или коммит: `task/forms-read-file` (worktree `D:\Projects\insain-agent-forms-read-file`, без коммита)
+- Работа агентов: Implementer (Gemini 4 Hydrogen High)
+- Было / стало: Было: в `wp-plugin/forms/tablets.js` развилка `isShields` проверяла только `mtxCut`, который есть и на форме 131 (`4726`), и на форме 120 (`4357`), из-за чего форма 120 попадала в ветку 131. Стало: по сверке `SELECT` по `wp_insain_ezfc_forms_elements` для форм `120, 121, 122, 130, 131` добавлено условие `!ezfc_functions.get_element_id_by_name(__form_id__, 'dpdTypeCut')` (поле `dpdTypeCut` / `4358` есть у формы 120 и отсутствует у формы 131); добавлен тест `test_tablets_js_form120_posts_default` в `calc_service/tests/test_calculators/test_tablets.py`.
+- Сделано:
+  - Read-only `SELECT` на проде подтвердил состав полей форм `120, 121, 122, 130, 131`: `dpdFormat` только на 130 (`4700`), `dpdProfile` только на 121 (`4431`), `inpText` только на 122 (`4458`), `mtxCut` на 120 (`4357`) и 131 (`4726`), `dpdTypeCut` только на 120 (`4358`). Все id в `tablets.js` для формы 120 совпадают с боевым `cjsCalc` (`4386`).
+  - В `wp-plugin/forms/tablets.js` обновлено условие `isShields` (`mtxCut` и нет `dpdTypeCut`) и комментарий к развилке. Логика форм 120, 121, 122, 130, 131 не менялась.
+  - В `calc_service/tests/test_calculators/test_tablets.py` добавлен `test_tablets_js_form120_posts_default` (прогон JS в Node с `get_element_id_by_name` формы 120: `mtxCut -> 4357`, `dpdTypeCut -> 4358`, проверка `REF_FORM_DEFAULT`, `syncUrl`, `mode=0` и пустого режима) и проверка наличия `dpdTypeCut` в `test_tablets_js_form68_posts_default`.
+  - Пересобран `docs/dashboard.md` (`python scripts/dev.py dashboard`) под `Статус: ревью`.
+- Чем проверено:
+  - `python -m pytest calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_wp_plugin_forms.py -q` — `117 passed`.
+  - `python scripts/dev.py check` — зелёный.
+- Не сделано и почему: коммит, push, повторная выкладка плагина и включение `read_file = 1` на проде не выполнялись (после `Reviewer: Grok 4.7` и слияния в `main` — к `Site ops`).
+- Требуется решение: ревью правки (`Reviewer: Grok 4.7`), затем слияние в `main`, выкладка плагина и включение `read_file = 1` на 45 формах.

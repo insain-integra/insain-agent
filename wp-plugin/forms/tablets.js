@@ -14,7 +14,7 @@
 // Гравировка уходит в API только вместе с лазером: calcTablets читает isGrave внутри calcLaser.
 // Клеевой слой — только URL. Файл макета fluAtrwork в URL и в API не пишется.
 // Развилка по именам полей, не по id копии: dpdFormat — форма 130, dpdProfile — форма 121,
-// inpText — форма 122, mtxCut — форма 131.
+// inpText — форма 122, mtxCut без dpdTypeCut — форма 131 (у 120 есть оба поля).
 // Плейсхолдеры полей только формы 121 или 122 в файле нельзя: на форме 120 ezFC заменит весь расчёт на return 0.
 // Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 121 и 122, ezFC заменит весь расчёт на return 0.
 // Плейсхолдеры numW и numH в файле нельзя: поля нет у формы 130.
@@ -41,7 +41,8 @@ var isStands = typeof ezfc_functions.get_element_id_by_name === 'function'
 var isHashtags = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'inpText');
 var isShields = typeof ezfc_functions.get_element_id_by_name === 'function'
-    && ezfc_functions.get_element_id_by_name(__form_id__, 'mtxCut');
+    && ezfc_functions.get_element_id_by_name(__form_id__, 'mtxCut')
+    && !ezfc_functions.get_element_id_by_name(__form_id__, 'dpdTypeCut');
 if (isTabs9May) {
 /* form 130 */
     var qty = {{numN}};
