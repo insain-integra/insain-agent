@@ -1,11 +1,11 @@
-// Форма 12 CalcButtonPins, элемент cjsCalc (1639). Id полей — боевой формы 12.
+// Форма 101 CalcButtonPins, элемент cjsCalc (3782). Id полей — боевой формы 101.
 var qty = {{numN}};
-var pinId = ezfc_functions.get_value_from(214, true)[0];
-var pinIndex = ezfc_functions.get_value_from(214, true, false, { return_value: 'index' })[0];
+var pinId = ezfc_functions.get_value_from(3779, true)[0];
+var pinIndex = ezfc_functions.get_value_from(3779, true, false, { return_value: 'index' })[0];
 // Чекбокс: значение опции isPacking, как в старом cjsCalc. Включён — автоподбор пакета.
-var isPacking = ezfc_functions.get_value_from(1659, true) == 'isPacking';
+var isPacking = ezfc_functions.get_value_from(3780, true) == 'isPacking';
 // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(1753, true)[0];
+var modeRaw = ezfc_functions.get_value_from(3795, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

@@ -1,26 +1,26 @@
-// Форма 36 CalcTabs, элемент cjsCalc (1348). Id полей — боевой формы 36.
-// Древко (is_shaft) портировано в tablets.py, но в ветке формы 36 (как и chkAdhesiveLayer
-// и фрезеровка формы 36) пока пишется в syncUrl и в calcApi не передаётся.
+// Форма 120 CalcTabs, элемент cjsCalc (4386). Id полей — боевой формы 120.
+// Древко (is_shaft) портировано в tablets.py, но в ветке формы 120 (как и chkAdhesiveLayer
+// и фрезеровка формы 120) пока пишется в syncUrl и в calcApi не передаётся.
 // Не-API поля (dpdTypeCut, древко, клеевой слой) сохраняются в URL.
-// Форма 48 CalcStands — второй набор в этом же файле (1924, 1925, 1926, 1927, 1934,
-// 1936, 1937, 1938, 1940, 1941, 1942, 1943, 1946, 1947, 1948, 1949, 1987, 2008,
-// 2009, 2318, 2871, 2872, 2873, 2959, 2960, 2961).
-// Форма 51 CalcHashtags — третий набор (2099, 2100, 2101, 2102, 2106, 2109, 2111, 2143, 2148).
-// Форма 76 CalcTabs9May — четвёртый набор (3012, 3042, 3058, 3062). Материал PVC5, резка
+// Форма 121 CalcStands — второй набор в этом же файле (4405, 4406, 4407, 4408, 4409,
+// 4411, 4416, 4417, 4418, 4420, 4421, 4422, 4425, 4426, 4427, 4415, 4451, 4413,
+// 4414, 4412, 4431, 4432, 4433, 4434, 4435, 4436).
+// Форма 122 CalcHashtags — третий набор (4457, 4460, 4461, 4462, 4463, 4464, 4466, 4481, 4458).
+// Форма 130 CalcTabs9May — четвёртый набор (4699, 4701, 4716, 4700). Материал PVC5, резка
 // KeencutEvolutionE2, экосольвент Technojet160ECO и древко PlasticShaft зашиты, как в боевом cjsCalc.
-// Форма 68 CalcShild — пятый набор (2721, 2722, 2723, 2724, 2728, 2731, 2751, 2766).
+// Форма 131 CalcShild — пятый набор (4722, 4723, 4724, 4725, 4727, 4728, 4730, 4745).
 // Резак металла AccusheadPro12, лазер (sizeItem = min(ширина, высота), плотность 0, сложность 1, длина 0),
 // УФ RimalSuvUV 4+1 разрешение 2 и материал isMaterial зашиты, как в боевом cjsCalc.
 // Гравировка уходит в API только вместе с лазером: calcTablets читает isGrave внутри calcLaser.
 // Клеевой слой — только URL. Файл макета fluAtrwork в URL и в API не пишется.
-// Развилка по именам полей, не по id копии: dpdFormat — форма 76, dpdProfile — форма 48,
-// inpText — форма 51, mtxCut — форма 68.
-// Плейсхолдеры полей только формы 48 или 51 в файле нельзя: на форме 36 ezFC заменит весь расчёт на return 0.
-// Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 48 и 51, ezFC заменит весь расчёт на return 0.
-// Плейсхолдеры numW и numH в файле нельзя: поля нет у формы 76.
-// Резка формы 48 в боевом cjsCalc зашита: isCutManual / KeencutEvolutionE2, материал — isMaterial.
+// Развилка по именам полей, не по id копии: dpdFormat — форма 130, dpdProfile — форма 121,
+// inpText — форма 122, mtxCut — форма 131.
+// Плейсхолдеры полей только формы 121 или 122 в файле нельзя: на форме 120 ezFC заменит весь расчёт на return 0.
+// Плейсхолдер numLengthShaft в файле нельзя: поля нет у форм 121 и 122, ezFC заменит весь расчёт на return 0.
+// Плейсхолдеры numW и numH в файле нельзя: поля нет у формы 130.
+// Резка формы 121 в боевом cjsCalc зашита: isCutManual / KeencutEvolutionE2, материал — isMaterial.
 // Рамка, подвесы, EVA и карманы уходят в calcApi. Подвес меняет цену только вместе с рамкой, как calcFrame.
-// Резка формы 51 — лазер или фрезер. Длина реза букв: (высота + ширина / длина текста) * 2 * длина текста * 1.3.
+// Резка формы 122 — лазер или фрезер. Длина реза букв: (высота + ширина / длина текста) * 2 * длина текста * 1.3.
 function optionIndex(raw) {
     if (raw == null || typeof raw !== 'object' || raw[0] == null || raw[0] === '') {
         return '';
@@ -43,10 +43,10 @@ var isHashtags = typeof ezfc_functions.get_element_id_by_name === 'function'
 var isShields = typeof ezfc_functions.get_element_id_by_name === 'function'
     && ezfc_functions.get_element_id_by_name(__form_id__, 'mtxCut');
 if (isTabs9May) {
-/* form 76 */
+/* form 130 */
     var qty = {{numN}};
-    var formatRaw = ezfc_functions.get_value_from(3062, true);
-    var formatIndex = optionIndex(ezfc_functions.get_value_from(3062, true, false, { return_value: 'index' }));
+    var formatRaw = ezfc_functions.get_value_from(4700, true);
+    var formatIndex = optionIndex(ezfc_functions.get_value_from(4700, true, false, { return_value: 'index' }));
     // Значение dpdFormat — «ширина, высота» в мм, например «297,420».
     var formatText = formatRaw;
     if (Array.isArray(formatRaw)) {
@@ -59,10 +59,10 @@ if (isTabs9May) {
     var height = parseInt(formatParts.length > 1 ? formatParts[1] : '', 10);
     if (isNaN(width)) width = 0;
     if (isNaN(height)) height = 0;
-    var shaftLen = numFrom(ezfc_functions.get_value_from(3042, true)) || 1;
+    var shaftLen = numFrom(ezfc_functions.get_value_from(4701, true)) || 1;
     // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-    // У формы 76 в радио только 1 и 2.
-    var modeRaw = ezfc_functions.get_value_from(3058, true)[0];
+    // У формы 130 в радио только 1 и 2.
+    var modeRaw = ezfc_functions.get_value_from(4716, true)[0];
     var modeNum = Number(modeRaw);
     var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -100,54 +100,54 @@ if (isTabs9May) {
     });
 /* /form */
 } else if (isStands) {
-/* form 48 */
-    var qty = numFrom(ezfc_functions.get_value_from(1924));
-    var width = numFrom(ezfc_functions.get_value_from(1925, true));
-    var height = numFrom(ezfc_functions.get_value_from(1926, true));
-    var materialId = ezfc_functions.get_value_from(1927, true)[0] || '';
-    var materialIndex = optionIndex(ezfc_functions.get_value_from(1927, true, false, { return_value: 'index' }));
-    var applicationId = ezfc_functions.get_value_from(1934, true)[0] || '';
-    var applicationIndex = optionIndex(ezfc_functions.get_value_from(1934, true, false, { return_value: 'index' }));
-    var color = ezfc_functions.get_value_from(1936, true)[0] || '4+0';
-    var colorIndex = optionIndex(ezfc_functions.get_value_from(1936, true, false, { return_value: 'index' }));
-    var customPrintSize = ezfc_functions.get_value_from(2318, true)[0] == '1';
-    var printW = numFrom(ezfc_functions.get_value_from(2008, true));
-    var printH = numFrom(ezfc_functions.get_value_from(2009, true));
+/* form 121 */
+    var qty = numFrom(ezfc_functions.get_value_from(4405));
+    var width = numFrom(ezfc_functions.get_value_from(4406, true));
+    var height = numFrom(ezfc_functions.get_value_from(4407, true));
+    var materialId = ezfc_functions.get_value_from(4408, true)[0] || '';
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(4408, true, false, { return_value: 'index' }));
+    var applicationId = ezfc_functions.get_value_from(4409, true)[0] || '';
+    var applicationIndex = optionIndex(ezfc_functions.get_value_from(4409, true, false, { return_value: 'index' }));
+    var color = ezfc_functions.get_value_from(4411, true)[0] || '4+0';
+    var colorIndex = optionIndex(ezfc_functions.get_value_from(4411, true, false, { return_value: 'index' }));
+    var customPrintSize = ezfc_functions.get_value_from(4412, true)[0] == '1';
+    var printW = numFrom(ezfc_functions.get_value_from(4413, true));
+    var printH = numFrom(ezfc_functions.get_value_from(4414, true));
     var printSize = customPrintSize
         ? [printW > 0 ? printW : width, printH > 0 ? printH : height]
         : [width, height];
-    var edgeId = ezfc_functions.get_value_from(1938, true)[0] || 'isCutEdge';
-    var edgeIndex = optionIndex(ezfc_functions.get_value_from(1938, true, false, { return_value: 'index' }));
-    var laminatId = ezfc_functions.get_value_from(1937, true)[0] || 'No';
-    var laminatIndex = optionIndex(ezfc_functions.get_value_from(1937, true, false, { return_value: 'index' }));
-    var bgMaterialId = ezfc_functions.get_value_from(1949, true)[0] || '';
-    var bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(1949, true, false, { return_value: 'index' }));
-    var appMaterialId = ezfc_functions.get_value_from(1940, true)[0] || '';
-    var appMaterialIndex = optionIndex(ezfc_functions.get_value_from(1940, true, false, { return_value: 'index' }));
-    var appW = numFrom(ezfc_functions.get_value_from(1941, true));
-    var appH = numFrom(ezfc_functions.get_value_from(1942, true));
-    var appColors = numFrom(ezfc_functions.get_value_from(1943)) || 1;
-    var appSizeItem = numFrom(ezfc_functions.get_value_from(1946));
-    var appDensityRaw = ezfc_functions.get_value_from(1947, true);
+    var edgeId = ezfc_functions.get_value_from(4417, true)[0] || 'isCutEdge';
+    var edgeIndex = optionIndex(ezfc_functions.get_value_from(4417, true, false, { return_value: 'index' }));
+    var laminatId = ezfc_functions.get_value_from(4416, true)[0] || 'No';
+    var laminatIndex = optionIndex(ezfc_functions.get_value_from(4416, true, false, { return_value: 'index' }));
+    var bgMaterialId = ezfc_functions.get_value_from(4415, true)[0] || '';
+    var bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(4415, true, false, { return_value: 'index' }));
+    var appMaterialId = ezfc_functions.get_value_from(4418, true)[0] || '';
+    var appMaterialIndex = optionIndex(ezfc_functions.get_value_from(4418, true, false, { return_value: 'index' }));
+    var appW = numFrom(ezfc_functions.get_value_from(4420, true));
+    var appH = numFrom(ezfc_functions.get_value_from(4421, true));
+    var appColors = numFrom(ezfc_functions.get_value_from(4422)) || 1;
+    var appSizeItem = numFrom(ezfc_functions.get_value_from(4425));
+    var appDensityRaw = ezfc_functions.get_value_from(4426, true);
     var appDensity = Number(String(appDensityRaw == null ? '' : appDensityRaw).replace('%', '').replace(',', '.'));
     if (isNaN(appDensity)) appDensity = 0;
-    var appDensityFactor = numFrom(ezfc_functions.get_value_from(1947));
-    var appDifficultyRaw = ezfc_functions.get_value_from(1948, true)[0];
+    var appDensityFactor = numFrom(ezfc_functions.get_value_from(4426));
+    var appDifficultyRaw = ezfc_functions.get_value_from(4427, true)[0];
     var appDifficultyNum = Number(appDifficultyRaw);
     var appDifficulty = (appDifficultyRaw === '' || appDifficultyRaw == null || isNaN(appDifficultyNum)) ? 1 : appDifficultyNum;
-    var appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(1948, true, false, { return_value: 'index' }));
-    var profileId = ezfc_functions.get_value_from(2871, true)[0] || '';
-    var profileIndex = optionIndex(ezfc_functions.get_value_from(2871, true, false, { return_value: 'index' }));
-    var hangerId = ezfc_functions.get_value_from(2872, true)[0] || '';
-    var hangerIndex = optionIndex(ezfc_functions.get_value_from(2872, true, false, { return_value: 'index' }));
-    var numHangers = numFrom(ezfc_functions.get_value_from(2873, true));
-    var foamId = ezfc_functions.get_value_from(2959, true)[0] || '';
-    var foamIndex = optionIndex(ezfc_functions.get_value_from(2959, true, false, { return_value: 'index' }));
-    var foamW = numFrom(ezfc_functions.get_value_from(2960, true));
-    var foamH = numFrom(ezfc_functions.get_value_from(2961, true));
+    var appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(4427, true, false, { return_value: 'index' }));
+    var profileId = ezfc_functions.get_value_from(4431, true)[0] || '';
+    var profileIndex = optionIndex(ezfc_functions.get_value_from(4431, true, false, { return_value: 'index' }));
+    var hangerId = ezfc_functions.get_value_from(4432, true)[0] || '';
+    var hangerIndex = optionIndex(ezfc_functions.get_value_from(4432, true, false, { return_value: 'index' }));
+    var numHangers = numFrom(ezfc_functions.get_value_from(4433, true));
+    var foamId = ezfc_functions.get_value_from(4434, true)[0] || '';
+    var foamIndex = optionIndex(ezfc_functions.get_value_from(4434, true, false, { return_value: 'index' }));
+    var foamW = numFrom(ezfc_functions.get_value_from(4435, true));
+    var foamH = numFrom(ezfc_functions.get_value_from(4436, true));
     // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-    // У формы 48 в радио только 1 и 2; пустое всё равно не превращаем нулём в единицу через ||.
-    var modeRaw = ezfc_functions.get_value_from(1987, true)[0];
+    // У формы 121 в радио только 1 и 2; пустое всё равно не превращаем нулём в единицу через ||.
+    var modeRaw = ezfc_functions.get_value_from(4451, true)[0];
     var modeNum = Number(modeRaw);
     var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -285,11 +285,11 @@ if (isTabs9May) {
     });
 /* /form */
 } else if (isHashtags) {
-/* form 51 */
-    var qty = numFrom(ezfc_functions.get_value_from(2099));
-    var width = numFrom(ezfc_functions.get_value_from(2100, true));
-    var height = numFrom(ezfc_functions.get_value_from(2101, true));
-    var textRaw = ezfc_functions.get_value_from(2148, true);
+/* form 122 */
+    var qty = numFrom(ezfc_functions.get_value_from(4457));
+    var width = numFrom(ezfc_functions.get_value_from(4460, true));
+    var height = numFrom(ezfc_functions.get_value_from(4461, true));
+    var textRaw = ezfc_functions.get_value_from(4458, true);
     var text = '';
     if (Array.isArray(textRaw)) {
         text = String(textRaw[0] == null ? '' : textRaw[0]);
@@ -298,17 +298,17 @@ if (isTabs9May) {
     } else {
         text = String(textRaw == null ? '' : textRaw);
     }
-    var materialId = ezfc_functions.get_value_from(2102, true)[0] || '';
-    var materialIndex = optionIndex(ezfc_functions.get_value_from(2102, true, false, { return_value: 'index' }));
-    var cutId = ezfc_functions.get_value_from(2106, true)[0] || '';
-    var cutIndex = optionIndex(ezfc_functions.get_value_from(2106, true, false, { return_value: 'index' }));
-    var applicationId = ezfc_functions.get_value_from(2109, true)[0] || '';
-    var applicationIndex = optionIndex(ezfc_functions.get_value_from(2109, true, false, { return_value: 'index' }));
-    var color = ezfc_functions.get_value_from(2111, true)[0] || '4+0';
-    var colorIndex = optionIndex(ezfc_functions.get_value_from(2111, true, false, { return_value: 'index' }));
+    var materialId = ezfc_functions.get_value_from(4462, true)[0] || '';
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(4462, true, false, { return_value: 'index' }));
+    var cutId = ezfc_functions.get_value_from(4463, true)[0] || '';
+    var cutIndex = optionIndex(ezfc_functions.get_value_from(4463, true, false, { return_value: 'index' }));
+    var applicationId = ezfc_functions.get_value_from(4464, true)[0] || '';
+    var applicationIndex = optionIndex(ezfc_functions.get_value_from(4464, true, false, { return_value: 'index' }));
+    var color = ezfc_functions.get_value_from(4466, true)[0] || '4+0';
+    var colorIndex = optionIndex(ezfc_functions.get_value_from(4466, true, false, { return_value: 'index' }));
     // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-    // У формы 51 в радио только 1 и 2.
-    var modeRaw = ezfc_functions.get_value_from(2143, true)[0];
+    // У формы 122 в радио только 1 и 2.
+    var modeRaw = ezfc_functions.get_value_from(4481, true)[0];
     var modeNum = Number(modeRaw);
     var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -367,20 +367,20 @@ if (isTabs9May) {
     });
 /* /form */
 } else if (isShields) {
-/* form 68 */
+/* form 131 */
     var qty = {{numN}};
-    var width = numFrom(ezfc_functions.get_value_from(2722, true));
-    var height = numFrom(ezfc_functions.get_value_from(2723, true));
-    var materialId = ezfc_functions.get_value_from(2724, true)[0] || '';
-    var materialIndex = optionIndex(ezfc_functions.get_value_from(2724, true, false, { return_value: 'index' }));
-    var cutId = ezfc_functions.get_value_from(2728, true)[0] || '';
-    var cutIndex = optionIndex(ezfc_functions.get_value_from(2728, true, false, { return_value: 'index' }));
-    var applicationId = ezfc_functions.get_value_from(2731, true)[0] || '';
-    var applicationIndex = optionIndex(ezfc_functions.get_value_from(2731, true, false, { return_value: 'index' }));
-    var hasAdhesiveLayer = ezfc_functions.get_value_from(2751, false) == 1;
+    var width = numFrom(ezfc_functions.get_value_from(4723, true));
+    var height = numFrom(ezfc_functions.get_value_from(4724, true));
+    var materialId = ezfc_functions.get_value_from(4725, true)[0] || '';
+    var materialIndex = optionIndex(ezfc_functions.get_value_from(4725, true, false, { return_value: 'index' }));
+    var cutId = ezfc_functions.get_value_from(4727, true)[0] || '';
+    var cutIndex = optionIndex(ezfc_functions.get_value_from(4727, true, false, { return_value: 'index' }));
+    var applicationId = ezfc_functions.get_value_from(4728, true)[0] || '';
+    var applicationIndex = optionIndex(ezfc_functions.get_value_from(4728, true, false, { return_value: 'index' }));
+    var hasAdhesiveLayer = ezfc_functions.get_value_from(4730, false) == 1;
     // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-    // У формы 68 в радио только 1 («стандарт») и 2 («быстрее»).
-    var modeRaw = ezfc_functions.get_value_from(2766, true)[0];
+    // У формы 131 в радио только 1 («стандарт») и 2 («быстрее»).
+    var modeRaw = ezfc_functions.get_value_from(4745, true)[0];
     var modeNum = Number(modeRaw);
     var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -440,54 +440,54 @@ if (isTabs9May) {
     });
 /* /form */
 } else {
-/* form 36 */
+/* form 120 */
 var qty = {{numN}};
-var width = numFrom(ezfc_functions.get_value_from(1337, true));
-var height = numFrom(ezfc_functions.get_value_from(1373, true));
-var materialId = ezfc_functions.get_value_from(1339, true)[0] || '';
-var materialIndex = optionIndex(ezfc_functions.get_value_from(1339, true, false, { return_value: 'index' }));
-var materialMode = ezfc_functions.get_value_from(1340, true)[0] || 'isMaterial';
-var materialModeIndex = optionIndex(ezfc_functions.get_value_from(1340, true, false, { return_value: 'index' }));
-var typeCutIndex = optionIndex(ezfc_functions.get_value_from(1375, true, false, { return_value: 'index' }));
-var cutId = ezfc_functions.get_value_from(1371, true)[0] || '';
-var cutIndex = optionIndex(ezfc_functions.get_value_from(1371, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(1342, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(1342, true, false, { return_value: 'index' }));
-var lenCut = numFrom(ezfc_functions.get_value_from(1468, false));
-var applicationId = ezfc_functions.get_value_from(1368, true)[0] || '';
-var applicationIndex = optionIndex(ezfc_functions.get_value_from(1368, true, false, { return_value: 'index' }));
-var isDoubleApplication = ezfc_functions.get_value_from(3313, false) == 1;
-var color = ezfc_functions.get_value_from(1378, true)[0] || '4+0';
-var colorIndex = optionIndex(ezfc_functions.get_value_from(1378, true, false, { return_value: 'index' }));
-var resolutionRaw = ezfc_functions.get_value_from(2770, true)[0];
-var resolutionIndex = optionIndex(ezfc_functions.get_value_from(2770, true, false, { return_value: 'index' }));
-var laminatId = ezfc_functions.get_value_from(1429, true)[0] || 'No';
-var laminatIndex = optionIndex(ezfc_functions.get_value_from(1429, true, false, { return_value: 'index' }));
-var edgeId = ezfc_functions.get_value_from(1477, true)[0] || 'isCutEdge';
-var edgeIndex = optionIndex(ezfc_functions.get_value_from(1477, true, false, { return_value: 'index' }));
-var appMaterialId = ezfc_functions.get_value_from(1484, true)[0] || '';
-var appMaterialIndex = optionIndex(ezfc_functions.get_value_from(1484, true, false, { return_value: 'index' }));
-var appW = numFrom(ezfc_functions.get_value_from(1419, true));
-var appH = numFrom(ezfc_functions.get_value_from(1420, true));
-var appColors = numFrom(ezfc_functions.get_value_from(1430, false)) || 1;
-var appSizeItem = numFrom(ezfc_functions.get_value_from(1424, false));
-var appDensityRaw = ezfc_functions.get_value_from(1425, true, true);
+var width = numFrom(ezfc_functions.get_value_from(4353, true));
+var height = numFrom(ezfc_functions.get_value_from(4354, true));
+var materialId = ezfc_functions.get_value_from(4355, true)[0] || '';
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4355, true, false, { return_value: 'index' }));
+var materialMode = ezfc_functions.get_value_from(4356, true)[0] || 'isMaterial';
+var materialModeIndex = optionIndex(ezfc_functions.get_value_from(4356, true, false, { return_value: 'index' }));
+var typeCutIndex = optionIndex(ezfc_functions.get_value_from(4358, true, false, { return_value: 'index' }));
+var cutId = ezfc_functions.get_value_from(4359, true)[0] || '';
+var cutIndex = optionIndex(ezfc_functions.get_value_from(4359, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4360, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4360, true, false, { return_value: 'index' }));
+var lenCut = numFrom(ezfc_functions.get_value_from(4361, false));
+var applicationId = ezfc_functions.get_value_from(4362, true)[0] || '';
+var applicationIndex = optionIndex(ezfc_functions.get_value_from(4362, true, false, { return_value: 'index' }));
+var isDoubleApplication = ezfc_functions.get_value_from(4363, false) == 1;
+var color = ezfc_functions.get_value_from(4365, true)[0] || '4+0';
+var colorIndex = optionIndex(ezfc_functions.get_value_from(4365, true, false, { return_value: 'index' }));
+var resolutionRaw = ezfc_functions.get_value_from(4366, true)[0];
+var resolutionIndex = optionIndex(ezfc_functions.get_value_from(4366, true, false, { return_value: 'index' }));
+var laminatId = ezfc_functions.get_value_from(4367, true)[0] || 'No';
+var laminatIndex = optionIndex(ezfc_functions.get_value_from(4367, true, false, { return_value: 'index' }));
+var edgeId = ezfc_functions.get_value_from(4368, true)[0] || 'isCutEdge';
+var edgeIndex = optionIndex(ezfc_functions.get_value_from(4368, true, false, { return_value: 'index' }));
+var appMaterialId = ezfc_functions.get_value_from(4370, true)[0] || '';
+var appMaterialIndex = optionIndex(ezfc_functions.get_value_from(4370, true, false, { return_value: 'index' }));
+var appW = numFrom(ezfc_functions.get_value_from(4371, true));
+var appH = numFrom(ezfc_functions.get_value_from(4372, true));
+var appColors = numFrom(ezfc_functions.get_value_from(4373, false)) || 1;
+var appSizeItem = numFrom(ezfc_functions.get_value_from(4376, false));
+var appDensityRaw = ezfc_functions.get_value_from(4377, true, true);
 var appDensity = Number(String(appDensityRaw == null ? '' : appDensityRaw).replace('%', '').replace(',', '.'));
 if (isNaN(appDensity)) appDensity = 0;
-var appDensityFactor = numFrom(ezfc_functions.get_value_from(1425));
-var appDifficultyRaw = ezfc_functions.get_value_from(1423, true)[0];
+var appDensityFactor = numFrom(ezfc_functions.get_value_from(4377));
+var appDifficultyRaw = ezfc_functions.get_value_from(4378, true)[0];
 var appDifficultyNum = Number(appDifficultyRaw);
 var appDifficulty = (appDifficultyRaw === '' || appDifficultyRaw == null || isNaN(appDifficultyNum)) ? 1 : appDifficultyNum;
-var appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(1423, true, false, { return_value: 'index' }));
-var bgMaterialId = ezfc_functions.get_value_from(1427, true)[0] || '';
-var bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(1427, true, false, { return_value: 'index' }));
-var bgEdgeId = ezfc_functions.get_value_from(1483, true)[0] || 'isCutEdge';
-var bgEdgeIndex = optionIndex(ezfc_functions.get_value_from(1483, true, false, { return_value: 'index' }));
-var hasShaft = ezfc_functions.get_value_from(1533, true) == 'true';
-var shaftLen = numFrom(ezfc_functions.get_value_from(1534, true)) || 1;
-var hasAdhesiveLayer = ezfc_functions.get_value_from(2718, false) == 1;
+var appDifficultyIndex = optionIndex(ezfc_functions.get_value_from(4378, true, false, { return_value: 'index' }));
+var bgMaterialId = ezfc_functions.get_value_from(4379, true)[0] || '';
+var bgMaterialIndex = optionIndex(ezfc_functions.get_value_from(4379, true, false, { return_value: 'index' }));
+var bgEdgeId = ezfc_functions.get_value_from(4380, true)[0] || 'isCutEdge';
+var bgEdgeIndex = optionIndex(ezfc_functions.get_value_from(4380, true, false, { return_value: 'index' }));
+var hasShaft = ezfc_functions.get_value_from(4382, true) == 'true';
+var shaftLen = numFrom(ezfc_functions.get_value_from(4383, true)) || 1;
+var hasAdhesiveLayer = ezfc_functions.get_value_from(4384, false) == 1;
 // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(2003, true)[0];
+var modeRaw = ezfc_functions.get_value_from(4399, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

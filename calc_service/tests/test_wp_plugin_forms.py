@@ -68,15 +68,15 @@ def test_magnet_laminated_js_posts_postprint_flags():
 
 
 def test_magnet_laminated_js_branches_on_laminat_field():
-    """Форма 57: свои id и ветка по полю dpdLaminat, id формы 54 не подменяют её."""
+    """Форма 129: свои id и ветка по полю dpdLaminat, id формы 119 не подменяют её."""
     text = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
     assert "get_element_id_by_name(__form_id__, 'dpdLaminat')" in text
-    assert "/* form 54 */" in text
-    assert "/* form 57 */" in text
-    assert "ezfc_functions.get_value_from(2330, true)" in text
-    assert "ezfc_functions.get_value_from(2356, true)" in text
-    assert "ezfc_functions.get_value_from(2331, true)" in text
-    assert "ezfc_functions.get_value_from(2351, true)" in text
+    assert "/* form 119 */" in text
+    assert "/* form 129 */" in text
+    assert "ezfc_functions.get_value_from(4672, true)" in text
+    assert "ezfc_functions.get_value_from(4673, true)" in text
+    assert "ezfc_functions.get_value_from(4674, true)" in text
+    assert "ezfc_functions.get_value_from(4693, true)" in text
     assert "is_epoxy: true" in text
     assert "insaincalc.calcApi('magnet_laminated'" in text
     assert "insaincalc.syncUrl(" in text
@@ -86,9 +86,9 @@ def test_magnet_laminated_js_branches_on_laminat_field():
 
 
 def _magnet_poly_form_posted(radio):
-    """Прогон ветки формы 57. radio — ответ get_value_from радио режима.
+    """Прогон ветки формы 129. radio — ответ get_value_from радио режима.
 
-    dpdLaminat нет, поэтому ветка 54 не выполняется. Режим ищется по имени поля.
+    dpdLaminat нет, поэтому ветка 119 не выполняется. Режим ищется по имени поля.
     """
     src = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
     src = src.replace("{{numN}}", "100").replace("{{numW}}", "50").replace("{{numH}}", "50")
@@ -103,16 +103,16 @@ def _magnet_poly_form_posted(radio):
         "};\n"
         "var ezfc_functions = {\n"
         "  get_value_from: function (id, calc, third, opts) {\n"
-        "    if (id === 2351) return radio;\n"
+        "    if (id === 4693) return radio;\n"
         "    if (opts && opts.return_value === 'index') return [0];\n"
-        "    if (id === 2330) return ['rectangular'];\n"
-        "    if (id === 2331) return ['MagnetVinil04'];\n"
-        "    if (id === 2356) return ['1'];\n"
+        "    if (id === 4672) return ['rectangular'];\n"
+        "    if (id === 4674) return ['MagnetVinil04'];\n"
+        "    if (id === 4673) return ['1'];\n"
         "    return '';\n"
         "  },\n"
         "  get_element_id_by_name: function (formId, name) {\n"
         "    if (name === 'dpdLaminat') return 0;\n"
-        "    return name === 'rdoModeProduction' ? 4693 : 0;\n"
+        "    return name === 'rdoModeProduction' ? 12993 : 0;\n"
         "  }\n"
         "};\n"
         "var posted = null;\n"
@@ -145,14 +145,14 @@ def _magnet_poly_form_posted(radio):
 
 
 def test_magnet_poly_js_empty_radio_checks_standard_option():
-    """Форма 57: пустой radio режима отдаёт число 0. Это не «дешевле» — mode 1.
+    """Форма 129: пустой radio режима отдаёт число 0. Это не «дешевле» — mode 1.
 
-    На боевой пункт «стандарт» — ezfc_element-2351-0 с data-value 1.
+    На боевой пункт «стандарт» — ezfc_element-4693-0 с data-value 1.
     Id на копии берётся по имени. Выбранные [1], [2] и [0] не переотмечаем.
     """
     text = (FORMS / "magnet_laminated.js").read_text(encoding="utf-8")
     assert "querySelector" not in text
-    assert "ezfc_element-2351" not in text
+    assert "ezfc_element-4693" not in text
     assert not re.search(r"\bprice\s*=", text)
 
     for raw in (0, "0"):
@@ -160,7 +160,7 @@ def test_magnet_poly_js_empty_radio_checks_standard_option():
         assert posted["mode"] == 1
         assert posted["url"] == 1
         assert posted["epoxy"] is True
-        assert posted["checked"] == "ezfc_element-4693-0", raw
+        assert posted["checked"] == "ezfc_element-12993-0", raw
 
     for raw in ([1], [2], [0], None):
         posted = _magnet_poly_form_posted(raw)
@@ -185,9 +185,9 @@ def test_form_js_has_form_default_reference():
 
 
 def test_sticker_js_posts_wide_print():
-    """Форма 22: широкие принтеры и ламинация 1064 уходят в calcApi, не только в URL."""
+    """Форма 97: широкие принтеры и ламинация 3643 уходят в calcApi, не только в URL."""
     text = (FORMS / "sticker.js").read_text(encoding="utf-8")
-    assert "var wideLaminat = ezfc_functions.get_value_from(1064, true)[0];" in text
+    assert "var wideLaminat = ezfc_functions.get_value_from(3643, true)[0];" in text
     assert (
         "printerId === 'Technojet160ECO' || printerId === 'HPLatex335' "
         "|| printerId === 'TechnojetXR720'"
@@ -204,31 +204,31 @@ def test_sticker_js_posts_wide_print():
 
 
 def test_sticker_pack_js_branches_on_format_field():
-    """Форма 29: свои id и ветка по полю dpdFormat, id формы 22 не подменяют её."""
+    """Форма 108: свои id и ветка по полю dpdFormat, id формы 97 не подменяют её."""
     text = (FORMS / "sticker.js").read_text(encoding="utf-8")
     assert "get_element_id_by_name(__form_id__, 'dpdFormat')" in text
-    assert "/* form 29 */" in text
-    assert "/* form 22 */" in text
-    assert "ezfc_functions.get_value_from(1062, true)[0]" in text
-    assert "ezfc_functions.get_value_from(1039, true)[0]" in text
-    assert "ezfc_functions.get_value_from(1056, true)[0]" in text
+    assert "/* form 108 */" in text
+    assert "/* form 97 */" in text
+    assert "ezfc_functions.get_value_from(3983, true)[0]" in text
+    assert "ezfc_functions.get_value_from(3984, true)[0]" in text
+    assert "ezfc_functions.get_value_from(4000, true)[0]" in text
     assert "is_find_mark: true" in text
     assert "size_item: 50" in text
     assert "density: 1" in text
-    assert "var wideLaminat = ezfc_functions.get_value_from(1064, true)[0];" in text
+    assert "var wideLaminat = ezfc_functions.get_value_from(3643, true)[0];" in text
     assert "querySelector" not in text
     assert not re.search(r"\bprice\s*=", text)
 
 
 def test_laser_js_calls_laser_api():
-    """Форма 28: материал, резка и режим уходят в calcApi('laser'), без своей цены."""
+    """Форма 98: материал, резка и режим уходят в calcApi('laser'), без своей цены."""
     text = (FORMS / "laser.js").read_text(encoding="utf-8")
     assert "insaincalc.calcApi('laser'" in text
     assert "insaincalc.syncUrl(" in text
     assert "insaincalc.showResult(" in text
-    assert "ezfc_functions.get_value_from(989, true)" in text
-    assert "ezfc_functions.get_value_from(985, true)" in text
-    assert "ezfc_functions.get_value_from(1006, true)[0]" in text
+    assert "ezfc_functions.get_value_from(3674, true)" in text
+    assert "ezfc_functions.get_value_from(3677, true)" in text
+    assert "ezfc_functions.get_value_from(3705, true)[0]" in text
     assert "material_id: materialId" in text
     assert "String(cut) !== 'noCut'" in text
     assert "is_cut_laser" in text
@@ -254,14 +254,14 @@ def test_print_roll_js_writes_eyelet_step_cm_and_reads_radio_zero():
 
 
 def test_print_sheet_js_branches_by_dpd_laminat_with_form_id():
-    """Форма 19/копия 107 определяется через __form_id__ и dpdLaminat, без null и без хардкода id формы."""
+    """Форма 96/107 определяется через __form_id__ и dpdLaminat, без null и без хардкода id формы."""
     text = (FORMS / "print_sheet.js").read_text(encoding="utf-8")
     assert "ezfc_functions.get_element_id_by_name(__form_id__, 'dpdLaminat')" in text
     assert "get_element_id_by_name(null," not in text
     assert "__form_id__ == 19" not in text and "__form_id__ === 19" not in text
     assert "__form_id__ == 107" not in text and "__form_id__ === 107" not in text
     assert "{{numCrease}}" not in text
-    for el_id in (99, 100, 101, 102, 103, 400, 401, 402, 419, 519, 661, 663, 664, 665, 666, 667, 668):
+    for el_id in (3588, 3589, 3590, 3591, 3592, 3593, 3594, 3595, 3596, 3598, 3599, 3600, 3601, 3602, 3603, 3604, 3621):
         assert f"get_value_from({el_id}" in text
     assert "insaincalc.calcApi('print_sheet'" in text
     assert "insaincalc.syncUrl(" in text
@@ -271,8 +271,8 @@ def test_print_sheet_js_branches_by_dpd_laminat_with_form_id():
 def _cards_form_posted(radio):
     """Прогон forms/cards.js. radio — то, что вернул get_value_from элемента режима.
 
-    get_element_id_by_name для режима отдаёт 4292 — id радио на копии 117.
-    Скрипт копии подменяет только get_value_from, поэтому литерал 2311 в
+    get_element_id_by_name для режима отдаёт 11792 — id радио на копии формы 117.
+    Скрипт копии подменяет только get_value_from, поэтому литерал 4292 в
     getElementById на копии input не найдёт.
     """
     src = (FORMS / "cards.js").read_text(encoding="utf-8").replace("{{numN}}", "100")
@@ -288,16 +288,16 @@ def _cards_form_posted(radio):
         "var ezfc_functions = {\n"
         "  get_value_from: function (id, calc, third, opts) {\n"
         "    if (opts && opts.return_value === 'index') {\n"
-        "      if (id === 2289 || id === 2290 || id === 2288) return [0];\n"
+        "      if (id === 4268 || id === 4270 || id === 4269) return [0];\n"
         "      return '';\n"
         "    }\n"
-        "    if (id === 2311) return radio;\n"
-        "    if (id === 2289) return ['White'];\n"
-        "    if (id === 2290) return ['gloss'];\n"
+        "    if (id === 4292) return radio;\n"
+        "    if (id === 4268) return ['White'];\n"
+        "    if (id === 4270) return ['gloss'];\n"
         "    return '';\n"
         "  },\n"
         "  get_element_id_by_name: function (formId, name) {\n"
-        "    return name === 'rdoModeProduction' ? 4292 : 0;\n"
+        "    return name === 'rdoModeProduction' ? 11792 : 0;\n"
         "  }\n"
         "};\n"
         "var posted = null;\n"
@@ -330,12 +330,12 @@ def _cards_form_posted(radio):
 
 
 def test_cards_js_empty_radio_is_mode_one():
-    """Форма 56: пустой radio режима отдаёт число 0. Это не «дешевле» — mode 1, как calcPlasticCards.
+    """Форма 117: пустой radio режима отдаёт число 0. Это не «дешевле» — mode 1, как calcPlasticCards.
 
     Выбранные значения приходят массивом и сохраняются. Массив [0] не схлопывается в 1.
     """
     text = (FORMS / "cards.js").read_text(encoding="utf-8")
-    assert "get_value_from(2311, true)" in text
+    assert "get_value_from(4292, true)" in text
     assert "querySelector" not in text
     assert not re.search(r"\bprice\s*=", text)
 
@@ -361,19 +361,19 @@ def test_cards_js_empty_radio_is_mode_one():
 def test_cards_js_empty_radio_checks_standard_option():
     """Скаляр 0 и «0» уже дают mode 1. Радио «стандарт» (индекс 0) надо отметить.
 
-    На боевой это ezfc_element-2311-0 с data-value 1. Id берётся по имени поля:
-    на копии 117 радио — 4292. Выбранные [1] и [2] не переотмечаем.
+    На боевой 117 это ezfc_element-4292-0 с data-value 1. Id берётся по имени поля:
+    на копии радио — 11792. Выбранные [1] и [2] не переотмечаем.
     """
     text = (FORMS / "cards.js").read_text(encoding="utf-8")
     assert "querySelector" not in text
-    assert "ezfc_element-2311" not in text
+    assert "ezfc_element-4292" not in text
     assert not re.search(r"\bprice\s*=", text)
 
     for raw in (0, "0"):
         posted = _cards_form_posted(raw)
         assert posted["mode"] == 1
         assert posted["url"] == 1
-        assert posted["checked"] == "ezfc_element-4292-0", raw
+        assert posted["checked"] == "ezfc_element-11792-0", raw
 
     for raw in ([1], [2], [0], None):
         assert _cards_form_posted(raw)["checked"] is None, raw

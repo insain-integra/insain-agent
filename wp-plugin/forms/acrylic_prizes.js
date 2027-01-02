@@ -1,9 +1,9 @@
-// Форма 78 CalcAcrilycPrizes, элемент cjsCalc (3081). Id полей — боевой формы 78.
-// Слои — repeatable form 77 (setLayers) внутри frmStellaLayers (3076) и frmBazisLayers (3100).
+// Форма 91 CalcAcrilycPrizes, элемент cjsCalc (3471). Id полей — боевой формы 91.
+// Слои — repeatable form 77 (setLayers) внутри frmStellaLayers (3466) и frmBazisLayers (3469).
 // Сбор слоёв — тот же DOM по классам, что в боевом cjsCalc: get_value_from не обходит
 // экземпляры repeatable (id 3063–3068 — шаблон формы 77, не набор значений по рядам).
 var qty = {{numN}};
-var modeRaw = ezfc_functions.get_value_from(3094, true)[0];
+var modeRaw = ezfc_functions.get_value_from(3484, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

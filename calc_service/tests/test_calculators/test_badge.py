@@ -594,18 +594,18 @@ def test_form31_difficulty_complex(calc):
 
 
 def test_form31_js_keeps_form64_ids():
-    """Форма 31 в том же badge.js: свои id, блоки form 31/64, id лида на месте."""
+    """Форма 123 в том же badge.js: свои id, блоки form 123/114, id лида на месте."""
     js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
     text = js_path.read_text(encoding="utf-8")
     assert "get_element_id_by_name(__form_id__, 'dpdMetallBlank')" in text
-    assert "/* form 31 */" in text
-    assert "/* form 64 */" in text
+    assert "/* form 123 */" in text
+    assert "/* form 114 */" in text
     assert "insaincalc.calcApi('badge'" in text
     assert "insaincalc.syncUrl(" in text
     assert "insaincalc.showResult(" in text
-    assert "ezfc_functions.get_value_from(2566, true)[0]" in text
-    assert "ezfc_functions.get_value_from(2589, true)[0]" in text
-    for el_id in (2598, 2599, 2600, 2603, 2604, 2605, 2607, 2608, 2609, 2610, 2611, 2626):
+    assert "ezfc_functions.get_value_from(4488, true)[0]" in text
+    assert "ezfc_functions.get_value_from(4511, true)[0]" in text
+    for el_id in (4183, 4184, 4185, 4188, 4189, 4190, 4192, 4193, 4194, 4195, 4196, 4211):
         assert f"get_value_from({el_id}" in text
     assert "{{numGraveW}}" not in text
     assert "{{numGraveH}}" not in text
@@ -715,25 +715,25 @@ def test_form60_metal_flag_difficulty(calc):
 
 
 def test_form60_js_keeps_other_forms():
-    """Форма 60 в том же badge.js: свои id, развилка по MetalBlank, блоки 31 и 64 на месте."""
+    """Форма 124 в том же badge.js: свои id, развилка по MetalBlank, блоки 123 и 114 на месте."""
     js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
     text = js_path.read_text(encoding="utf-8")
     assert "function formHasMetalBlank" in text
     assert "value === 'MetalBlank'" in text
     assert "querySelector" not in text
-    start = text.index("/* form 60 */")
+    start = text.index("/* form 124 */")
     end = text.index("/* /form */", start)
     block = text[start:end]
     assert "insaincalc.calcApi('badge'" in text
     assert "insaincalc.syncUrl(" in block
-    for el_id in (2444, 2440, 2464, 2441, 2442, 2445, 2460):
+    for el_id in (4518, 4521, 4522, 4523, 4524, 4526, 4541):
         assert f"get_value_from({el_id}" in block
     assert "metal_blank_id" in block
     assert "is_epoxy_sticker" in block
-    assert "get_value_from(2566" not in block
-    assert "/* form 31 */" in text
-    assert "/* form 64 */" in text
-    assert "get_value_from(2566, true)[0]" in text
+    assert "get_value_from(4488" not in block
+    assert "/* form 123 */" in text
+    assert "/* form 114 */" in text
+    assert "get_value_from(4488, true)[0]" in text
 
 
 # ── Эталон дефолта формы 61 (CalcPins) ───────────────────────────────
@@ -906,7 +906,7 @@ def test_form61_options(calc, name, extra, expected):
 
 
 def test_form61_js_keeps_other_forms():
-    """Форма 61 в том же badge.js: свои id, развилка по PET07, блоки 60, 31 и 64 на месте."""
+    """Форма 125 в том же badge.js: свои id, развилка по PET07, блоки 124, 123 и 114 на месте."""
     js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
     text = js_path.read_text(encoding="utf-8")
     assert "function formHasMaterialOption" in text
@@ -915,21 +915,21 @@ def test_form61_js_keeps_other_forms():
     assert "querySelector" not in text
     assert "{{numGraveW}}" not in text
     assert "{{numGraveH}}" not in text
-    start = text.index("/* form 61 */")
+    start = text.index("/* form 125 */")
     end = text.index("/* /form */", start)
     block = text[start:end]
     assert "insaincalc.calcApi('badge'" in text
     assert "insaincalc.syncUrl(" in block
     assert "insaincalc.showResult(" in text
-    for el_id in (2468, 2471, 2473, 2474, 2476, 2491, 2495, 2496, 2497, 2498, 2499, 2500):
+    for el_id in (4550, 4551, 4552, 4555, 4556, 4557, 4559, 4560, 4561, 4562, 4563, 4578):
         assert f"get_value_from({el_id}" in block
     assert "is_print: false" in block
-    assert "get_value_from(2598" not in block
-    assert "get_value_from(2566" not in block
-    assert "get_value_from(2444" not in block
-    assert "/* form 60 */" in text
-    assert "/* form 31 */" in text
-    assert "/* form 64 */" in text
+    assert "get_value_from(4183" not in block
+    assert "get_value_from(4488" not in block
+    assert "get_value_from(4518" not in block
+    assert "/* form 124 */" in text
+    assert "/* form 123 */" in text
+    assert "/* form 114 */" in text
 
 
 # ── Эталон дефолта формы 84 (CalcBadgeLamination) ────────────────────
@@ -1091,7 +1091,7 @@ def test_form84_options(calc, name, extra, expected):
 
 
 def test_form84_js_keeps_other_forms():
-    """Форма 84 в том же badge.js: свои id, развилка до формы 61, блоки 60, 31, 61 и 64 на месте."""
+    """Форма 126 в том же badge.js: свои id, развилка до формы 125, блоки 124, 123, 125 и 114 на месте."""
     js_path = _calc_service.parent / "wp-plugin" / "forms" / "badge.js"
     text = js_path.read_text(encoding="utf-8")
     assert "function formHasMaterialOption" in text
@@ -1099,21 +1099,21 @@ def test_form84_js_keeps_other_forms():
     assert "chkUVPrint" in text
     assert "querySelector" not in text
     assert "{{numGraveW}}" not in text
-    start = text.index("/* form 84 */")
+    start = text.index("/* form 126 */")
     end = text.index("/* /form */", start)
     block = text[start:end]
     assert "insaincalc.calcApi('badge'" in text
     assert "insaincalc.syncUrl(" in block
     assert "insaincalc.showResult(" in text
-    for el_id in (3249, 3252, 3254, 3255, 3257, 3272):
+    for el_id in (4585, 4588, 4589, 4590, 4592, 4607):
         assert f"get_value_from({el_id}" in block
     assert "is_print: true" in block
-    assert "get_value_from(2468" not in block
-    assert "get_value_from(2566" not in block
-    assert "get_value_from(2444" not in block
-    assert "get_value_from(2598" not in block
-    assert text.index("/* form 84 */") < text.index("/* form 61 */")
-    assert "/* form 60 */" in text
-    assert "/* form 31 */" in text
-    assert "/* form 61 */" in text
-    assert "/* form 64 */" in text
+    assert "get_value_from(4550" not in block
+    assert "get_value_from(4488" not in block
+    assert "get_value_from(4518" not in block
+    assert "get_value_from(4183" not in block
+    assert text.index("/* form 126 */") < text.index("/* form 125 */")
+    assert "/* form 124 */" in text
+    assert "/* form 123 */" in text
+    assert "/* form 125 */" in text
+    assert "/* form 114 */" in text

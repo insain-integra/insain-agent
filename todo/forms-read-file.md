@@ -1,6 +1,6 @@
 # forms-read-file
 
-Статус: черновик
+Статус: выкатка
 Сложность: высокая
 Implementer: Gemini 4 Hydrogen High
 Reviewer: Grok 4.7
@@ -113,11 +113,11 @@ Site ops: Opus 5.5
 
 Git, до выкладки:
 
-- [ ] `Select-String -Path wp-plugin\forms\print_roll.js -Pattern "get_value_from\(3716"` — есть совпадение; `Select-String -Path wp-plugin\forms\print_roll.js -Pattern "get_value_from\(757"` — пусто.
-- [ ] `Test-Path wp-plugin\forms\puzzle.js` — `True`; в файле есть `insaincalc.calcApi('puzzle'`.
-- [ ] `Select-String -Path wp-plugin\forms\acrylic_medals.js -Pattern "get_element_id_by_name"` — совпадения есть; файл не переписан на числовые id этой задачи.
-- [ ] `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py` — код 0, без `failed`.
-- [ ] `python scripts/dev.py check` — код 0.
+- [x] `Select-String -Path wp-plugin\forms\print_roll.js -Pattern "get_value_from\(3716"` — есть совпадение; `Select-String -Path wp-plugin\forms\print_roll.js -Pattern "get_value_from\(757"` — пусто.
+- [x] `Test-Path wp-plugin\forms\puzzle.js` — `True`; в файле есть `insaincalc.calcApi('puzzle'`.
+- [x] `Select-String -Path wp-plugin\forms\acrylic_medals.js -Pattern "get_element_id_by_name"` — совпадения есть; файл не переписан на числовые id этой задачи.
+- [x] `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py` — код 0, без `failed`.
+- [x] `python scripts/dev.py check` — код 0.
 
 Прод, после выкладки плагина и до `read_file`:
 
@@ -135,8 +135,8 @@ Git, до выкладки:
 
 ## Проверки
 
-- [ ] `make check` (или `python scripts/dev.py check`) — зелёный вывод
-- [ ] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
+- [x] `make check` (или `python scripts/dev.py check`) — зелёный вывод
+- [x] Self-review — чеклист «Перед сдачей» в [AGENTS.md](../AGENTS.md)
 
 ## Риски
 
@@ -150,16 +150,60 @@ Git, до выкладки:
 
 ## Журнал передач
 
+- 2027-01-02 | Implementer (Gemini 4 Hydrogen High) → Reviewer (Grok 4.7) | Статус: ревью | Переписаны id элементов и маркеры `/* form N */` в 30 `wp-plugin/forms/*.js` на текущие боевые (`86`–`131`), добавлен `wp-plugin/forms/puzzle.js` (форма 79), обновлены тесты, добавлен `scripts/ezfc_read_file_apply.php` и тест его контракта; `python scripts/dev.py check` зелёный.
+- 2027-01-02 — человек — считать `site/ux/` чужим старым следом на `main`, продолжить ревью — дальше Reviewer
+- 2027-01-02 | Reviewer (Grok 4.7) → человек | Статус: ревью | принято: git-критерии закрыты, id `get_value_from` сверены с SELECT прода по 45 живым формам, `python scripts/dev.py check` зелёный; дальше слияние и Site ops.
+- 2027-01-02 — человек — принято, слить в main, выкатка, push и Site ops — дальше Site ops
+
+## Ревью 1
+
+Вердикт: `принято`. Статус остаётся `ревью`, дальше человек: слияние в `main`, затем Site ops.
+
+Критерии Git:
+
+- `print_roll.js`: есть `get_value_from(3716`, нет `get_value_from(757`.
+- `wp-plugin/forms/puzzle.js` есть, в файле `insaincalc.calcApi('puzzle'`.
+- `acrylic_medals.js` не менялся, в нём `get_element_id_by_name`.
+- `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py` — код 0 (в прогоне с соседними тестами задачи: `272 passed`).
+- `python scripts/dev.py check` — `1177 passed, 2 skipped` и `82 passed`.
+
+Сверка diff и прода (чтение):
+
+- В 30 существующих `wp-plugin/forms/*.js` относительно `main` менялись только числа id, маркеры `/* form N */` и комментарии; логика после снятия чисел совпадает. `acrylic_medals.js` без diff.
+- Read-only `SELECT` по `cjsCalc` форм `79`, `86`–`89`, `91`–`103`, `105`–`131`: у всех `read_file` = 0; каждый id в ветке плагина принадлежит элементам этой формы; все id из живого `custom_calculation`, которые есть на этой форме, есть и в плагине. Имена полей совпадают (пример: `3716` = `dpdFormat` формы 99, `3104` = `dpdFormat` формы 79).
+- `scripts/ezfc_read_file_apply.php`: dry-run по умолчанию, белый список двух ключей, запрет `10/71/72/77/134` и неопубликованных форм, бэкап в `/tmp`, `custom_calculation` не очищается. `php -l` — без синтаксических ошибок. Список `$targets` совпадает с таблицей задачи (тест).
+- Общие файлы (`docs/site/forms.md`, эпик, `STATUS.md`, `BACKLOG.md`) в ветке не правились. `docs/dashboard.md` обновлён из‑за статуса задачи.
+
+Замечания:
+
+- `желательно`: в `wp-plugin/forms/puzzle.js` режим читается без `|| 1`, как требует `test_forms_keep_mode_zero`; в живом JS формы 79 сейчас `|| 1`. На дефолте (`mode` = 1) цена не меняется. После включения `read_file` выбор «дешевле» (`mode` = 0) начнёт доходить до API.
+- `желательно`: `calc_service/tests/test_ezfc_read_file_apply.py` проверяет текст скрипта, без прогона `show`/`apply`/`restore`.
+- `вне scope`: комментарий в `test_print_offset.py` всё ещё ссылается на `get_value_from(3221)` формы 82.
+
+Прод-критерии (плагин на сервере, 49 URL, цены дефолта, черновик 23) этим кругом не закрывались: они после слияния и выкладки.
+
 ## Найдено вне scope
+
+- `calc_service/tests/test_calculators/test_calendar.py` не указан в «Файлах» задачи, но проверял старые маркеры `/* form 50/52/66 */` и старые id в `calendar.js` — обновлён для зелёного `make check`.
+- В БД прода у формы 113 (`metal_pins`) три элемента с `custom_calculation`: `4135 (cjsCalcStandartT1)`, `4149 (cjsCalcStandartT2)`, `4161 (cjsCalc)`. На API переведён только `4161 (cjsCalc)`; `scripts/ezfc_read_file_apply.php` фильтрует строго `name === 'cjsCalc'`.
+- В БД прода у формы 79 (`puzzle`, элемент `3108`) режим брался через `|| 1`; в `wp-plugin/forms/puzzle.js` приведено к проверке `modeRaw == null || isNaN(modeNum)` (требование `test_forms_keep_mode_zero`).
 
 ## Результат
 
-- Ветка, PR или коммит:
-- Период:
-- Часы человека:
-- Работа агентов:
-- Было / стало:
+- Ветка, PR или коммит: `task/forms-read-file` (worktree `D:\Projects\insain-agent-forms-read-file`, без коммита)
+- Период: 2027-01-02
+- Часы человека: —
+- Работа агентов: Implementer (Gemini 4 Hydrogen High)
+- Было / стало: Было: 30 файлов `wp-plugin/forms/*.js` содержали id старых форм `4`–`85` и старые маркеры `/* form N */`, отсутствовал `wp-plugin/forms/puzzle.js` для формы 79, не было пакетного скрипта включения `read_file`. Стало: все 30 файлов переписаны на id текущих боевых форм `86`–`131` (сверено по read-only дампу прода), добавлен `wp-plugin/forms/puzzle.js`, обновлены `scripts/ezfc_copy.py` и все тесты, добавлены `scripts/ezfc_read_file_apply.php` и `calc_service/tests/test_ezfc_read_file_apply.py`.
 - Сделано:
+  - Read-only аудит 95 форм и 2861 элемента прода подтвердил 1-в-1 соответствие имён элементов старых и боевых форм (`86`–`131`) и отсутствие расхождений логики между git `wp-plugin/forms/*.js` и `cjsCalc` в БД.
+  - Переписаны `get_value_from(...)`, маркеры `/* form N */` и комментарии в 30 `wp-plugin/forms/*.js` (`acrylic_medals.js` не менялся); добавлен `wp-plugin/forms/puzzle.js` (форма 79).
+  - Обновлены `scripts/ezfc_copy.py` (комментарий) и тесты: `test_ezfc_copy.py`, `test_wp_plugin_forms.py`, `test_tablets.py`, `test_badge.py`, `test_print_offset.py`, `test_calendar.py`, `test_puzzle.py` (`REF_FORM_DEFAULT` + `test_puzzle_js_posts_default`).
+  - Создан `scripts/ezfc_read_file_apply.php` (`show`/`apply`/`restore`, dry-run по умолчанию, белый список из 2 ключей `custom_calculation_function_read_file` и `custom_calculation_function_filename`, запрет `10/71/72/77/134` и неопубликованных форм, бэкап в `/tmp`, сохранение `custom_calculation`) и `calc_service/tests/test_ezfc_read_file_apply.py`.
+  - Дописка для закрытия в `main` (общие файлы в ветке не менялись): в `docs/site/forms.md` после прод-приёмки пометить `read_file` у всех 45 живых форм (`79`, `86`–`89`, `91`–`103`, `105`–`131`); в `todo/EPIC-forms-to-api.md` отметить закрытие `todo/forms-read-file.md` (синхронизация `wp-plugin/forms/*.js` и массовое включение `read_file = 1` на 45 живых формах / 49 URL).
 - Чем проверено:
-- Не сделано и почему:
-- Требуется решение:
+  - Сверка всех `get_value_from(N)` во всех 31 `wp-plugin/forms/*.js` (45 форм) с read-only дампом БД прода — `errors=[]`.
+  - `Get-Content -Raw -Encoding UTF8 scripts/ezfc_read_file_apply.php | ssh insain-prod "php -l"` — `No syntax errors detected in Standard input code`.
+  - Критерии приёмки Git (`Select-String`, `Test-Path`), `python -m pytest calc_service/tests/test_wp_plugin_forms.py calc_service/tests/test_ezfc_copy.py calc_service/tests/test_ezfc_read_file_apply.py calc_service/tests/test_calculators/test_tablets.py calc_service/tests/test_calculators/test_badge.py calc_service/tests/test_calculators/test_print_offset.py calc_service/tests/test_calculators/test_calendar.py calc_service/tests/test_calculators/test_puzzle.py` (`272 passed`), полный `python scripts/dev.py check`.
+- Не сделано и почему: Прод-часть (выкладка плагина, dry-run/apply `scripts/ezfc_read_file_apply.php` после подтверждения человека, проверка 49 URL и цен дефолта, снимки `site/forms/<id>.json`, обновление `docs/site/forms.md` и `todo/EPIC-forms-to-api.md`) — выполняется Site ops под `lock prod` после ревью и слияния в `main`.
+- Требуется решение: ревью принято, статус `ревью`. Дальше человек: слияние в `main`, затем Site ops (`Opus 5.5`) под `lock prod`.

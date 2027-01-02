@@ -311,19 +311,19 @@ def test_form83_default_print_offset_promo_modes(calc):
 
 
 def test_form83_js_keeps_form82_ids_and_branches_by_format():
-    """Форма 83 — своя ветка по отсутствию dpdFormat. Id формы 82 остаются."""
+    """Форма 109 — своя ветка по отсутствию dpdFormat. Id формы 100 остаются."""
     text = (
         Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "print_offset.js"
     ).read_text(encoding="utf-8")
     assert "get_element_id_by_name(__form_id__, 'dpdFormat')" in text
     assert "get_element_id_by_name(null," not in text
-    assert "/* form 82 */" in text
-    assert "/* form 83 */" in text
+    assert "/* form 100 */" in text
+    assert "/* form 109 */" in text
     assert "__form_id__ == 83" not in text and "__form_id__ === 83" not in text
-    assert "ezfc_functions.get_value_from(3189, true)[0]" in text
-    assert "ezfc_functions.get_value_from(3221, true)[0]" in text
-    assert "ezfc_functions.get_value_from(3242, true)[0]" in text
-    assert "3208" in text
+    assert "ezfc_functions.get_value_from(3758, true)[0]" in text
+    assert "ezfc_functions.get_value_from(3772, true)[0]" in text
+    assert "ezfc_functions.get_value_from(4024, true)[0]" in text
+    assert "3759" in text
     assert "OffsetPromoViz1000" in text
     assert "insaincalc.calcApi('print_offset'" in text
     assert "insaincalc.syncUrl(" in text

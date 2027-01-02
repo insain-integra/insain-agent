@@ -1,13 +1,13 @@
-// Форма 23 CalcPrintWide, элемент cjsCalc (776). Id полей — боевой формы 23.
+// Форма 99 CalcPrintWide, элемент cjsCalc (3735). Id полей — боевой формы 99.
 var qty = {{numN}};
-var formatRaw = ezfc_functions.get_value_from(757, true);
-var formatIndex = ezfc_functions.get_value_from(757, true, false, { return_value: 'index' })[0];
+var formatRaw = ezfc_functions.get_value_from(3716, true);
+var formatIndex = ezfc_functions.get_value_from(3716, true, false, { return_value: 'index' })[0];
 // Значение dpdFormat — «ширина, высота» в мм, например «1189,841». Свой размер — «0».
 var formatParts = String(formatRaw == null ? '' : formatRaw).split(',');
 var width = parseInt(formatParts[0], 10);
 var height = parseInt(formatParts.length > 1 ? formatParts[1] : '', 10);
-var customWRaw = ezfc_functions.get_value_from(759, true);
-var customHRaw = ezfc_functions.get_value_from(760, true);
+var customWRaw = ezfc_functions.get_value_from(3717, true);
+var customHRaw = ezfc_functions.get_value_from(3718, true);
 var customW = Number(String(customWRaw == null ? '' : customWRaw).replace(',', '.'));
 var customH = Number(String(customHRaw == null ? '' : customHRaw).replace(',', '.'));
 // Поля своего размера в сантиметрах. В API уходят миллиметры.
@@ -15,17 +15,17 @@ if (!width) {
     width = customW * 10;
     height = customH * 10;
 }
-var materialId = ezfc_functions.get_value_from(762, true)[0];
-var materialIndex = ezfc_functions.get_value_from(762, true, false, { return_value: 'index' })[0];
-var printerId = ezfc_functions.get_value_from(761, true)[0];
-var printerIndex = ezfc_functions.get_value_from(761, true, false, { return_value: 'index' })[0];
+var materialId = ezfc_functions.get_value_from(3719, true)[0];
+var materialIndex = ezfc_functions.get_value_from(3719, true, false, { return_value: 'index' })[0];
+var printerId = ezfc_functions.get_value_from(3720, true)[0];
+var printerIndex = ezfc_functions.get_value_from(3720, true, false, { return_value: 'index' })[0];
 // 0 — «нет». Глянец и мат старый JS не различает: оба только включают ламинацию.
-var laminatRaw = ezfc_functions.get_value_from(764, true)[0];
-var laminatIndex = ezfc_functions.get_value_from(764, true, false, { return_value: 'index' })[0];
+var laminatRaw = ezfc_functions.get_value_from(3722, true)[0];
+var laminatIndex = ezfc_functions.get_value_from(3722, true, false, { return_value: 'index' })[0];
 var laminatNum = Number(laminatRaw);
 var laminat = (laminatRaw === '' || laminatRaw == null || isNaN(laminatNum)) ? 0 : laminatNum;
 // Чекбокс: get_value_from → 'true' у включённой опции.
-var isJoining = ezfc_functions.get_value_from(810, true) == 'true';
+var isJoining = ezfc_functions.get_value_from(3721, true) == 'true';
 // data-value 1 — одинаковая обработка, 2 — разная. В URL value 0/1, не data-value.
 // ezFC не отмечает радио со value 0: rdoProcessEdge=0 оставляет пункт пустым,
 // условие прячет край и шаг. Отмечаем индекс 0 и даём форме пересчитать.
@@ -35,7 +35,7 @@ try {
 } catch (eProcessUrl) {
     processUrl = '';
 }
-var processListed = ezfc_functions.get_value_from(800, true);
+var processListed = ezfc_functions.get_value_from(3723, true);
 var deferEdgeZero = false;
 if (!(processListed && typeof processListed === 'object') && processUrl === '0' && !insaincalc._printRollEdgeZero) {
     insaincalc._printRollEdgeZero = true;
@@ -47,42 +47,42 @@ if (!(processListed && typeof processListed === 'object') && processUrl === '0' 
         deferEdgeZero = true;
     } else if (processInput) {
         processInput.checked = true;
-        processListed = ezfc_functions.get_value_from(800, true);
+        processListed = ezfc_functions.get_value_from(3723, true);
     }
 }
 if (!(processListed && typeof processListed === 'object') && processUrl === '0') {
     processListed = [1];
 }
 var processRaw = (processListed && typeof processListed === 'object') ? processListed[0] : processListed;
-var processIndexListed = ezfc_functions.get_value_from(800, true, false, { return_value: 'index' });
+var processIndexListed = ezfc_functions.get_value_from(3723, true, false, { return_value: 'index' });
 var processIndex = (processIndexListed && typeof processIndexListed === 'object') ? processIndexListed[0] : processIndexListed;
 if (processUrl === '0' && (processIndex === '' || processIndex == null)) {
     processIndex = 0;
 }
 var processNum = Number(processRaw);
 var sameEdges = processNum === 1;
-var edgeCode = ezfc_functions.get_value_from(799, true)[0];
-var edgeIndex = ezfc_functions.get_value_from(799, true, false, { return_value: 'index' })[0];
-var stepAllNum = Number(ezfc_functions.get_value_from(772, false));
+var edgeCode = ezfc_functions.get_value_from(3724, true)[0];
+var edgeIndex = ezfc_functions.get_value_from(3724, true, false, { return_value: 'index' })[0];
+var stepAllNum = Number(ezfc_functions.get_value_from(3725, false));
 var stepAll = isNaN(stepAllNum) ? 0 : stepAllNum;
-var edgeTop = ezfc_functions.get_value_from(807, true)[0];
-var edgeTopIndex = ezfc_functions.get_value_from(807, true, false, { return_value: 'index' })[0];
-var stepTopNum = Number(ezfc_functions.get_value_from(808, false));
+var edgeTop = ezfc_functions.get_value_from(3726, true)[0];
+var edgeTopIndex = ezfc_functions.get_value_from(3726, true, false, { return_value: 'index' })[0];
+var stepTopNum = Number(ezfc_functions.get_value_from(3727, false));
 var stepTop = isNaN(stepTopNum) ? 0 : stepTopNum;
-var edgeRight = ezfc_functions.get_value_from(801, true)[0];
-var edgeRightIndex = ezfc_functions.get_value_from(801, true, false, { return_value: 'index' })[0];
-var stepRightNum = Number(ezfc_functions.get_value_from(802, false));
+var edgeRight = ezfc_functions.get_value_from(3728, true)[0];
+var edgeRightIndex = ezfc_functions.get_value_from(3728, true, false, { return_value: 'index' })[0];
+var stepRightNum = Number(ezfc_functions.get_value_from(3729, false));
 var stepRight = isNaN(stepRightNum) ? 0 : stepRightNum;
-var edgeBottom = ezfc_functions.get_value_from(804, true)[0];
-var edgeBottomIndex = ezfc_functions.get_value_from(804, true, false, { return_value: 'index' })[0];
-var stepBottomNum = Number(ezfc_functions.get_value_from(805, false));
+var edgeBottom = ezfc_functions.get_value_from(3730, true)[0];
+var edgeBottomIndex = ezfc_functions.get_value_from(3730, true, false, { return_value: 'index' })[0];
+var stepBottomNum = Number(ezfc_functions.get_value_from(3731, false));
 var stepBottom = isNaN(stepBottomNum) ? 0 : stepBottomNum;
-var edgeLeft = ezfc_functions.get_value_from(803, true)[0];
-var edgeLeftIndex = ezfc_functions.get_value_from(803, true, false, { return_value: 'index' })[0];
-var stepLeftNum = Number(ezfc_functions.get_value_from(806, false));
+var edgeLeft = ezfc_functions.get_value_from(3732, true)[0];
+var edgeLeftIndex = ezfc_functions.get_value_from(3732, true, false, { return_value: 'index' })[0];
+var stepLeftNum = Number(ezfc_functions.get_value_from(3733, false));
 var stepLeft = isNaN(stepLeftNum) ? 0 : stepLeftNum;
 // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(790, true)[0];
+var modeRaw = ezfc_functions.get_value_from(3749, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

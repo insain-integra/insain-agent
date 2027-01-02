@@ -1,49 +1,49 @@
-// Форма 40 CalcHeatPress, элемент cjsCalc (1570). Id полей — боевой формы 40.
-// numDensity (1562) скрыт, пока сложность не 1.7: calculate_when_hidden=0, на дефолте в расчёт уходит 0.
+// Форма 105 CalcHeatPress, элемент cjsCalc (3905). Id полей — боевой формы 105.
+// numDensity (3902) скрыт, пока сложность не 1.7: calculate_when_hidden=0, на дефолте в расчёт уходит 0.
 // {{numDensity}} — factor 0.01 уже внутри, скрытое поле даёт 0.
-// ckbMaterialCostomer (2283) передаётся в API как is_customer_material (+25% к цене).
+// ckbMaterialCostomer (3891) передаётся в API как is_customer_material (+25% к цене).
 var qty = {{numN}};
 var width = {{numW}};
 var height = {{numH}};
-var itemType = ezfc_functions.get_value_from(1542, true)[0];
-var itemIndex = ezfc_functions.get_value_from(1542, true, false, { return_value: 'index' })[0];
-var transferType = ezfc_functions.get_value_from(1546, true)[0];
-var transferIndex = ezfc_functions.get_value_from(1546, true, false, { return_value: 'index' })[0];
+var itemType = ezfc_functions.get_value_from(3890, true)[0];
+var itemIndex = ezfc_functions.get_value_from(3890, true, false, { return_value: 'index' })[0];
+var transferType = ezfc_functions.get_value_from(3892, true)[0];
+var transferIndex = ezfc_functions.get_value_from(3892, true, false, { return_value: 'index' })[0];
 
 // Параметры ветки film
-var filmMaterialId = ezfc_functions.get_value_from(1555, true)[0];
-var filmMaterialIndex = ezfc_functions.get_value_from(1555, true, false, { return_value: 'index' })[0];
+var filmMaterialId = ezfc_functions.get_value_from(3897, true)[0];
+var filmMaterialIndex = ezfc_functions.get_value_from(3897, true, false, { return_value: 'index' })[0];
 var filmColors = Number({{numFilm}}) || 1;
 var sizeItem = Number({{numSizeItem}}) || 0;
 var density = Number({{numDensity}});
 if (isNaN(density)) density = 0;
-var difficultyRaw = ezfc_functions.get_value_from(1563, true)[0];
-var difficultyIndex = ezfc_functions.get_value_from(1563, true, false, { return_value: 'index' })[0];
+var difficultyRaw = ezfc_functions.get_value_from(3903, true)[0];
+var difficultyIndex = ezfc_functions.get_value_from(3903, true, false, { return_value: 'index' })[0];
 var difficultyNum = Number(difficultyRaw);
 var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
 
 // Плотность в URL — сырое значение поля (25, не 0.25) и только когда оно видно.
 var densityUrl = '';
 if (transferType === 'film' && String(difficultyRaw) === '1.7') {
-    var densityRaw = ezfc_functions.get_value_from(1562, true, true);
+    var densityRaw = ezfc_functions.get_value_from(3902, true, true);
     densityUrl = Number(String(densityRaw == null ? '' : densityRaw).replace('%', '').replace(',', '.'));
     if (isNaN(densityUrl)) densityUrl = '';
 }
 
 // Параметры ветки silk
 var silkColor = Number({{numSilkColor}}) || 1;
-var tShirtColorRaw = ezfc_functions.get_value_from(1591, true)[0];
-var tShirtColorIndex = ezfc_functions.get_value_from(1591, true, false, { return_value: 'index' })[0];
+var tShirtColorRaw = ezfc_functions.get_value_from(3894, true)[0];
+var tShirtColorIndex = ezfc_functions.get_value_from(3894, true, false, { return_value: 'index' })[0];
 var addWhite = Number(tShirtColorRaw) || 0;
 
-// Изделие заказчика (+25% к итоговой цене в cjsCalc формы 40, элемент 2283)
-var customerRaw = ezfc_functions.get_value_from(2283, true);
+// Изделие заказчика (+25% к итоговой цене в cjsCalc формы 105, элемент 3891)
+var customerRaw = ezfc_functions.get_value_from(3891, true);
 var isCustomerMaterial = (Array.isArray(customerRaw) && customerRaw[0] === 'isMaterialCustomer')
     || customerRaw === 'isMaterialCustomer'
     || customerRaw == 'true';
 
-// 0 — «дешевле» (на форме 40 опций 0 нет). Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(3182, true)[0];
+// 0 — «дешевле» (на форме 105 опций 0 нет). Пустое поле → 1; ноль нельзя отбрасывать через ||.
+var modeRaw = ezfc_functions.get_value_from(3918, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

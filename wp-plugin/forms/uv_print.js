@@ -1,26 +1,26 @@
-// Форма 26 CalcUVPrint, элемент cjsCalc (910). Id полей — боевой формы 26.
+// Форма 87 CalcUVPrint, элемент cjsCalc (3356). Id полей — боевой формы 87.
 var qty = {{numN}};
 var width = {{numW}};
 var height = {{numH}};
 var itemWidth = {{numItemW}};
 var itemHeight = {{numItemH}};
-var color = ezfc_functions.get_value_from(895, true)[0];
-var colorIndex = ezfc_functions.get_value_from(895, true, false, { return_value: 'index' })[0];
-var resolution = Number(ezfc_functions.get_value_from(934, true)[0]) || 0;
-var resolutionIndex = ezfc_functions.get_value_from(934, true, false, { return_value: 'index' })[0];
-var surfaceRaw = ezfc_functions.get_value_from(891, true)[0];
-var surfaceIndex = ezfc_functions.get_value_from(891, true, false, { return_value: 'index' })[0];
-var materialIndex = ezfc_functions.get_value_from(896, true, false, { return_value: 'index' })[0];
-var presetRaw = ezfc_functions.get_value_from(933, true)[0];
-var presetIndex = ezfc_functions.get_value_from(933, true, false, { return_value: 'index' })[0];
-var modeRaw = ezfc_functions.get_value_from(2866, true)[0];
+var color = ezfc_functions.get_value_from(3342, true)[0];
+var colorIndex = ezfc_functions.get_value_from(3342, true, false, { return_value: 'index' })[0];
+var resolution = Number(ezfc_functions.get_value_from(3345, true)[0]) || 0;
+var resolutionIndex = ezfc_functions.get_value_from(3345, true, false, { return_value: 'index' })[0];
+var surfaceRaw = ezfc_functions.get_value_from(3346, true)[0];
+var surfaceIndex = ezfc_functions.get_value_from(3346, true, false, { return_value: 'index' })[0];
+var materialIndex = ezfc_functions.get_value_from(3349, true, false, { return_value: 'index' })[0];
+var presetRaw = ezfc_functions.get_value_from(3341, true)[0];
+var presetIndex = ezfc_functions.get_value_from(3341, true, false, { return_value: 'index' })[0];
+var modeRaw = ezfc_functions.get_value_from(3369, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 // Чекбокс: get_value_from → [true]/0/'true'; без [0], как в старом calcUVPrint cjsCalc
-var isNumber = ezfc_functions.get_value_from(901, true) == 'true';
-var isBarcode = ezfc_functions.get_value_from(902, true) == 'true';
-var isVariables = ezfc_functions.get_value_from(903, true) == 'true';
-var isCustomerMaterial = ezfc_functions.get_value_from(3009, true) == 'true';
+var isNumber = ezfc_functions.get_value_from(3351, true) == 'true';
+var isBarcode = ezfc_functions.get_value_from(3352, true) == 'true';
+var isVariables = ezfc_functions.get_value_from(3354, true) == 'true';
+var isCustomerMaterial = ezfc_functions.get_value_from(3353, true) == 'true';
 
 var presetParts = String(presetRaw == null ? '0' : presetRaw).split(',');
 if (presetRaw && String(presetRaw) !== '0' && presetParts.length >= 5) {

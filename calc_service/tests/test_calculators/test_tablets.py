@@ -510,39 +510,39 @@ def test_tablets_js_form48_posts_default():
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
     src = js_path.read_text(encoding="utf-8").replace("{{numN}}", "0")
     harness = (
-        "var __form_id__ = 48;\n"
+        "var __form_id__ = 121;\n"
         "var document = { getElementsByClassName: function () { return []; } };\n"
         "var ezfc_functions = {\n"
         "  get_element_id_by_name: function (formId, name) {\n"
-        "    return name === 'dpdProfile' ? 2871 : 0;\n"
+        "    return name === 'dpdProfile' ? 4431 : 0;\n"
         "  },\n"
         "  get_value_from: function (id, calc, third, opts) {\n"
         "    if (opts && opts.return_value === 'index') {\n"
-        "      var indexes = {1927:2, 1934:1, 1936:0, 1938:0, 1937:0, 1949:0, 1940:0, 1948:0, 2871:0, 2872:0, 2959:0};\n"
+        "      var indexes = {4408:2, 4409:1, 4411:0, 4417:0, 4416:0, 4415:0, 4418:0, 4427:0, 4431:0, 4432:0, 4434:0};\n"
         "      return [indexes[id] == null ? 0 : indexes[id]];\n"
         "    }\n"
-        "    if (id === 1924) return 1;\n"
-        "    if (id === 1925) return 1000;\n"
-        "    if (id === 1926) return 1000;\n"
-        "    if (id === 1927) return ['PVC5'];\n"
-        "    if (id === 1934) return ['isUVPrint'];\n"
-        "    if (id === 1936) return ['4+0'];\n"
-        "    if (id === 2318) return [0];\n"
-        "    if (id === 1938) return ['isCutEdge'];\n"
-        "    if (id === 1937) return ['No'];\n"
-        "    if (id === 1949) return ['Avery500w'];\n"
-        "    if (id === 1940) return ['0'];\n"
-        "    if (id === 1947) return calc ? '25' : 0.25;\n"
-        "    if (id === 1948) return ['1'];\n"
-        "    if (id === 1987) return ['1'];\n"
-        "    if (id === 2008 || id === 1941 || id === 1946) return 50;\n"
-        "    if (id === 2009 || id === 1942) return 50;\n"
-        "    if (id === 1943) return 1;\n"
-        "    if (id === 2873) return 2;\n"
-        "    if (id === 2960 || id === 2961) return 500;\n"
+        "    if (id === 4405) return 1;\n"
+        "    if (id === 4406) return 1000;\n"
+        "    if (id === 4407) return 1000;\n"
+        "    if (id === 4408) return ['PVC5'];\n"
+        "    if (id === 4409) return ['isUVPrint'];\n"
+        "    if (id === 4411) return ['4+0'];\n"
+        "    if (id === 4412) return [0];\n"
+        "    if (id === 4417) return ['isCutEdge'];\n"
+        "    if (id === 4416) return ['No'];\n"
+        "    if (id === 4415) return ['Avery500w'];\n"
+        "    if (id === 4418) return ['0'];\n"
+        "    if (id === 4426) return calc ? '25' : 0.25;\n"
+        "    if (id === 4427) return ['1'];\n"
+        "    if (id === 4451) return ['1'];\n"
+        "    if (id === 4413 || id === 4420 || id === 4425) return 50;\n"
+        "    if (id === 4414 || id === 4421) return 50;\n"
+        "    if (id === 4422) return 1;\n"
+        "    if (id === 4433) return 2;\n"
+        "    if (id === 4435 || id === 4436) return 500;\n"
         "    return [''];\n"
         "  }\n"
-        "};\n"
+    "};\n"
         "var posted = null, synced = null;\n"
         "var insaincalc = {\n"
         "  syncUrl: function (obj) { synced = obj; },\n"
@@ -718,7 +718,7 @@ def test_tablets_js_form48_posts_options():
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
     src = js_path.read_text(encoding="utf-8").replace("{{numN}}", "0")
     harness = (
-        "var __form_id__ = 48;\n"
+        "var __form_id__ = 121;\n"
         "function opt(value) { return { getAttribute: function (name) { return name === 'data-value' ? value : ''; } }; }\n"
         "function row(pocketId, count) {\n"
         "  return { getElementsByClassName: function (cls) {\n"
@@ -734,27 +734,27 @@ def test_tablets_js_form48_posts_options():
         "  } }];\n"
         "} };\n"
         "var ezfc_functions = {\n"
-        "  get_element_id_by_name: function (formId, name) { return name === 'dpdProfile' ? 2871 : 0; },\n"
+        "  get_element_id_by_name: function (formId, name) { return name === 'dpdProfile' ? 4431 : 0; },\n"
         "  get_value_from: function (id, calc, third, opts) {\n"
         "    if (opts && opts.return_value === 'index') return [1];\n"
-        "    if (id === 1924) return 1;\n"
-        "    if (id === 1925) return 1000;\n"
-        "    if (id === 1926) return 1000;\n"
-        "    if (id === 1927) return ['PVC5'];\n"
-        "    if (id === 1934) return ['isUVPrint'];\n"
-        "    if (id === 1936) return ['4+0'];\n"
-        "    if (id === 2318) return [0];\n"
-        "    if (id === 1938) return ['isCutEdge'];\n"
-        "    if (id === 1937) return ['No'];\n"
-        "    if (id === 1949) return ['0'];\n"
-        "    if (id === 1940) return ['0'];\n"
-        "    if (id === 1987) return ['1'];\n"
-        "    if (id === 2871) return ['AluFrame2Plus'];\n"
-        "    if (id === 2872) return ['HangerH35'];\n"
-        "    if (id === 2873) return 2;\n"
-        "    if (id === 2959) return ['EVAFoam5'];\n"
-        "    if (id === 2960) return 500;\n"
-        "    if (id === 2961) return 400;\n"
+        "    if (id === 4405) return 1;\n"
+        "    if (id === 4406) return 1000;\n"
+        "    if (id === 4407) return 1000;\n"
+        "    if (id === 4408) return ['PVC5'];\n"
+        "    if (id === 4409) return ['isUVPrint'];\n"
+        "    if (id === 4411) return ['4+0'];\n"
+        "    if (id === 4412) return [0];\n"
+        "    if (id === 4417) return ['isCutEdge'];\n"
+        "    if (id === 4416) return ['No'];\n"
+        "    if (id === 4415) return ['0'];\n"
+        "    if (id === 4418) return ['0'];\n"
+        "    if (id === 4451) return ['1'];\n"
+        "    if (id === 4431) return ['AluFrame2Plus'];\n"
+        "    if (id === 4432) return ['HangerH35'];\n"
+        "    if (id === 4433) return 2;\n"
+        "    if (id === 4434) return ['EVAFoam5'];\n"
+        "    if (id === 4435) return 500;\n"
+        "    if (id === 4436) return 400;\n"
         "    return [''];\n"
         "  }\n"
         "};\n"
@@ -984,18 +984,18 @@ def test_tablets_js_posts_is_print():
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
-            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
-            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
-            "    if (id === 1339) return [vals.material || 'PVC5'];\n"
-            "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
-            "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
-            "    if (id === 1368) return [vals.app || 'isUVPrint'];\n"
-            "    if (id === 3313) return vals.doubleApp ? 1 : 0;\n"
-            "    if (id === 1378) return [vals.color || '4+0'];\n"
-            "    if (id === 2770) return [vals.res == null ? 1 : vals.res];\n"
-            "    if (id === 1429) return [vals.laminat || 'No'];\n"
-            "    if (id === 1477) return [vals.edge || 'isCutEdge'];\n"
-            "    if (id === 2003) return [vals.mode == null ? 1 : vals.mode];\n"
+            "    if (id === 4353) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 4354) return vals.height == null ? 50 : vals.height;\n"
+            "    if (id === 4355) return [vals.material || 'PVC5'];\n"
+            "    if (id === 4356) return [vals.materialMode || 'isMaterial'];\n"
+            "    if (id === 4359) return [vals.cut || 'isCutManual'];\n"
+            "    if (id === 4362) return [vals.app || 'isUVPrint'];\n"
+            "    if (id === 4363) return vals.doubleApp ? 1 : 0;\n"
+            "    if (id === 4365) return [vals.color || '4+0'];\n"
+            "    if (id === 4366) return [vals.res == null ? 1 : vals.res];\n"
+            "    if (id === 4367) return [vals.laminat || 'No'];\n"
+            "    if (id === 4368) return [vals.edge || 'isCutEdge'];\n"
+            "    if (id === 4399) return [vals.mode == null ? 1 : vals.mode];\n"
             "    return [''];\n"
             "  }\n"
             "};\n"
@@ -1213,29 +1213,29 @@ def test_tablets_js_posts_is_film():
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
-            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
-            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
-            "    if (id === 1339) return [vals.material || 'PVC5'];\n"
-            "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
-            "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
-            "    if (id === 1368) return [vals.app || 'isUVPrint'];\n"
-            "    if (id === 3313) return vals.doubleApp ? 1 : 0;\n"
-            "    if (id === 1378) return [vals.color || '4+0'];\n"
-            "    if (id === 2770) return [vals.res == null ? 1 : vals.res];\n"
-            "    if (id === 1429) return [vals.laminat || 'No'];\n"
-            "    if (id === 1477) return [vals.edge || 'isCutEdge'];\n"
-            "    if (id === 1484) return [vals.appMat || '0'];\n"
-            "    if (id === 1419) return vals.appW == null ? 50 : vals.appW;\n"
-            "    if (id === 1420) return vals.appH == null ? 50 : vals.appH;\n"
-            "    if (id === 1430) return vals.appColors == null ? 1 : vals.appColors;\n"
-            "    if (id === 1424) return vals.appSizeItem == null ? 50 : vals.appSizeItem;\n"
-            "    if (id === 1425) {\n"
+            "    if (id === 4353) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 4354) return vals.height == null ? 50 : vals.height;\n"
+            "    if (id === 4355) return [vals.material || 'PVC5'];\n"
+            "    if (id === 4356) return [vals.materialMode || 'isMaterial'];\n"
+            "    if (id === 4359) return [vals.cut || 'isCutManual'];\n"
+            "    if (id === 4362) return [vals.app || 'isUVPrint'];\n"
+            "    if (id === 4363) return vals.doubleApp ? 1 : 0;\n"
+            "    if (id === 4365) return [vals.color || '4+0'];\n"
+            "    if (id === 4366) return [vals.res == null ? 1 : vals.res];\n"
+            "    if (id === 4367) return [vals.laminat || 'No'];\n"
+            "    if (id === 4368) return [vals.edge || 'isCutEdge'];\n"
+            "    if (id === 4370) return [vals.appMat || '0'];\n"
+            "    if (id === 4371) return vals.appW == null ? 50 : vals.appW;\n"
+            "    if (id === 4372) return vals.appH == null ? 50 : vals.appH;\n"
+            "    if (id === 4373) return vals.appColors == null ? 1 : vals.appColors;\n"
+            "    if (id === 4376) return vals.appSizeItem == null ? 50 : vals.appSizeItem;\n"
+            "    if (id === 4377) {\n"
             "      var d = vals.appDensity == null ? 25 : vals.appDensity;\n"
             "      if (third === true) return String(d);\n"
             "      return vals.app === 'isFilm' ? d * 0.01 : 0;\n"
             "    }\n"
-            "    if (id === 1423) return [vals.appDiff == null ? '1' : String(vals.appDiff)];\n"
-            "    if (id === 2003) return [vals.mode == null ? 1 : vals.mode];\n"
+            "    if (id === 4378) return [vals.appDiff == null ? '1' : String(vals.appDiff)];\n"
+            "    if (id === 4399) return [vals.mode == null ? 1 : vals.mode];\n"
             "    return [''];\n"
             "  }\n"
             "};\n"
@@ -1487,7 +1487,7 @@ def test_background_film_without_is_film_adds_background_safely(calc):
 
 
 def test_tablets_js_posts_is_background_film():
-    """wp-plugin/forms/tablets.js передаёт is_background_film (1427/1483/3313) и не шлёт при '0'."""
+    """wp-plugin/forms/tablets.js передаёт is_background_film (4379/4380/4363) и не шлёт при '0'."""
     import json
     import subprocess
 
@@ -1502,27 +1502,27 @@ def test_tablets_js_posts_is_background_film():
             "var ezfc_functions = {\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') return [0];\n"
-            "    if (id === 1337) return vals.width == null ? 50 : vals.width;\n"
-            "    if (id === 1373) return vals.height == null ? 50 : vals.height;\n"
-            "    if (id === 1339) return [vals.material || 'PVC5'];\n"
-            "    if (id === 1340) return [vals.materialMode || 'isMaterial'];\n"
-            "    if (id === 1371) return [vals.cut || 'isCutManual'];\n"
-            "    if (id === 1368) return [vals.app || 'isUVPrint'];\n"
-            "    if (id === 3313) return vals.doubleApp ? 1 : 0;\n"
-            "    if (id === 1378) return [vals.color || '4+0'];\n"
-            "    if (id === 2770) return [vals.res == null ? 1 : vals.res];\n"
-            "    if (id === 1429) return [vals.laminat || 'No'];\n"
-            "    if (id === 1477) return [vals.edge || 'isCutEdge'];\n"
-            "    if (id === 1484) return [vals.appMat || 'Avery500w'];\n"
-            "    if (id === 1419) return 50;\n"
-            "    if (id === 1420) return 50;\n"
-            "    if (id === 1430) return 1;\n"
-            "    if (id === 1424) return 50;\n"
-            "    if (id === 1425) return third === true ? '25' : 0.25;\n"
-            "    if (id === 1423) return ['1'];\n"
-            "    if (id === 1427) return vals.bgMat == null ? ['0'] : [vals.bgMat];\n"
-            "    if (id === 1483) return vals.bgEdge == null ? ['isCutEdge'] : [vals.bgEdge];\n"
-            "    if (id === 2003) return [vals.mode == null ? 1 : vals.mode];\n"
+            "    if (id === 4353) return vals.width == null ? 50 : vals.width;\n"
+            "    if (id === 4354) return vals.height == null ? 50 : vals.height;\n"
+            "    if (id === 4355) return [vals.material || 'PVC5'];\n"
+            "    if (id === 4356) return [vals.materialMode || 'isMaterial'];\n"
+            "    if (id === 4359) return [vals.cut || 'isCutManual'];\n"
+            "    if (id === 4362) return [vals.app || 'isUVPrint'];\n"
+            "    if (id === 4363) return vals.doubleApp ? 1 : 0;\n"
+            "    if (id === 4365) return [vals.color || '4+0'];\n"
+            "    if (id === 4366) return [vals.res == null ? 1 : vals.res];\n"
+            "    if (id === 4367) return [vals.laminat || 'No'];\n"
+            "    if (id === 4368) return [vals.edge || 'isCutEdge'];\n"
+            "    if (id === 4370) return [vals.appMat || 'Avery500w'];\n"
+            "    if (id === 4371) return 50;\n"
+            "    if (id === 4372) return 50;\n"
+            "    if (id === 4373) return 1;\n"
+            "    if (id === 4376) return 50;\n"
+            "    if (id === 4377) return third === true ? '25' : 0.25;\n"
+            "    if (id === 4378) return ['1'];\n"
+            "    if (id === 4379) return vals.bgMat == null ? ['0'] : [vals.bgMat];\n"
+            "    if (id === 4380) return vals.bgEdge == null ? ['isCutEdge'] : [vals.bgEdge];\n"
+            "    if (id === 4399) return [vals.mode == null ? 1 : vals.mode];\n"
             "    return [''];\n"
             "  }\n"
             "};\n"
@@ -1636,45 +1636,45 @@ def test_form51_default_mode_monotonic(calc):
 
 
 def test_tablets_js_form51_posts_default():
-    """Форма 51: дефолт хештега уходит во фрезу, ветки форм 36 и 48 не исполняются."""
+    """Форма 122: дефолт хештега уходит во фрезу, ветки форм 120 и 121 не исполняются."""
     import json
     import subprocess
 
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
     src = js_path.read_text(encoding="utf-8")
-    assert "/* form 51 */" in src
-    assert "/* form 48 */" in src
-    assert "/* form 36 */" in src
+    assert "/* form 122 */" in src
+    assert "/* form 121 */" in src
+    assert "/* form 120 */" in src
     assert "{{numW}}" not in src
     assert "{{numH}}" not in src
-    assert "ezfc_functions.get_value_from(1337, true)" in src
-    assert "ezfc_functions.get_value_from(1373, true)" in src
-    assert "ezfc_functions.get_value_from(1339, true)[0]" in src
-    assert "ezfc_functions.get_value_from(1924)" in src
+    assert "ezfc_functions.get_value_from(4353, true)" in src
+    assert "ezfc_functions.get_value_from(4354, true)" in src
+    assert "ezfc_functions.get_value_from(4355, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4405)" in src
     assert "insaincalc.calcApi('tablets'" in src
     assert "insaincalc.syncUrl(" in src
     assert "insaincalc.showResult(" in src
     filled = src.replace("{{numN}}", "0")
     harness = (
-        "var __form_id__ = 51;\n"
+        "var __form_id__ = 122;\n"
         "var ezfc_functions = {\n"
         "  get_element_id_by_name: function (formId, name) {\n"
-        "    return name === 'inpText' ? 2148 : 0;\n"
+        "    return name === 'inpText' ? 4458 : 0;\n"
         "  },\n"
         "  get_value_from: function (id, calc, third, opts) {\n"
         "    if (opts && opts.return_value === 'index') {\n"
-        "      var indexes = {2102: 0, 2106: 1, 2109: 0, 2111: 0};\n"
+        "      var indexes = {4462: 0, 4463: 1, 4464: 0, 4466: 0};\n"
         "      return [indexes[id] == null ? 0 : indexes[id]];\n"
         "    }\n"
-        "    if (id === 2099) return 1;\n"
-        "    if (id === 2100) return 1000;\n"
-        "    if (id === 2101) return 100;\n"
-        "    if (id === 2148) return '#хештег';\n"
-        "    if (id === 2102) return ['PVC5'];\n"
-        "    if (id === 2106) return ['isCutMilling'];\n"
-        "    if (id === 2109) return ['noApplication'];\n"
-        "    if (id === 2111) return ['4+0'];\n"
-        "    if (id === 2143) return ['1'];\n"
+        "    if (id === 4457) return 1;\n"
+        "    if (id === 4460) return 1000;\n"
+        "    if (id === 4461) return 100;\n"
+        "    if (id === 4458) return '#хештег';\n"
+        "    if (id === 4462) return ['PVC5'];\n"
+        "    if (id === 4463) return ['isCutMilling'];\n"
+        "    if (id === 4464) return ['noApplication'];\n"
+        "    if (id === 4466) return ['4+0'];\n"
+        "    if (id === 4481) return ['1'];\n"
         "    return [''];\n"
         "  }\n"
         "};\n"
@@ -1899,26 +1899,26 @@ def test_form76_options_match_js(calc, params, expected):
 
 
 def test_tablets_js_form76_posts_default():
-    """Форма 76: дефолт А3 уходит в calc/tablets, ветки 36, 48 и 51 не исполняются."""
+    """Форма 130: дефолт А3 уходит в calc/tablets, ветки 120, 121 и 122 не исполняются."""
     import json
     import subprocess
 
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
     src = js_path.read_text(encoding="utf-8")
-    assert "/* form 76 */" in src
-    assert "/* form 36 */" in src
-    assert "/* form 48 */" in src
-    assert "/* form 51 */" in src
+    assert "/* form 130 */" in src
+    assert "/* form 120 */" in src
+    assert "/* form 121 */" in src
+    assert "/* form 122 */" in src
     assert "get_element_id_by_name(__form_id__, 'dpdFormat')" in src
     assert "__form_id__ == 76" not in src and "__form_id__ === 76" not in src
     assert "{{numLengthShaft}}" not in src
     assert "{{numW}}" not in src
     assert "{{numH}}" not in src
-    assert "ezfc_functions.get_value_from(3062, true)" in src
-    assert "ezfc_functions.get_value_from(3042, true)" in src
-    assert "ezfc_functions.get_value_from(3058, true)[0]" in src
-    assert "ezfc_functions.get_value_from(1337, true)" in src
-    assert "ezfc_functions.get_value_from(1924)" in src
+    assert "ezfc_functions.get_value_from(4700, true)" in src
+    assert "ezfc_functions.get_value_from(4701, true)" in src
+    assert "ezfc_functions.get_value_from(4716, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4353, true)" in src
+    assert "ezfc_functions.get_value_from(4405)" in src
     assert "insaincalc.calcApi('tablets'" in src
     assert "insaincalc.syncUrl(" in src
     assert "insaincalc.showResult(" in src
@@ -1927,18 +1927,18 @@ def test_tablets_js_form76_posts_default():
         filled = src.replace("{{numN}}", str(values.get("qty", 1)))
         harness = (
             "var vals = " + json.dumps(values) + ";\n"
-            "var __form_id__ = 76;\n"
+            "var __form_id__ = 130;\n"
             "var ezfc_functions = {\n"
             "  get_element_id_by_name: function (formId, name) {\n"
-            "    return name === 'dpdFormat' ? 3062 : 0;\n"
+            "    return name === 'dpdFormat' ? 4700 : 0;\n"
             "  },\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') {\n"
-            "      return [id === 3062 ? vals.formatIndex : 0];\n"
+            "      return [id === 4700 ? vals.formatIndex : 0];\n"
             "    }\n"
-            "    if (id === 3062) return [vals.format];\n"
-            "    if (id === 3042) return vals.shaftLen;\n"
-            "    if (id === 3058) return [vals.mode];\n"
+            "    if (id === 4700) return [vals.format];\n"
+            "    if (id === 4701) return vals.shaftLen;\n"
+            "    if (id === 4716) return [vals.mode];\n"
             "    return [''];\n"
             "  }\n"
             "};\n"
@@ -2165,26 +2165,26 @@ def test_form68_options_match_js(calc, params, expected):
 
 
 def test_tablets_js_form68_posts_default():
-    """Форма 68: дефолт уходит в calc/tablets, ветки 36, 48, 51 и 76 не исполняются."""
+    """Форма 131: дефолт уходит в calc/tablets, ветки 120, 121, 122 и 130 не исполняются."""
     import json
     import subprocess
 
     js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "tablets.js"
     src = js_path.read_text(encoding="utf-8")
-    assert "/* form 68 */" in src
-    assert "/* form 36 */" in src
-    assert "/* form 48 */" in src
-    assert "/* form 51 */" in src
-    assert "/* form 76 */" in src
+    assert "/* form 131 */" in src
+    assert "/* form 120 */" in src
+    assert "/* form 121 */" in src
+    assert "/* form 122 */" in src
+    assert "/* form 130 */" in src
     assert "get_element_id_by_name(__form_id__, 'mtxCut')" in src
     assert "__form_id__ == 68" not in src and "__form_id__ === 68" not in src
     assert "calcShild" not in src
     assert "{{numW}}" not in src
     assert "{{numH}}" not in src
-    assert "ezfc_functions.get_value_from(2724, true)[0]" in src
-    assert "ezfc_functions.get_value_from(2728, true)[0]" in src
-    assert "ezfc_functions.get_value_from(2731, true)[0]" in src
-    assert "ezfc_functions.get_value_from(2766, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4725, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4727, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4728, true)[0]" in src
+    assert "ezfc_functions.get_value_from(4745, true)[0]" in src
     assert "insaincalc.calcApi('tablets'" in src
     assert "insaincalc.syncUrl(" in src
     assert "insaincalc.showResult(" in src
@@ -2193,23 +2193,23 @@ def test_tablets_js_form68_posts_default():
         filled = src.replace("{{numN}}", str(values.get("qty", 100)))
         harness = (
             "var vals = " + json.dumps(values) + ";\n"
-            "var __form_id__ = 68;\n"
+            "var __form_id__ = 131;\n"
             "var ezfc_functions = {\n"
             "  get_element_id_by_name: function (formId, name) {\n"
-            "    return name === 'mtxCut' ? 2726 : 0;\n"
+            "    return name === 'mtxCut' ? 4726 : 0;\n"
             "  },\n"
             "  get_value_from: function (id, calc, third, opts) {\n"
             "    if (opts && opts.return_value === 'index') {\n"
-            "      var indexes = {2724: vals.materialIndex, 2728: vals.cutIndex, 2731: vals.appIndex};\n"
+            "      var indexes = {4725: vals.materialIndex, 4727: vals.cutIndex, 4728: vals.appIndex};\n"
             "      return [indexes[id] == null ? 0 : indexes[id]];\n"
             "    }\n"
-            "    if (id === 2722) return vals.width;\n"
-            "    if (id === 2723) return vals.height;\n"
-            "    if (id === 2724) return [vals.material];\n"
-            "    if (id === 2728) return [vals.cut];\n"
-            "    if (id === 2731) return [vals.app];\n"
-            "    if (id === 2751) return vals.adhesive ? 1 : 0;\n"
-            "    if (id === 2766) return [vals.mode];\n"
+            "    if (id === 4723) return vals.width;\n"
+            "    if (id === 4724) return vals.height;\n"
+            "    if (id === 4725) return [vals.material];\n"
+            "    if (id === 4727) return [vals.cut];\n"
+            "    if (id === 4728) return [vals.app];\n"
+            "    if (id === 4730) return vals.adhesive ? 1 : 0;\n"
+            "    if (id === 4745) return [vals.mode];\n"
             "    return [''];\n"
             "  }\n"
             "};\n"

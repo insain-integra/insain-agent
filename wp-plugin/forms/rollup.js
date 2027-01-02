@@ -1,12 +1,12 @@
-// Форма 49 CalcRollup, элемент cjsCalc (2026). Id полей — боевой формы 49.
+// Форма 93 CalcRollup, элемент cjsCalc (3520). Id полей — боевой формы 93.
 var qty = {{numN}};
-var rollupType = ezfc_functions.get_value_from(2024, true)[0];
-var rollupTypeIndex = ezfc_functions.get_value_from(2024, true, false, { return_value: 'index' })[0];
-var size = ezfc_functions.get_value_from(2020, true)[0];
-var sizeIndex = ezfc_functions.get_value_from(2020, true, false, { return_value: 'index' })[0];
-var materialId = ezfc_functions.get_value_from(2043, true)[0];
-var materialIndex = ezfc_functions.get_value_from(2043, true, false, { return_value: 'index' })[0];
-var modeRaw = ezfc_functions.get_value_from(2039, true)[0];
+var rollupType = ezfc_functions.get_value_from(3517, true)[0];
+var rollupTypeIndex = ezfc_functions.get_value_from(3517, true, false, { return_value: 'index' })[0];
+var size = ezfc_functions.get_value_from(3518, true)[0];
+var sizeIndex = ezfc_functions.get_value_from(3518, true, false, { return_value: 'index' })[0];
+var materialId = ezfc_functions.get_value_from(3519, true)[0];
+var materialIndex = ezfc_functions.get_value_from(3519, true, false, { return_value: 'index' })[0];
+var modeRaw = ezfc_functions.get_value_from(3533, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

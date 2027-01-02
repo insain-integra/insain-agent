@@ -1,7 +1,7 @@
-// Форма 34 CalcMetalPins, элемент cjsCalc (1232). Id полей — боевой формы 34.
+// Форма 113 CalcMetalPins, элемент cjsCalc (4161). Id полей — боевой формы 113.
 // Вид значка: 1 простой, 2 двухсторонний (вторая толщина 0), 3 двухсоставной.
 var qty = {{numN}};
-var kind = Number(ezfc_functions.get_value_from(1225, true)[0]);
+var kind = Number(ezfc_functions.get_value_from(4129, true)[0]);
 var w1 = {{numW1}};
 var h1 = {{numH1}};
 var w2 = {{numW2}};
@@ -13,29 +13,29 @@ var enamels2 = {{numEnamels2}};
 var customT1 = {{numT1}};
 var customT2 = {{numT2}};
 
-if (ezfc_functions.get_value_from(1256, false) == 1) {
+if (ezfc_functions.get_value_from(4136, false) == 1) {
     t1 = customT1;
 }
-if (ezfc_functions.get_value_from(1276, false) == 1) {
+if (ezfc_functions.get_value_from(4150, false) == 1) {
     t2 = customT2;
 }
 if (kind === 2) {
     t2 = 0;
 }
 
-var metal1 = ezfc_functions.get_value_from(1254, true)[0];
-var process1 = ezfc_functions.get_value_from(1252, true)[0];
-var plating1 = ezfc_functions.get_value_from(1229, true)[0];
-var metal2 = ezfc_functions.get_value_from(1279, true)[0];
-var process2 = ezfc_functions.get_value_from(1280, true)[0];
-var plating2 = ezfc_functions.get_value_from(1281, true)[0];
-var epoxy1 = ezfc_functions.get_value_from(3125, false) == 1;
-var epoxy2 = ezfc_functions.get_value_from(3126, false) == 1;
-var mould = ezfc_functions.get_value_from(3312, false) == 1;
-var attachmentId = ezfc_functions.get_value_from(1230, true)[0];
-var packId = ezfc_functions.get_value_from(1227, true)[0];
+var metal1 = ezfc_functions.get_value_from(4139, true)[0];
+var process1 = ezfc_functions.get_value_from(4140, true)[0];
+var plating1 = ezfc_functions.get_value_from(4141, true)[0];
+var metal2 = ezfc_functions.get_value_from(4153, true)[0];
+var process2 = ezfc_functions.get_value_from(4154, true)[0];
+var plating2 = ezfc_functions.get_value_from(4155, true)[0];
+var epoxy1 = ezfc_functions.get_value_from(4143, false) == 1;
+var epoxy2 = ezfc_functions.get_value_from(4157, false) == 1;
+var mould = ezfc_functions.get_value_from(4144, false) == 1;
+var attachmentId = ezfc_functions.get_value_from(4158, true)[0];
+var packId = ezfc_functions.get_value_from(4159, true)[0];
 
-var modeRaw = ezfc_functions.get_value_from(2812, true)[0];
+var modeRaw = ezfc_functions.get_value_from(4174, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -99,28 +99,28 @@ if (packId && packId !== 'No') {
 
 insaincalc.syncUrl({
     numN: qty,
-    dpdForm: optionIndex(ezfc_functions.get_value_from(1225, true, false, { return_value: 'index' })),
+    dpdForm: optionIndex(ezfc_functions.get_value_from(4129, true, false, { return_value: 'index' })),
     numW1: w1,
     numH1: h1,
-    dpdMetall1: optionIndex(ezfc_functions.get_value_from(1254, true, false, { return_value: 'index' })),
-    dpdProcess1: optionIndex(ezfc_functions.get_value_from(1252, true, false, { return_value: 'index' })),
-    dpdPlating1: optionIndex(ezfc_functions.get_value_from(1229, true, false, { return_value: 'index' })),
+    dpdMetall1: optionIndex(ezfc_functions.get_value_from(4139, true, false, { return_value: 'index' })),
+    dpdProcess1: optionIndex(ezfc_functions.get_value_from(4140, true, false, { return_value: 'index' })),
+    dpdPlating1: optionIndex(ezfc_functions.get_value_from(4141, true, false, { return_value: 'index' })),
     numEnamels1: enamels1,
-    ckbThinkness1: checkedIndex(ezfc_functions.get_value_from(1256, false)),
+    ckbThinkness1: checkedIndex(ezfc_functions.get_value_from(4136, false)),
     numT1: customT1,
-    ckbEpoxy1: checkedIndex(ezfc_functions.get_value_from(3125, false)),
-    ckbMould: checkedIndex(ezfc_functions.get_value_from(3312, false)),
+    ckbEpoxy1: checkedIndex(ezfc_functions.get_value_from(4143, false)),
+    ckbMould: checkedIndex(ezfc_functions.get_value_from(4144, false)),
     numW2: w2,
     numH2: h2,
-    dpdMetall2: optionIndex(ezfc_functions.get_value_from(1279, true, false, { return_value: 'index' })),
-    dpdProcess2: optionIndex(ezfc_functions.get_value_from(1280, true, false, { return_value: 'index' })),
-    dpdPlating2: optionIndex(ezfc_functions.get_value_from(1281, true, false, { return_value: 'index' })),
+    dpdMetall2: optionIndex(ezfc_functions.get_value_from(4153, true, false, { return_value: 'index' })),
+    dpdProcess2: optionIndex(ezfc_functions.get_value_from(4154, true, false, { return_value: 'index' })),
+    dpdPlating2: optionIndex(ezfc_functions.get_value_from(4155, true, false, { return_value: 'index' })),
     numEnamels2: enamels2,
-    ckbThinkness2: checkedIndex(ezfc_functions.get_value_from(1276, false)),
+    ckbThinkness2: checkedIndex(ezfc_functions.get_value_from(4150, false)),
     numT2: customT2,
-    ckbEpoxy2: checkedIndex(ezfc_functions.get_value_from(3126, false)),
-    dpdAttachment: optionIndex(ezfc_functions.get_value_from(1230, true, false, { return_value: 'index' })),
-    dpdPacking: optionIndex(ezfc_functions.get_value_from(1227, true, false, { return_value: 'index' })),
+    ckbEpoxy2: checkedIndex(ezfc_functions.get_value_from(4157, false)),
+    dpdAttachment: optionIndex(ezfc_functions.get_value_from(4158, true, false, { return_value: 'index' })),
+    dpdPacking: optionIndex(ezfc_functions.get_value_from(4159, true, false, { return_value: 'index' })),
     rdoModeProduction: mode
 });
 

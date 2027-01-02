@@ -1,11 +1,11 @@
 // Пять форм одного slug badge. Развилка по набору полей, не по id формы.
-// У формы 60 в dpdMaterial есть option value MetalBlank, у формы 31 нет.
-// dpdMetallBlank есть у форм 60 и 31 и нет у форм 61, 64 и 84.
-// Форма 84 — ламинация: в dpdMaterial есть PET07 и нет chkUVPrint.
-// Форма 61 — после неё: в dpdMaterial есть PET07 и есть chkUVPrint.
-// У формы 60 PET07 тоже есть, но её забирает MetalBlank. У формы 64 PET07 нет.
+// У формы 124 в dpdMaterial есть option value MetalBlank, у формы 123 нет.
+// dpdMetallBlank есть у форм 124 и 123 и нет у форм 125, 114 и 126.
+// Форма 126 — ламинация: в dpdMaterial есть PET07 и нет chkUVPrint.
+// Форма 125 — после неё: в dpdMaterial есть PET07 и есть chkUVPrint.
+// У формы 124 PET07 тоже есть, но её забирает MetalBlank. У формы 114 PET07 нет.
 // Имена полей гравировки без фигурных скобок: ezFC ищет их во всём тексте,
-// на форме 31 этих полей нет и заменяет весь расчёт на return 0.
+// на форме 123 этих полей нет и заменяет весь расчёт на return 0.
 function formHasMetalBlank(formId) {
     var elId = ezfc_functions.get_element_id_by_name(formId, 'dpdMaterial');
     var vars = (typeof ezfc_vars !== 'undefined' && ezfc_vars.element_vars)
@@ -54,29 +54,29 @@ function optionIndex(raw) {
 }
 
 if (isPolyPin) {
-/* form 60 */
-// Форма 60 CalcPolyPin, элемент cjsCalc (2447). Id полей — боевой формы 60.
-// Пока материал не MetalBlank: печать, смола и пустой рез, как у формы 31.
+/* form 124 */
+// Форма 124 CalcPolyPin, элемент cjsCalc (4528). Id полей — боевой формы 124.
+// Пока материал не MetalBlank: печать, смола и пустой рез, как у формы 123.
 // MetalBlank: заготовка и полимерный стикер. Сложность стикера считает порт по pins.json.
 // dpdMetallBlank на других материалах в calcApi не уходит, только в URL.
 var qty = {{numN}};
 var width = Number(String({{numW}}).replace(',', '.')) || 0;
 var height = Number(String({{numH}}).replace(',', '.')) || 0;
-var materialId = ezfc_functions.get_value_from(2444, true)[0];
-var materialIndex = optionIndex(ezfc_functions.get_value_from(2444, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(2440, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2440, true, false, { return_value: 'index' }));
+var materialId = ezfc_functions.get_value_from(4518, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4518, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4521, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4521, true, false, { return_value: 'index' }));
 var difficultyNum = Number(difficultyRaw);
 var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
-var metalBlankId = ezfc_functions.get_value_from(2464, true)[0];
-var metalIndex = optionIndex(ezfc_functions.get_value_from(2464, true, false, { return_value: 'index' }));
-var hasPocket = ezfc_functions.get_value_from(2441, true) == 'Pocket';
-var isPacking = ezfc_functions.get_value_from(2442, true) == 'isPacking';
-var attachmentId = ezfc_functions.get_value_from(2445, true)[0];
-var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2445, true, false, { return_value: 'index' }));
+var metalBlankId = ezfc_functions.get_value_from(4522, true)[0];
+var metalIndex = optionIndex(ezfc_functions.get_value_from(4522, true, false, { return_value: 'index' }));
+var hasPocket = ezfc_functions.get_value_from(4523, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(4524, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(4526, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(4526, true, false, { return_value: 'index' }));
 // 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-// У формы 60 в радио только 0 и 1.
-var modeRaw = ezfc_functions.get_value_from(2460, true)[0];
+// У формы 124 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(4541, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 var isMetal = materialId === 'MetalBlank';
@@ -120,28 +120,28 @@ if (attachmentId && attachmentId !== 'No') {
 }
 /* /form */
 } else if (isPolyBadge) {
-/* form 31 */
-// Форма 31 CalcPolyBadge, элемент cjsCalc (2576). Id полей — боевой формы 31.
+/* form 123 */
+// Форма 123 CalcPolyBadge, элемент cjsCalc (4498). Id полей — боевой формы 123.
 // Боевой cjsCalc всегда ставит isEpoxy, isPrint и пустой isCutLaser, пока материал не MetalBlank.
 // В dpdMaterial нет MetalBlank (условное скрытие на option id 30 мёртвое): dpdMetallBlank
 // на цену не влияет и в calcApi не уходит, только в URL.
 var qty = {{numN}};
 var width = Number(String({{numW}}).replace(',', '.')) || 0;
 var height = Number(String({{numH}}).replace(',', '.')) || 0;
-var materialId = ezfc_functions.get_value_from(2566, true)[0];
-var materialIndex = optionIndex(ezfc_functions.get_value_from(2566, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(2569, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2569, true, false, { return_value: 'index' }));
+var materialId = ezfc_functions.get_value_from(4488, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4488, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4491, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4491, true, false, { return_value: 'index' }));
 var difficultyNum = Number(difficultyRaw);
 var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
-var metalIndex = optionIndex(ezfc_functions.get_value_from(2570, true, false, { return_value: 'index' }));
-var hasPocket = ezfc_functions.get_value_from(2571, true) == 'Pocket';
-var isPacking = ezfc_functions.get_value_from(2572, true) == 'isPacking';
-var attachmentId = ezfc_functions.get_value_from(2574, true)[0];
-var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2574, true, false, { return_value: 'index' }));
+var metalIndex = optionIndex(ezfc_functions.get_value_from(4492, true, false, { return_value: 'index' }));
+var hasPocket = ezfc_functions.get_value_from(4493, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(4494, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(4496, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(4496, true, false, { return_value: 'index' }));
 // 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-// У формы 31 в радио только 0 и 1.
-var modeRaw = ezfc_functions.get_value_from(2589, true)[0];
+// У формы 123 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(4511, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -178,26 +178,26 @@ if (attachmentId && attachmentId !== 'No') {
 }
 /* /form */
 } else if (isLamination) {
-/* form 84 */
-// Форма 84 CalcBadgeLamination, элемент cjsCalc (3259). Id полей — боевой формы 84.
+/* form 126 */
+// Форма 126 CalcBadgeLamination, элемент cjsCalc (4594). Id полей — боевой формы 126.
 // Боевой cjsCalc всегда ставит isPrint и пустой isCutLaser. Смолы и УФ нет.
 // Сложность уходит в API: при печати без смолы цену не меняет.
-// У формы 84 в радио только 0 и 1.
+// У формы 126 в радио только 0 и 1.
 var qty = {{numN}};
 var width = Number(String({{numW}}).replace(',', '.')) || 0;
 var height = Number(String({{numH}}).replace(',', '.')) || 0;
-var materialId = ezfc_functions.get_value_from(3249, true)[0];
-var materialIndex = optionIndex(ezfc_functions.get_value_from(3249, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(3252, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(3252, true, false, { return_value: 'index' }));
+var materialId = ezfc_functions.get_value_from(4585, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4585, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4588, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4588, true, false, { return_value: 'index' }));
 var difficultyNum = Number(difficultyRaw);
 var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
-var hasPocket = ezfc_functions.get_value_from(3254, true) == 'Pocket';
-var isPacking = ezfc_functions.get_value_from(3255, true) == 'isPacking';
-var attachmentId = ezfc_functions.get_value_from(3257, true)[0];
-var attachmentIndex = optionIndex(ezfc_functions.get_value_from(3257, true, false, { return_value: 'index' }));
+var hasPocket = ezfc_functions.get_value_from(4589, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(4590, true) == 'isPacking';
+var attachmentId = ezfc_functions.get_value_from(4592, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(4592, true, false, { return_value: 'index' }));
 // 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(3272, true)[0];
+var modeRaw = ezfc_functions.get_value_from(4607, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -232,36 +232,36 @@ if (attachmentId && attachmentId !== 'No') {
 }
 /* /form */
 } else if (isPins) {
-/* form 61 */
-// Форма 61 CalcPins, элемент cjsCalc (2478). Id полей — боевой формы 61.
+/* form 125 */
+// Форма 125 CalcPins, элемент cjsCalc (4565). Id полей — боевой формы 125.
 // Одна форма на трёх товарах. Боевой cjsCalc не ставит isPrint:
 // лазерная резка, крепление и упаковка. isAdhesiveLayer на форме нет.
-// Размер гравировки читается по id: плейсхолдера этих полей на форме 31 нет.
+// Размер гравировки читается по id: плейсхолдера этих полей на форме 123 нет.
 var qty = {{numN}};
 var width = Number(String({{numW}}).replace(',', '.')) || 0;
 var height = Number(String({{numH}}).replace(',', '.')) || 0;
-var materialId = ezfc_functions.get_value_from(2468, true)[0];
-var materialIndex = optionIndex(ezfc_functions.get_value_from(2468, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(2471, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2471, true, false, { return_value: 'index' }));
+var materialId = ezfc_functions.get_value_from(4550, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4550, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4551, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4551, true, false, { return_value: 'index' }));
 var difficultyNum = Number(difficultyRaw);
 var difficulty = (difficultyRaw === '' || difficultyRaw == null || isNaN(difficultyNum)) ? 1 : difficultyNum;
-var hasPocket = ezfc_functions.get_value_from(2473, true) == 'Pocket';
-var isPacking = ezfc_functions.get_value_from(2474, true) == 'isPacking';
-var isEpoxy = ezfc_functions.get_value_from(2495, true) == 'isEpoxy';
-var isGrave = ezfc_functions.get_value_from(2496, true) == 'isGrave';
-var graveWRaw = ezfc_functions.get_value_from(2498, true);
-var graveHRaw = ezfc_functions.get_value_from(2499, true);
+var hasPocket = ezfc_functions.get_value_from(4552, true) == 'Pocket';
+var isPacking = ezfc_functions.get_value_from(4563, true) == 'isPacking';
+var isEpoxy = ezfc_functions.get_value_from(4561, true) == 'isEpoxy';
+var isGrave = ezfc_functions.get_value_from(4555, true) == 'isGrave';
+var graveWRaw = ezfc_functions.get_value_from(4556, true);
+var graveHRaw = ezfc_functions.get_value_from(4557, true);
 var graveW = Number(String(graveWRaw == null ? '' : graveWRaw).replace(',', '.')) || 0;
 var graveH = Number(String(graveHRaw == null ? '' : graveHRaw).replace(',', '.')) || 0;
-var isUvPrint = ezfc_functions.get_value_from(2497, true) == 'isUVPrint';
-var color = ezfc_functions.get_value_from(2500, true)[0] || '4+0';
-var colorIndex = optionIndex(ezfc_functions.get_value_from(2500, true, false, { return_value: 'index' }));
-var attachmentId = ezfc_functions.get_value_from(2476, true)[0];
-var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2476, true, false, { return_value: 'index' }));
+var isUvPrint = ezfc_functions.get_value_from(4559, true) == 'isUVPrint';
+var color = ezfc_functions.get_value_from(4560, true)[0] || '4+0';
+var colorIndex = optionIndex(ezfc_functions.get_value_from(4560, true, false, { return_value: 'index' }));
+var attachmentId = ezfc_functions.get_value_from(4562, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(4562, true, false, { return_value: 'index' }));
 // 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-// У формы 61 в радио только 0 и 1.
-var modeRaw = ezfc_functions.get_value_from(2491, true)[0];
+// У формы 125 в радио только 0 и 1.
+var modeRaw = ezfc_functions.get_value_from(4578, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 
@@ -308,34 +308,34 @@ if (attachmentId && attachmentId !== 'No') {
 }
 /* /form */
 } else {
-/* form 64 */
-// Форма 64 CalcBadge, элемент cjsCalc (2613). Id полей — боевой формы 64.
-// Опция AdhesiveLayer50 в dpdAttachment (2610) пишется в syncUrl,
+/* form 114 */
+// Форма 114 CalcBadge, элемент cjsCalc (4198). Id полей — боевой формы 114.
+// Опция AdhesiveLayer50 в dpdAttachment (4195) пишется в syncUrl,
 // но в calcApi не уходит (ветка isAdhesiveLayer в badge не портирована).
 var qty = {{numN}};
 var width = Number(String({{numW}}).replace(',', '.')) || 0;
 var height = Number(String({{numH}}).replace(',', '.')) || 0;
-var materialId = ezfc_functions.get_value_from(2598, true)[0];
-var materialIndex = optionIndex(ezfc_functions.get_value_from(2598, true, false, { return_value: 'index' }));
-var difficultyRaw = ezfc_functions.get_value_from(2599, true)[0];
-var difficultyIndex = optionIndex(ezfc_functions.get_value_from(2599, true, false, { return_value: 'index' }));
+var materialId = ezfc_functions.get_value_from(4183, true)[0];
+var materialIndex = optionIndex(ezfc_functions.get_value_from(4183, true, false, { return_value: 'index' }));
+var difficultyRaw = ezfc_functions.get_value_from(4184, true)[0];
+var difficultyIndex = optionIndex(ezfc_functions.get_value_from(4184, true, false, { return_value: 'index' }));
 var difficulty = Number(difficultyRaw) || 1;
-var hasPocket = ezfc_functions.get_value_from(2600, true) == 'Pocket';
-var isGrave = ezfc_functions.get_value_from(2603, true) == 'isGrave';
-// Размер гравировки читается по id 2604/2605: плейсхолдера этих полей на форме 31 нет.
-var graveWRaw = ezfc_functions.get_value_from(2604, true);
-var graveHRaw = ezfc_functions.get_value_from(2605, true);
+var hasPocket = ezfc_functions.get_value_from(4185, true) == 'Pocket';
+var isGrave = ezfc_functions.get_value_from(4188, true) == 'isGrave';
+// Размер гравировки читается по id 4189/4190: плейсхолдера этих полей на форме 123 нет.
+var graveWRaw = ezfc_functions.get_value_from(4189, true);
+var graveHRaw = ezfc_functions.get_value_from(4190, true);
 var graveW = Number(String(graveWRaw == null ? '' : graveWRaw).replace(',', '.')) || 0;
 var graveH = Number(String(graveHRaw == null ? '' : graveHRaw).replace(',', '.')) || 0;
-var isUvPrint = ezfc_functions.get_value_from(2607, true) == 'isUVPrint';
-var color = ezfc_functions.get_value_from(2608, true)[0] || '4+0';
-var colorIndex = optionIndex(ezfc_functions.get_value_from(2608, true, false, { return_value: 'index' }));
-var isEpoxy = ezfc_functions.get_value_from(2609, true) == 'isEpoxy';
-var attachmentId = ezfc_functions.get_value_from(2610, true)[0];
-var attachmentIndex = optionIndex(ezfc_functions.get_value_from(2610, true, false, { return_value: 'index' }));
-var isPacking = ezfc_functions.get_value_from(2611, true) == 'isPacking';
+var isUvPrint = ezfc_functions.get_value_from(4192, true) == 'isUVPrint';
+var color = ezfc_functions.get_value_from(4193, true)[0] || '4+0';
+var colorIndex = optionIndex(ezfc_functions.get_value_from(4193, true, false, { return_value: 'index' }));
+var isEpoxy = ezfc_functions.get_value_from(4194, true) == 'isEpoxy';
+var attachmentId = ezfc_functions.get_value_from(4195, true)[0];
+var attachmentIndex = optionIndex(ezfc_functions.get_value_from(4195, true, false, { return_value: 'index' }));
+var isPacking = ezfc_functions.get_value_from(4196, true) == 'isPacking';
 // 0 — «cтандарт». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(2626, true)[0];
+var modeRaw = ezfc_functions.get_value_from(4211, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

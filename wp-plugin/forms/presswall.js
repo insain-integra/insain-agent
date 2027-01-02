@@ -1,17 +1,17 @@
-// Форма 46 CalcPresswall, элемент cjsCalc (1862). Id полей — боевой формы 46.
+// Форма 92 CalcPresswall, элемент cjsCalc (3497). Id полей — боевой формы 92.
 var qty = {{numN}};
-var presswallId = ezfc_functions.get_value_from(1844, true)[0];
-var presswallIndex = ezfc_functions.get_value_from(1844, true, false, { return_value: 'index' })[0];
-var attachmentId = ezfc_functions.get_value_from(1845, true)[0];
-var attachmentIndex = ezfc_functions.get_value_from(1845, true, false, { return_value: 'index' })[0];
-var materialId = ezfc_functions.get_value_from(1879, true)[0];
-var materialIndex = ezfc_functions.get_value_from(1879, true, false, { return_value: 'index' })[0];
-var bagId = ezfc_functions.get_value_from(1880, true)[0];
-var bagIndex = ezfc_functions.get_value_from(1880, true, false, { return_value: 'index' })[0];
-var presswallMode = ezfc_functions.get_value_from(1883, true)[0];
-var presswallModeIndex = ezfc_functions.get_value_from(1883, true, false, { return_value: 'index' })[0];
+var presswallId = ezfc_functions.get_value_from(3491, true)[0];
+var presswallIndex = ezfc_functions.get_value_from(3491, true, false, { return_value: 'index' })[0];
+var attachmentId = ezfc_functions.get_value_from(3495, true)[0];
+var attachmentIndex = ezfc_functions.get_value_from(3495, true, false, { return_value: 'index' })[0];
+var materialId = ezfc_functions.get_value_from(3494, true)[0];
+var materialIndex = ezfc_functions.get_value_from(3494, true, false, { return_value: 'index' })[0];
+var bagId = ezfc_functions.get_value_from(3496, true)[0];
+var bagIndex = ezfc_functions.get_value_from(3496, true, false, { return_value: 'index' })[0];
+var presswallMode = ezfc_functions.get_value_from(3492, true)[0];
+var presswallModeIndex = ezfc_functions.get_value_from(3492, true, false, { return_value: 'index' })[0];
 var numDays = {{numDays}};
-var modeRaw = ezfc_functions.get_value_from(1875, true)[0];
+var modeRaw = ezfc_functions.get_value_from(3510, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

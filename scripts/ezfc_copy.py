@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 GET_VALUE_FROM = re.compile(r"get_value_from\(\s*(\d+)")
-# Вторая форма того же slug: /* form 29 */ … /* /form */. Чужая ветка не переписывается.
+# Вторая форма того же slug: /* form 108 */ … /* /form */. Чужая ветка не переписывается.
 FORM_BLOCK = re.compile(
     r"/\*\s*form\s+(\d+)\s*\*/(.*?)/\*\s*/form\s*\*/",
     re.DOTALL,

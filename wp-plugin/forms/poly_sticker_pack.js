@@ -1,4 +1,4 @@
-// Форма 70 CalcPolyStickerPack, элемент cjsCalc (2826). Id полей — боевой формы 70.
+// Форма 112 CalcPolyStickerPack, элемент cjsCalc (4109). Id полей — боевой формы 112.
 // Наклейки — repeatable form 71 (setStickers) внутри grpSetStickers.
 // Сбор рядов — тот же DOM по классам, что в боевом cjsCalc: get_value_from не обходит
 // экземпляры repeatable (id 2848, 2849, 2851 — шаблон формы 71, не набор значений по рядам).
@@ -11,13 +11,13 @@
 var qty = {{numN}};
 var width = Number({{numW}});
 var height = Number({{numH}});
-var materialId = ezfc_functions.get_value_from(2823, true)[0];
-var materialIndex = ezfc_functions.get_value_from(2823, true, false, { return_value: 'index' })[0];
-var printerId = ezfc_functions.get_value_from(2824, true)[0];
-var printerIndex = ezfc_functions.get_value_from(2824, true, false, { return_value: 'index' })[0];
-var isBackground = ezfc_functions.get_value_from(2870, false) == 1;
+var materialId = ezfc_functions.get_value_from(4105, true)[0];
+var materialIndex = ezfc_functions.get_value_from(4105, true, false, { return_value: 'index' })[0];
+var printerId = ezfc_functions.get_value_from(4106, true)[0];
+var printerIndex = ezfc_functions.get_value_from(4106, true, false, { return_value: 'index' })[0];
+var isBackground = ezfc_functions.get_value_from(4107, false) == 1;
 // 0 — «дешевле». Пустое поле → 1; ноль нельзя отбрасывать через ||.
-var modeRaw = ezfc_functions.get_value_from(2839, true)[0];
+var modeRaw = ezfc_functions.get_value_from(4122, true)[0];
 var modeNum = Number(modeRaw);
 var mode = (modeRaw === '' || modeRaw == null || isNaN(modeNum)) ? 1 : modeNum;
 

@@ -88,6 +88,8 @@ REF_PARAMS = {
     "puzzle_id": "Puzzle300420",
     "mode": 1,
 }
+# Дефолт боевой формы 79 CalcPuzzle (numN=1, dpdformat=Puzzle300420, rdoModeProduction=1).
+REF_FORM_DEFAULT = REF_PARAMS
 # JS, 05.11.2026 — ceil снят, как в JS. Сублимация через print_sheet.
 # Полный calcPuzzle в JS другой (heat press): price 1581.18.
 EXPECTED_REF = {
@@ -166,3 +168,61 @@ def test_expected_values_puzzle(ref_result):
     assert ok_mat_code, f"material code: expected {em['code']} в materials"
     assert ok_mat_name, f"material name должен содержать '{em['name_substring']}'"
     assert ok_mat_q, f"material quantity: got {mat.get('quantity')}, expected ~{em['quantity_approx']}"
+
+
+def test_puzzle_js_posts_default():
+    """Форма 79 CalcPuzzle: дефолт, выбор режима и syncUrl уходят в calcApi('puzzle')."""
+    import json
+    import subprocess
+
+    js_path = Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "puzzle.js"
+    src = js_path.read_text(encoding="utf-8")
+    assert "ezfc_functions.get_value_from(3104, true)[0]" in src
+    assert "ezfc_functions.get_value_from(3121, true)[0]" in src
+    assert "insaincalc.calcApi('puzzle'" in src
+    assert "insaincalc.syncUrl(" in src
+    assert "insaincalc.showResult(" in src
+    assert "querySelector" not in src
+
+    def run_form(values: dict) -> dict:
+        filled = src.replace("{{numN}}", str(values.get("qty", 1)))
+        harness = (
+            "var vals = " + json.dumps(values) + ";\n"
+            "var ezfc_functions = {\n"
+            "  get_value_from: function (id, calc, third, opts) {\n"
+            "    if (opts && opts.return_value === 'index') return [vals.fmtIndex == null ? 0 : vals.fmtIndex];\n"
+            "    if (id === 3104) return [vals.format || 'Puzzle300420'];\n"
+            "    if (id === 3121) return vals.mode === undefined ? ['1'] : [vals.mode];\n"
+            "    return [''];\n"
+            "  }\n"
+            "};\n"
+            "var posted = null, synced = null;\n"
+            "var insaincalc = {\n"
+            "  syncUrl: function (obj) { synced = obj; },\n"
+            "  calcApi: function (slug, body) {\n"
+            "    posted = { slug: slug, body: body };\n"
+            "    return { then: function () { return { catch: function () {} }; } };\n"
+            "  },\n"
+            "  showResult: function () {},\n"
+            "  showError: function () {}\n"
+            "};\n"
+            + filled
+            + "\nprocess.stdout.write(JSON.stringify({ posted: posted, synced: synced }));\n"
+        )
+        proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, encoding="utf-8")
+        assert proc.returncode == 0, proc.stderr
+        return json.loads(proc.stdout)
+
+    default = run_form({})
+    assert default["posted"]["slug"] == "puzzle"
+    assert default["posted"]["body"] == REF_FORM_DEFAULT
+    assert default["synced"] == {"numN": 1, "dpdformat": 0, "rdoModeProduction": 1}
+
+    zero_mode = run_form({"qty": 3, "format": "Puzzle200290", "fmtIndex": 1, "mode": "0"})
+    assert zero_mode["posted"]["body"] == {"quantity": 3, "puzzle_id": "Puzzle200290", "mode": 0}
+    assert zero_mode["synced"] == {"numN": 3, "dpdformat": 1, "rdoModeProduction": 0}
+
+    empty_mode = run_form({"mode": ""})
+    assert empty_mode["posted"]["body"]["mode"] == 1
+    assert empty_mode["synced"]["rdoModeProduction"] == 1
+

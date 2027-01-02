@@ -374,33 +374,33 @@ def test_flip_schema_calendar_id_optional(calc):
 
 
 def test_form_52_js_branches_by_edge_field():
-    """Форма 52 — свои id и ветка по dpdEdge, не по id копии. Форма 50 на месте."""
+    """Форма 127 — свои id и ветка по dpdEdge, не по id копии. Форма 115 на месте."""
     text = (
         Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "calendar.js"
     ).read_text(encoding="utf-8")
     assert "insaincalc.calcApi('calendar'" in text
     assert "insaincalc.syncUrl(" in text
     assert "insaincalc.showResult(" in text
-    assert "/* form 50 */" in text
-    assert "/* form 52 */" in text
+    assert "/* form 115 */" in text
+    assert "/* form 127 */" in text
     assert "get_element_id_by_name(__form_id__, 'dpdEdge')" in text
     assert "get_element_id_by_name(null," not in text
     assert "__form_id__ == 52" not in text and "__form_id__ === 52" not in text
     assert "__form_id__ == 50" not in text and "__form_id__ === 50" not in text
     assert "__form_id__ == 115" not in text and "__form_id__ === 115" not in text
-    flip = text[text.index("/* form 52 */"):text.index("/* form 50 */")]
-    lead = text[text.index("/* form 50 */"):]
+    flip = text[text.index("/* form 127 */"):text.index("/* form 115 */")]
+    lead = text[text.index("/* form 115 */"):]
     assert "calendar_type: 'flip'" in flip
     assert "calendar_id" not in flip
     assert "params.is_lamination = laminatId" in flip
     assert "width: width" in flip
     assert "height: height" in flip
-    for el_id in (2156, 2686, 2160, 2179, 2161, 2175):
+    for el_id in (4615, 4616, 4619, 4620, 4621, 4635):
         assert f"get_value_from({el_id}" in flip
     assert "calendar_type: 'quarterly'" in lead
     assert "PaperCoated300M" in lead
     assert "calendar_id: calendarId" in lead
-    for el_id in (2050, 2055, 2056, 2057, 2082):
+    for el_id in (4219, 4220, 4223, 4224, 4238):
         assert f"get_value_from({el_id}" in lead
     assert "{{dpdEdge}}" not in text
     assert "{{dpdMaterial}}" not in text
@@ -482,25 +482,25 @@ def test_form_66_mode_order(calc):
 
 
 def test_form_66_js_block():
-    """Форма 66 — свои id и ветка по ckbColor. Блоки форм 52 и 50 на месте."""
+    """Форма 128 — свои id и ветка по ckbColor. Блоки форм 127 и 115 на месте."""
     text = (
         Path(__file__).resolve().parents[3] / "wp-plugin" / "forms" / "calendar.js"
     ).read_text(encoding="utf-8")
-    assert "/* form 66 */" in text
+    assert "/* form 128 */" in text
     assert "insaincalc.calcApi('calendar'" in text
     assert "insaincalc.syncUrl(" in text
     assert "insaincalc.showResult(" in text
     assert "get_element_id_by_name(__form_id__, 'ckbColor')" in text
     assert "__form_id__ == 66" not in text and "__form_id__ === 66" not in text
-    assert text.index("/* form 66 */") < text.index("/* form 52 */")
-    table = text[text.index("/* form 66 */"):text.index("/* form 52 */")]
-    flip = text[text.index("/* form 52 */"):text.index("/* form 50 */")]
-    lead = text[text.index("/* form 50 */"):]
+    assert text.index("/* form 128 */") < text.index("/* form 127 */")
+    table = text[text.index("/* form 128 */"):text.index("/* form 127 */")]
+    flip = text[text.index("/* form 127 */"):text.index("/* form 115 */")]
+    lead = text[text.index("/* form 115 */"):]
     assert "calendar_type: 'desk'" in table
     assert "top_material_id: 'PaperCoated300M'" in table
     assert "bottom_color: '4+0'" in table
     assert "ckbColor: colorOn ? 0 : ''" in table
-    for el_id in (2663, 2666, 2667, 2668, 2687, 2682):
+    for el_id in (4643, 4644, 4645, 4648, 4649, 4663):
         assert f"get_value_from({el_id}" in table
     assert "calendar_type: 'desk'" not in flip
     assert "calendar_type: 'desk'" not in lead
